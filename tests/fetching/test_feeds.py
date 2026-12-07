@@ -148,15 +148,25 @@ class ParseFeedTests(unittest.TestCase):
                    item("Plain", "https://e/2"))
         self.assertEqual([entry.audio_url for entry in ParsedFeed.parse(data).entries], ["", ""])
 
+    def test_read_aloud_audio_on_most_articles_is_not_an_episode(self) -> None:
+        narrated = [f'<item><title>Story {index}</title><link>https://e/{index}</link>'
+                    f'<enclosure url="https://e/uploads/voice_{index}.mp3" type="audio/mpeg"/></item>'
+                    for index in range(4)]
+        entries = ParsedFeed.parse(rss(*narrated, item("Bulletin", "https://e/bulletin"))).entries
+        self.assertEqual([entry.audio_url for entry in entries], [""] * 5)  # no podcast namespace
+
     def test_podcast_feed_without_durations(self) -> None:
         episodes = [f'<item><title>Episode {index}</title><link>https://pod/{index}</link>'
                     f'<enclosure url="https://cdn.example.com/{index}.mp3" type="audio/mpeg"/></item>'
                     for index in range(4)]
-        entries = ParsedFeed.parse(rss(*episodes, item("Announcement", "https://pod/news"))).entries
+        data = rss(*episodes, item("Announcement", "https://pod/news")).replace(
+            b"<rss ", b'<rss xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" ')
+        entries = ParsedFeed.parse(data).entries
         self.assertEqual(sum(bool(entry.audio_url) for entry in entries), 4)  # 4 of 5 have audio
 
     def test_atom_podcast_episode(self) -> None:
-        data = (b'<feed xmlns="http://www.w3.org/2005/Atom"><title>A</title><entry><title>Episode</title>'
+        data = (b'<feed xmlns="http://www.w3.org/2005/Atom" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">'
+                b'<title>A</title><entry><title>Episode</title>'
                 b'<link href="https://pod.example.com/1"/>'
                 b'<link rel="enclosure" type="audio/mpeg" href="https://cdn.example.com/1.mp3"/></entry></feed>')
         entry = ParsedFeed.parse(data).entries[0]

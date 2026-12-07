@@ -14,6 +14,9 @@ SUMMARY_CHARACTERS = 2000  # enough for the embedding pre-filter to see more tha
 
 _XML_ENTITIES = {"amp", "lt", "gt", "quot", "apos"}
 PODCAST_FEED_SHARE = 0.8  # of a feed's entries with audio, for it to count as a podcast
+# Namespaces only podcast feeds declare: iTunes, Podcasting 2.0 and Google Play.
+PODCAST_NAMESPACES = re.compile(rb"itunes\.com/dtds/podcast|podcastindex\.org/namespace|google\.com/schemas/play-podcasts",
+                                re.I)
 AUDIO_EXTENSIONS = (".mp3", ".m4a", ".aac", ".ogg", ".oga", ".opus", ".wav", ".flac")
 
 
@@ -34,7 +37,7 @@ class ParsedFeed:
         Entries that are podcast episodes keep their `audio_url` (see `_mark_podcast_episodes`).
         """
         parsed = cls._parse_any(data)
-        _mark_podcast_episodes(parsed.entries)
+        _mark_podcast_episodes(parsed.entries, bool(PODCAST_NAMESPACES.search(data)))
         return parsed
 
     @classmethod
@@ -152,14 +155,16 @@ def _text(element: ElementTree.Element, *names: str) -> str:
     return "".join(child.itertext()).strip()
 
 
-def _mark_podcast_episodes(entries: list[Entry]) -> None:
+def _mark_podcast_episodes(entries: list[Entry], declares_podcast: bool) -> None:
     """Clear `audio_url` on entries with audio that aren't podcast episodes.
 
-    Many article feeds attach audio to some posts: a read-aloud version of the article, or a
-    clip it embeds. Podcast episodes are told apart by an `itunes:duration`, or by coming from
-    a feed in which most entries have audio (some podcast hosts leave the duration out).
+    Many article feeds attach audio to some or most posts: a read-aloud version of the article
+    (often machine-generated), or a clip it embeds. Podcast episodes are told apart by an
+    `itunes:duration`, or by coming from a feed that declares a podcast namespace and in which
+    most entries have audio (some podcast hosts leave the duration out).
     """
-    podcast_feed = sum(bool(entry.audio_url) for entry in entries) >= PODCAST_FEED_SHARE * max(1, len(entries))
+    podcast_feed = declares_podcast and (sum(bool(entry.audio_url) for entry in entries)
+                                         >= PODCAST_FEED_SHARE * max(1, len(entries)))
     for entry in entries:
         if entry.audio_url and entry.duration is None and not podcast_feed:
             entry.audio_url = ""
