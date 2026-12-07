@@ -86,6 +86,14 @@ class LLMTests(unittest.TestCase):
         self.assertEqual(body["reasoning_effort"], "none")
         self.assertEqual(body["chat_template_kwargs"], {"enable_thinking": False})
 
+    def test_chat_with_thinking(self) -> None:
+        reasoning = {"choices": [{"index": 0, "delta": {"reasoning": "Let me see"}}]}
+        self._stream(events(reasoning, delta("<think>hmm</think>\n"), delta("Hello")))
+        self.assertEqual(self.llm.chat("system text", "user text", thinking=True), "Hello")
+        body = Server.requests[-1][2]
+        self.assertNotIn("reasoning_effort", body)  # Ollama: the model's default, which is to think
+        self.assertEqual(body["chat_template_kwargs"], {"enable_thinking": True})
+
     def test_api_key_sent(self):
         self.config.api_key = "secret"
         self._stream(events(delta("OK")))

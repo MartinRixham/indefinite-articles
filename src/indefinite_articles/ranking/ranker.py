@@ -455,6 +455,12 @@ def _fit_profile(text: str) -> str:
     return fitted
 
 
+def feedback_pending(config: Config, database: Database) -> bool:
+    """Whether feedback has arrived since the current profile was made."""
+    pending = database.feedback_since(ensure_profile(config, database)["created_at"])
+    return bool(pending.feedback or pending.comments)
+
+
 def update_profile(config: Config, database: Database, llm: LLM) -> bool:
     """Rewrite the reader profile from feedback received since the current profile was made.
 

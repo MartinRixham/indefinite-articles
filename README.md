@@ -20,8 +20,9 @@ How it works:
    podcast episodes (`podcasts_per_digest`, default 3), numbered on from the articles so
    you rate them the same way.
 5. Every 5 minutes it checks the mailbox over IMAP for your replies. It records your likes,
-   dislikes and comments, and the LLM rewrites your reader profile. It can reply
-   to confirm what it understood.
+   dislikes and comments, and can reply to confirm what it understood. The next ranking
+   round then has the LLM rewrite your reader profile before it embeds and scores
+   articles against it.
 
 It targets Fedora 44 (Python 3.14) and Fedora 45 (Python 3.15), and needs only Python, numpy and a local LLM server.
 

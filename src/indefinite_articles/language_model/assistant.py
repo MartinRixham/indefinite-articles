@@ -153,7 +153,9 @@ class Assistant:
             f"Write at most {PROFILE_WORDS} words as a bullet list. "
             "Output only the profile."
         )
-        text = self._llm.chat(PROFILE_SYSTEM, user, purpose="profile").strip()
+        # Thinking: slow, but this runs only after feedback, and weighing new feedback
+        # against the old profile is where it helps.
+        text = self._llm.chat(PROFILE_SYSTEM, user, purpose="profile", thinking=True).strip()
         if len(text) < 20:
             raise LLMError("profile update returned implausibly short text")
         return text

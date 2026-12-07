@@ -87,7 +87,9 @@ class ServiceTests(unittest.TestCase):
                 fetch_may_finish.set()
             return self.score.call_count >= 1
 
-        with mock.patch.object(feeds, "update_all", slow_fetch):
+        # Pending feedback makes the inbox poll ask for ranking before the fetch is done.
+        with mock.patch.object(feeds, "update_all", slow_fetch), \
+             mock.patch.object(ranker, "feedback_pending", return_value=True):
             jobs = self._run_service(release_fetch)
         self.assertEqual(jobs["feed fetch"]["last_result"], "4 new articles")
 
@@ -140,14 +142,32 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(jobs["inbox poll"]["last_result"], "2 replies")
         self.assertEqual(self.score.call_count, 1)  # only the run at startup
 
-    def test_profile_update_asks_for_scoring(self) -> None:
-        def update_after_first_scoring(*args: object) -> bool:
-            self.first_scoring.wait(5)
-            return True
+    def test_feedback_rewrites_the_profile_before_ranking(self) -> None:
+        steps: list[tuple[str, str]] = []
+        updates = iter([False, True])  # nothing pending until the reply arrives
 
-        with mock.patch.object(ranker, "update_profile", update_after_first_scoring):
-            jobs = self._run_service(lambda jobs: self.score.call_count >= 2)
-        self.assertEqual(jobs["inbox poll"]["last_result"], "0 replies, profile updated")
+        def record(step: str, result: Callable[[], object]) -> Callable[..., object]:
+            def run(*args: object, **kwargs: object) -> object:
+                steps.append((step, threading.current_thread().name))
+                return result()
+            return run
+
+        def reply_after_first_scoring(*args: object) -> int:
+            self.first_scoring.wait(5)
+            return 1
+
+        with mock.patch.object(inbox, "poll", reply_after_first_scoring), \
+             mock.patch.object(ranker, "feedback_pending", return_value=True), \
+             mock.patch.object(ranker, "update_profile", record("profile", lambda: next(updates, False))), \
+             mock.patch.object(daemon, "prefilter", record("prefilter", lambda: None)):
+            jobs = self._run_service(lambda jobs: self.score.call_count >= 2
+                                     and "last_end" in jobs["ranking"])
+        self.assertEqual(jobs["inbox poll"]["last_result"], "1 replies, profile update queued")
+        # One step at a time, all on the ranking thread: the profile rewrite never runs
+        # alongside embedding or scoring, and the inbox thread leaves it alone.
+        self.assertEqual(steps[:4], [("profile", "rank"), ("prefilter", "rank")] * 2)
+        self.assertEqual({thread for _, thread in steps}, {"rank"})
+        self.assertEqual(jobs["ranking"]["last_result"], "profile updated, scored 0")
 
     def test_digest_marks_the_day_even_when_empty(self) -> None:
         self.config.digest_time = "00:00"

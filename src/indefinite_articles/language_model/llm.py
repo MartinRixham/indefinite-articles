@@ -32,6 +32,9 @@ MIN_STALL = 60.0
 
 PULL_PROGRESS_SECONDS = 30.0  # how often to log the progress of a model download
 
+# A reasoning model's thoughts, when the server leaves them in the answer text.
+_THINK_BLOCK = re.compile(r"<think>.*?</think>\s*", re.DOTALL)
+
 
 def stall_limit(slowest: float) -> float:
     """Seconds without data after which a wait is abandoned, given the longest silence seen."""
@@ -220,25 +223,39 @@ class LLM:
             raise LLMError("embeddings response has the wrong number of vectors")
         return vectors
 
-    def chat(self, system: str, user: str, json_mode: bool = False, purpose: str = "chat") -> str:
+    def chat(self, system: str, user: str, json_mode: bool = False, purpose: str = "chat",
+             thinking: bool = False) -> str:
         """The model's answer. `purpose` names the kind of request, so that its
-        first-token timeout is learned from requests with prompts of similar size."""
-        body = {
+        first-token timeout is learned from requests with prompts of similar size.
+        `thinking` lets a reasoning model (qwen3 and the like) think before answering;
+        only the answer is returned."""
+        body: dict[str, Any] = {
             "model": self.config.model,
             "messages": [
                 {"role": "system", "content": system},
                 {"role": "user", "content": user},
             ],
             "temperature": self.config.temperature,
-            # No thinking (qwen3 and other reasoning models): it makes every request many
-            # times slower and uses up context, for little gain at rating articles. The
-            # first field is for Ollama, the second for llama.cpp; other models ignore both.
-            "reasoning_effort": "none",
-            "chat_template_kwargs": {"enable_thinking": False},
         }
+        if thinking:
+            # Ollama: no reasoning_effort leaves thinking at the model's default, which is
+            # on for reasoning models, and asking for it outright fails on models without
+            # it. llama.cpp: enable_thinking. The thoughts stream separately from the
+            # answer and still count as progress for the stall timeout.
+            body["chat_template_kwargs"] = {"enable_thinking": True}
+        else:
+            # No thinking: it makes every request many times slower and uses up context,
+            # for little gain at rating articles. The first field is for Ollama, the
+            # second for llama.cpp; other models ignore both.
+            body["reasoning_effort"] = "none"
+            body["chat_template_kwargs"] = {"enable_thinking": False}
         if json_mode:
             body["response_format"] = {"type": "json_object"}
-        return self._stream("/chat/completions", body, purpose)
+        text = self._stream("/chat/completions", body, purpose)
+        if thinking:
+            # A server that doesn't separate the thoughts leaves them in the answer.
+            text = _THINK_BLOCK.sub("", text)
+        return text
 
     def chat_json(self, system: str, user: str, purpose: str = "chat") -> Any:
         text = self.chat(system, user, json_mode=True, purpose=purpose)

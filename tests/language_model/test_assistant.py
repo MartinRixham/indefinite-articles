@@ -90,6 +90,7 @@ class AssistantTests(unittest.TestCase):
         database.connection.commit()
         text = self.assistant.rewrite_profile("Likes everything", database.feedback_since(0))
         self.assertEqual(text, "- Likes Rust and systems programming\n- Dislikes gossip")
+        self.assertEqual(FakeLLM.requests[-1]["chat_template_kwargs"], {"enable_thinking": True})
         prompt = self._last_prompt()
         self.assertTrue(prompt.startswith("New feedback from the reader."))
         self.assertIn("The reader's profile before this feedback (2 words):\nLikes everything\n\n", prompt)

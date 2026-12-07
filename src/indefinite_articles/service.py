@@ -23,12 +23,16 @@ class Service:
 
     - fetch:  fetch feeds at start-up, then every fetch_interval_minutes on a schedule
               lined up with digest_time (Config.next_fetch_time)
-    - rank:   whenever fetch or a profile change asks for it, embed and pre-filter, then
-              download full text for the shortlist and LLM-score it (in that order, so
-              scoring never works from half-finished embeddings). The first run waits
-              for the first fetch, so the articles it brings are embedded before any
-              scoring.
-    - inbox:  every poll_interval_minutes, read replies and rewrite the profile
+    - rank:   whenever fetch or new feedback asks for it, rewrite the profile if feedback
+              is pending, embed and pre-filter, then download full text for the shortlist
+              and LLM-score it. In that order, so scoring never works from half-finished
+              embeddings or an outdated profile, and the profile rewrite (a slow thinking
+              request) never competes with embedding or scoring for the LLM server.
+              Feedback that arrives during a run waits for the next one. The first run
+              waits for the first fetch, so the articles it brings are embedded before
+              any scoring.
+    - inbox:  every poll_interval_minutes, read replies; ask for a ranking run if
+              feedback is pending (from replies or from the rate command)
     - main:   sends the digest at digest_time (no LLM) and prunes old data
 
     Each thread has its own database connection (SQLite in WAL mode).
@@ -42,6 +46,7 @@ class Service:
         self.llm = LLM(config.llm, deadline=config.next_digest_time)
         self.stop = threading.Event()
         self.rank_wanted = threading.Event()
+        self.first_fetch_done = threading.Event()
         # monotonic() counts from boot, so 0.0 would put off the first prune until the
         # machine had been up a day; a machine rebooted daily would never prune.
         self.last_prune = float("-inf")
@@ -77,24 +82,29 @@ class Service:
         try:
             new = feeds.update_all(self.config, database, stop=self.stop)
         finally:
-            self.rank_wanted.set()  # even after a failure: ranking's first run waits for this
+            self.first_fetch_done.set()  # even after a failure: ranking's first run waits for this
+            self.rank_wanted.set()
         return f"{new} new articles"
 
     def _rank(self, database: Database) -> str:
+        # If the update fails, pending feedback stays pending and the next run retries it;
+        # this run ranks with the old profile.
+        prefix = "profile updated, " if ranker.update_profile(self.config, database, self.llm) else ""
         try:
-            return f"scored {rank(self.config, database, self.llm, stop=self.stop)}"
+            return f"{prefix}scored {rank(self.config, database, self.llm, stop=self.stop)}"
         except LLMError as error:
             log.warning("scoring skipped: %s", error)
-            return f"skipped: {error}"
+            return f"{prefix}skipped: {error}"
 
     def _poll_and_learn(self, database: Database) -> str:
         used = inbox.poll(self.config, database, self.llm)
         if used:
             log.info("processed %d replies", used)
-        # Also retries pending feedback if an earlier update failed.
-        if ranker.update_profile(self.config, database, self.llm):
-            self.rank_wanted.set()  # pre-filter and rescore the shortlist against the new profile
-            return f"{used} replies, profile updated"
+        # The ranking thread rewrites the profile first, then pre-filters and rescores
+        # against it. Feedback still pending after a failed update asks again here.
+        if ranker.feedback_pending(self.config, database):
+            self.rank_wanted.set()
+            return f"{used} replies, profile update queued"
         return f"{used} replies"
 
     def _digest(self):
@@ -134,10 +144,11 @@ class Service:
             self.stop.wait(max(0.0, (due - now).total_seconds()))
 
     def _on_demand(self, database: Database, name: str, job: Callable[[Database], str]):
-        """Run `job` whenever rank_wanted is set. It isn't set at start: the first
-        fetch sets it, so the first run sees the articles that fetch brings."""
+        """Run `job` whenever rank_wanted is set, but not before the first fetch has
+        finished, so the first run sees the articles that fetch brings."""
         while True:
             self.rank_wanted.wait()
+            self.first_fetch_done.wait()
             if self.stop.is_set():
                 return
             # Clear first: a request made while the job runs triggers another run.
@@ -146,7 +157,8 @@ class Service:
 
     def _shutdown(self, *_: object):
         self.stop.set()
-        self.rank_wanted.set()  # wake the ranking thread so it can see the stop
+        self.first_fetch_done.set()  # wake the ranking thread so it can see the stop
+        self.rank_wanted.set()
 
     def run(self) -> None:
         for signature in (signal.SIGTERM, signal.SIGINT):
