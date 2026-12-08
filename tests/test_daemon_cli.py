@@ -9,7 +9,7 @@ from unittest import mock
 
 from indefinite_articles import cli, daemon
 from indefinite_articles.config import Config
-from indefinite_articles.fetching import extract, feeds
+from indefinite_articles.fetching import apple_podcasts, extract, feeds
 from indefinite_articles.fetching.entry import Entry
 from indefinite_articles.fetching.extract import ArticleContent
 from indefinite_articles.fetching.feed import Feed
@@ -87,6 +87,23 @@ class DaemonFunctionTests(unittest.TestCase):
         self.assertEqual(digest["message_id"], message["Message-ID"])
         self.assertEqual(len(self.database.digest_items(digest["id"])), 2)
         self.assertEqual(len(self.database.pool(3)), 1)  # sent articles are not offered again
+
+    def test_send_digest_adds_apple_podcasts_links_to_the_picked_episodes(self) -> None:
+        self.config.podcasts_per_digest = 1
+        self.database.add_article(Entry("https://e/episode", "Episode", "", None, audio_url="https://cdn.e/1.mp3"),
+                                  "Show", feed_url="https://e/feed")
+        self.database.connection.commit()
+        looked_up: list[str] = []
+
+        def add_links(config: Config, database: Database, episodes: list[Article]) -> dict[int, str]:
+            looked_up.extend(article.title for article in episodes if article.is_podcast)
+            return {article.id: "https://podcasts.apple.com/x?i=1" for article in episodes if article.is_podcast}
+
+        with mock.patch.object(apple_podcasts, "add_links", add_links):
+            message = daemon.send_digest(self.config, self.database, dry_run=True)
+        assert message is not None
+        self.assertEqual(looked_up, ["Episode"])
+        self.assertIn("https://podcasts.apple.com/x?i=1", mailer.part_text(message))
 
     def test_send_digest_survives_broken_debug_report(self):
         with mock.patch.object(self.database, "statistics", side_effect=KeyError("oops")), \

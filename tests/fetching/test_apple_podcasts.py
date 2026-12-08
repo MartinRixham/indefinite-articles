@@ -91,6 +91,10 @@ class AddLinksTests(unittest.TestCase):
                                         audio_url=audio_url, duration=60.0), "The Show", "Podcasts", FEED)
         self.database.connection.commit()
 
+    def _add_links(self) -> int:
+        """Look up every stored episode; return how many links were found."""
+        return len(apple_podcasts.add_links(self.config, self.database, self.database.feed_episodes(FEED, 10)))
+
     def _links(self) -> dict[str, str | None]:
         return {article.title: article.apple_url for article in self.database.feed_episodes(FEED, 10)}
 
@@ -102,7 +106,7 @@ class AddLinksTests(unittest.TestCase):
                            show_result(42, "The Show (renamed)", "http://www.pod.example.com/feed.xml/")]
         FakeApple.episodes = {"42": [episode_result(1001, "Episode 1", "https://cdn.example.com/1.mp3"),
                                      episode_result(1002, "Episode Two!", "https://tracking.example.com/2.mp3")]}
-        self.assertEqual(apple_podcasts.add_links(self.config, self.database), 2)
+        self.assertEqual(self._add_links(), 2)
         self.assertEqual(self._links(), {
             "Episode One": "https://podcasts.apple.com/us/podcast/x/id1?i=1001",
             "Episode Two": "https://podcasts.apple.com/us/podcast/x/id1?i=1002",
@@ -117,7 +121,7 @@ class AddLinksTests(unittest.TestCase):
             "The Show": [show_result(42, "The Documentary Podcast", "https://pod.example.com/feed.xml")],
         }
         FakeApple.episodes = {"42": [episode_result(1001, "Episode One", "")]}
-        self.assertEqual(apple_podcasts.add_links(self.config, self.database), 1)
+        self.assertEqual(self._add_links(), 1)
         self.assertEqual(self._apple_id(), "42")
         self.assertEqual([urllib.parse.urlsplit(path).path for path in FakeApple.requests],
                          ["/search", "/search", "/lookup"])
@@ -125,11 +129,11 @@ class AddLinksTests(unittest.TestCase):
     def test_known_show_is_not_searched_again_and_missing_episodes_are_retried(self) -> None:
         self.database.set_feed_apple_id(FEED, "42")
         FakeApple.episodes = {"42": [episode_result(1001, "Episode One", "")]}
-        self.assertEqual(apple_podcasts.add_links(self.config, self.database), 1)
+        self.assertEqual(self._add_links(), 1)
         self.assertEqual(self._links()["Episode Two"], None)  # not on Apple yet
         FakeApple.episodes["42"].append(episode_result(1002, "Episode Two", ""))
         FakeApple.requests = []
-        self.assertEqual(apple_podcasts.add_links(self.config, self.database), 1)
+        self.assertEqual(self._add_links(), 1)
         self.assertEqual([urllib.parse.urlsplit(path).path for path in FakeApple.requests], ["/lookup"])
         self.assertTrue(all(self._links().values()))
         query = urllib.parse.parse_qs(urllib.parse.urlsplit(FakeApple.requests[0]).query)
@@ -140,7 +144,7 @@ class AddLinksTests(unittest.TestCase):
                            show_result(6, "the show", "https://elsewhere.example.com/b")]
         FakeApple.episodes = {"5": [episode_result(1, "Unrelated", "https://x/1.mp3")],
                               "6": [episode_result(2, "Episode One", "https://x/2.mp3")]}
-        self.assertEqual(apple_podcasts.add_links(self.config, self.database), 1)
+        self.assertEqual(self._add_links(), 1)
         self.assertEqual(self._apple_id(), "6")
 
     def test_same_name_show_shares_episodes_despite_episode_numbers_and_audio_url_prefixes(self) -> None:
@@ -157,7 +161,7 @@ class AddLinksTests(unittest.TestCase):
                   episode_result(537, "Something else",
                                  "https://traffic.libsyn.com/secure/makingembedded/embedded-ep537.mp3?dest-id=2")],
         }
-        apple_podcasts.add_links(self.config, self.database)
+        self._add_links()
         self.assertEqual(self._apple_id(), "6")
         links = self._links()
         self.assertEqual(links["538: Hedgehog of Antennas"], "https://podcasts.apple.com/us/podcast/x/id1?i=538")
@@ -169,7 +173,7 @@ class AddLinksTests(unittest.TestCase):
                            show_result(7, "Another show", "https://elsewhere.example.com/c")]
         FakeApple.episodes = {"5": [episode_result(1, "Unrelated", "https://x/1.mp3")],
                               "6": [episode_result(2, "Something else", "https://cdn.example.com/2.mp3")]}
-        self.assertEqual(apple_podcasts.add_links(self.config, self.database), 1)
+        self.assertEqual(self._add_links(), 1)
         self.assertEqual(self._apple_id(), "6")
         self.assertNotIn("/lookup?id=7", "".join(FakeApple.requests))
 
@@ -177,33 +181,47 @@ class AddLinksTests(unittest.TestCase):
         FakeApple.shows = [show_result(5, "The Show", "https://elsewhere.example.com/a")]
         FakeApple.episodes = {"5": [episode_result(1, "Unrelated", "https://x/1.mp3")]}
         with self.assertLogs("indefinite_articles.fetching.apple_podcasts", "INFO"):
-            self.assertEqual(apple_podcasts.add_links(self.config, self.database), 0)
+            self.assertEqual(self._add_links(), 0)
         self.assertEqual(self._apple_id(), "")
         FakeApple.requests = []
-        apple_podcasts.add_links(self.config, self.database)
+        self._add_links()
         self.assertEqual(FakeApple.requests, [])
         self.database.connection.execute("UPDATE feeds SET apple_checked_at=?",
                                          (time.time() - apple_podcasts.RECHECK_SECONDS - 1,))
-        apple_podcasts.add_links(self.config, self.database)
+        self._add_links()
         self.assertEqual(len(FakeApple.requests), 2)  # search, then the same-name show's episodes
+
+    def test_only_the_given_episodes_are_looked_up(self) -> None:
+        self.database.set_feed_apple_id(FEED, "42")
+        FakeApple.episodes = {"42": [episode_result(1001, "Episode One", ""),
+                                     episode_result(1002, "Episode Two", "")]}
+        picked = [article for article in self.database.feed_episodes(FEED, 10) if article.title == "Episode Two"]
+        links = apple_podcasts.add_links(self.config, self.database, picked)
+        self.assertEqual(links, {picked[0].id: "https://podcasts.apple.com/us/podcast/x/id1?i=1002"})
+        self.assertEqual(self._links()["Episode One"], None)
+
+    def test_lookups_stop_after_the_time_budget(self) -> None:
+        self.database.set_feed_apple_id(FEED, "42")
+        FakeApple.episodes = {"42": [episode_result(1001, "Episode One", "")]}
+        with mock.patch.object(apple_podcasts, "TIME_BUDGET", -1), \
+                self.assertLogs("indefinite_articles.fetching.apple_podcasts", "WARNING"):
+            self.assertEqual(self._add_links(), 0)
+        self.assertEqual(FakeApple.requests, [])
 
     def test_rate_limit_stops_the_round_without_recording_anything(self) -> None:
         FakeApple.status = 429
         with self.assertLogs("indefinite_articles.fetching.apple_podcasts", "WARNING"):
-            self.assertEqual(apple_podcasts.add_links(self.config, self.database), 0)
+            self.assertEqual(self._add_links(), 0)
         self.assertIsNone(self._apple_id())
 
     def test_server_error_is_retried_next_time(self) -> None:
         FakeApple.status = 500
-        self.assertEqual(apple_podcasts.add_links(self.config, self.database), 0)
+        self.assertEqual(self._add_links(), 0)
         self.assertIsNone(self._apple_id())
 
     def test_disabled(self) -> None:
-        for setting, value in (("apple_podcasts_links", False), ("podcasts_per_digest", 0)):
-            with self.subTest(setting=setting):
-                config = Config()
-                setattr(config, setting, value)
-                self.assertEqual(apple_podcasts.add_links(config, self.database), 0)
+        self.config.apple_podcasts_links = False
+        self.assertEqual(self._add_links(), 0)
         self.assertEqual(FakeApple.requests, [])
 
 

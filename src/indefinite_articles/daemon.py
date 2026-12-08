@@ -1,5 +1,6 @@
 """Pipeline steps the service and the CLI run: rank the articles and send the daily digest."""
 
+import dataclasses
 import logging
 import threading
 import time
@@ -36,8 +37,7 @@ def prefilter(config: Config, database: Database, llm: LLM, stop: threading.Even
 
 
 def rank(config: Config, database: Database, llm: LLM, stop: threading.Event | None = None) -> int:
-    """Embed and pre-filter, fetch full text (and Apple Podcasts links) for the shortlist,
-    then LLM-score it; returns the number of articles scored.
+    """Embed and pre-filter, fetch full text for the shortlist, then LLM-score it; returns the number of articles scored.
 
     The steps run in this order so that scoring always works from a finished pre-filter
     (after a change of embedding model, that means every article embedded again).
@@ -46,7 +46,6 @@ def rank(config: Config, database: Database, llm: LLM, stop: threading.Event | N
     """
     prefilter(config, database, llm, stop)
     extract.enrich_candidates(config, database, stop=stop)
-    apple_podcasts.add_links(config, database, stop=stop)
     return ranker.score_candidates(config, database, llm, stop=stop)
 
 
@@ -193,6 +192,12 @@ def send_digest(config: Config, database: Database, dry_run: bool = False,
     if not items:
         log.warning("no candidate articles for today's digest")
         return None
+    started = time.monotonic()
+    links = apple_podcasts.add_links(config, database, [pick.article for pick in items])
+    for pick in items:
+        if pick.article.id in links:
+            pick.article = dataclasses.replace(pick.article, apple_url=links[pick.article.id])
+    info["timings"]["apple_podcasts"] = time.monotonic() - started
     debug = None
     if config.email.debug_info:
         try:

@@ -1,4 +1,4 @@
-"""Apple Podcasts links for shortlisted podcast episodes, from Apple's public iTunes Search API.
+"""Apple Podcasts links for the podcast episodes picked for the digest, from Apple's public iTunes Search API.
 
 A feed is matched to an Apple Podcasts show by searching for its title and, if that doesn't
 turn up the feed, for its name in the OPML (Apple's search for "The Documentary Podcast" misses
@@ -8,8 +8,9 @@ the feed's title (a show's website feed is often called "Latent Space" while App
 also among that show's episodes, because unrelated shows share names.
 The show's id is kept in the `feeds` table, so the search runs once per feed (and again
 after `RECHECK_SECONDS` for feeds Apple didn't have). Each episode is then found among
-the show's newest episodes by its audio URL or title. Apple lists new episodes some hours
-after they come out, so an episode not found yet is tried again on the next fetch.
+the show's newest episodes by its audio URL or title. The lookup runs as the digest is sent,
+for its few episodes only, so Apple learns only which podcasts you are sent, and a new
+episode has had as long as possible to appear (Apple lists them some hours after they come out).
 Feeds and Apple often disagree on both: Apple's audio URL can have another path prefix
 (libsyn's `/secure/`, a tracking redirect) and query parameters, and its title can lack the
 feed's episode number ("538: Hedgehog of Antennas" against "Hedgehog of Antennas"), so audio
@@ -43,6 +44,7 @@ NAME_MATCHES_TRIED = 2          # similarly named shows checked for shared episo
 VALIDATION_EPISODES = 20        # of the feed's stored episodes, looked for in a same-name show
 MAX_RESPONSE_BYTES = 5 * 1024 * 1024
 TIMEOUT = 20
+TIME_BUDGET = 60                # seconds of lookups before the digest goes out without the rest
 
 
 # A leading episode number: "538: ", "#12 - ", "Ep. 7 | ", "Episode 41. ".
@@ -209,41 +211,49 @@ def _show_for(client: _Client, database: Database, feed_url: str, state: sqlite3
     return _find_show(client, database, feed_url, state, fallback_title)
 
 
-def add_links(config: Config, database: Database, stop: threading.Event | None = None) -> int:
-    """Find Apple Podcasts links for shortlisted episodes that don't have one; return how many were found."""
-    if not config.apple_podcasts_links or config.podcasts_per_digest <= 0:
-        return 0
-    from ..ranking.ranker import shortlist
+def add_links(config: Config, database: Database, episodes: Iterable[Article],
+              stop: threading.Event | None = None) -> dict[int, str]:
+    """Find Apple Podcasts links for the given episodes (the digest's picks) that don't have one,
+    store them, and return them by article id.
+
+    Gives up after `TIME_BUDGET` seconds, since the digest waits for it.
+    """
+    if not config.apple_podcasts_links:
+        return {}
     by_feed: dict[str, list[Article]] = {}
-    for article in shortlist(config, database):
+    for article in episodes:
         if article.is_podcast and not article.apple_url and article.feed_url:
             by_feed.setdefault(article.feed_url, []).append(article)
     if not by_feed:
-        return 0
+        return {}
     client = _Client(stop)
     states = database.feed_states()
-    found = 0
-    for feed_url, episodes in by_feed.items():
+    started = time.monotonic()
+    found: dict[int, str] = {}
+    for feed_url, articles in by_feed.items():
         if stop is not None and stop.is_set():
             break
-        try:
-            show = _show_for(client, database, feed_url, states.get(feed_url), episodes[0].source)
-        except AppleRefused as error:
-            log.warning("Apple Podcasts refused a lookup (%s); trying again on the next fetch", error)
+        if time.monotonic() - started > TIME_BUDGET:
+            log.warning("Apple Podcasts lookups took over %ds; sending the rest without links", TIME_BUDGET)
             break
-        except (OSError, ValueError) as error:  # network trouble or a garbled answer: try next time
+        try:
+            show = _show_for(client, database, feed_url, states.get(feed_url), articles[0].source)
+        except AppleRefused as error:
+            log.warning("Apple Podcasts refused a lookup (%s); sending without links", error)
+            break
+        except (OSError, ValueError) as error:  # network trouble or a garbled answer
             log.debug("Apple Podcasts lookup for %s failed: %s", feed_url, error)
             continue
         finally:
             database.connection.commit()
         if show is None:
             continue
-        for article in episodes:
+        for article in articles:
             link = show.link_for(article)
             if link:
                 database.set_apple_url(article.id, link)
-                found += 1
+                found[article.id] = link
         database.connection.commit()
-    log.info("Apple Podcasts links: found %d for %d shortlisted episodes", found,
-             sum(len(episodes) for episodes in by_feed.values()))
+    log.info("Apple Podcasts links: found %d for %d episodes", len(found),
+             sum(len(articles) for articles in by_feed.values()))
     return found
