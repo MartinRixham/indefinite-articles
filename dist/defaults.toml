@@ -10,20 +10,20 @@ database = "/var/lib/indefinite-articles/indefinite-articles.db"
 exploration = 2                  # picks unlike your profile and the rest of the digest, so it keeps learning
 podcast_exploration = 1          # the same, among the podcast episodes
 max_per_source = 3               # avoid one feed dominating a digest
-diversity = 3.0                  # avoid several articles on the same story: an article
+diversity = 6.0                  # avoid several articles on the same story: an article
                                  # loses up to this many points (of the LLM's 0-10) for
                                  # being similar to one already picked; 0 turns it off
 same_source_penalty = 1.5        # points an article loses for each one already picked from
                                  # its source, so a second needs to clearly beat the rest
 max_article_age_days = 3
-max_candidates = 150             # articles per day that get full text + LLM scoring;
+max_candidates = 500             # articles per day that get full text + LLM scoring;
                                  # every other article is only ranked by embeddings
-max_podcast_candidates = 30      # the same for podcast episodes, which have their own
+max_podcast_candidates = 100     # the same for podcast episodes, which have their own
                                  # shortlist so articles can't crowd them out
 apple_podcasts_links = true      # add an Apple Podcasts link to each episode in the digest.
                                  # Looks up the digest's episodes in Apple's public iTunes
                                  # Search API, which sends Apple the names of those podcasts
-rescore_top = 30                 # after your feedback changes the profile, only the top
+rescore_top = 100                # after your feedback changes the profile, only the top
                                  # this many (in digest order) are LLM-scored again;
                                  # the rest keep their earlier score
 feeds_dir = "feeds.d"            # relative to indefinite-articles.toml
@@ -42,9 +42,9 @@ allow_private_addresses = false  # allow article links that point at LAN/localho
 #                (the service downloads the models below when it starts; see pull_models)
 #   llama.cpp:   llama-server -m model.gguf --port 8080   -> http://127.0.0.1:8080/v1
 base_url = "http://127.0.0.1:11434/v1"
-model = "qwen3:14b"
+model = "qwen3.8:27b"
 # api_key: set it in indefinite-articles.toml, which only the service can read
-embedding_model = "qwen3-embedding:0.6b"  # first-pass ranking of every article;
+embedding_model = "qwen3-embedding:4b"  # first-pass ranking of every article;
                                        # set to "" to disable (newest articles are used)
 # Put before every text embedded (articles and profile phrases alike); this is the
 # instruction Qwen3-Embedding expects. For nomic-embed-text use "clustering: ".
