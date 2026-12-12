@@ -1,5 +1,5 @@
 Name:           indefinite-articles
-Version:        0.4.11
+Version:        0.4.12
 Release:        1%{?dist}
 Summary:        Daily article recommendations by email, trained on your replies with a local LLM
 
@@ -72,6 +72,17 @@ install -dm 0750 %{buildroot}%{_sharedstatedir}/indefinite-articles
 %dir %attr(0750,indefinite-articles,indefinite-articles) %{_sharedstatedir}/indefinite-articles
 
 %changelog
+* Sat Dec 12 2026 Martin Rixham <martin.rixham@gmail.com> - 0.4.12
+- New claude-code provider: Claude can score articles, read replies and rewrite
+  the profile through a Claude subscription; embeddings stay on the local server
+- The service downloads and updates its own copy of Claude Code
+- Bigger default LLM models and Ollama context (16384 tokens), longer shortlists
+  and more variety in the digest (diversity)
+- "Something different" picks are sampled evenly over feeds
+- Read-aloud versions of articles are no longer mistaken for podcast episodes
+- Apple Podcasts links are looked up only for the episodes picked for the digest
+- The profile is rewritten by a thinking model, before articles are embedded
+
 * Fri Nov 20 2026 Martin Rixham <martin.rixham@gmail.com> - 0.4.11
 - The rate command takes a category parameter
 - Log a warning when an excluded category matches no feed
