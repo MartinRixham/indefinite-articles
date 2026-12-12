@@ -13,7 +13,8 @@ from . import __version__
 from .config import DEFAULT_CONFIG_PATH, Config, ConfigError, load as load_config
 from .fetching import extract, feeds
 from .fetching.parsed_feed import ParsedFeed
-from .language_model.llm import LLM, LLMError
+from .language_model.llm import LLMError
+from .language_model.provider import create_llm
 from .mail import inbox, mailer
 from .ranking import ranker
 from .ranking.rating_queue import rating_queue
@@ -38,14 +39,14 @@ def _command_run(config: Config, args: argparse.Namespace):
     if not config.feeds or not config.email.smtp.host:
         logging.error("cannot start: fix %s", args.config or DEFAULT_CONFIG_PATH)
         return 1
-    llm = LLM(config.llm, deadline=config.next_digest_time)
+    llm = create_llm(config.llm, deadline=config.next_digest_time)
     if config.llm.pull_models:
         try:
             llm.pull_missing_models()
         except LLMError as error:
             logging.error("cannot start: %s", error)
             return 1  # systemd retries; Ollama resumes the download
-    if config.llm.require_gpu:
+    if config.llm.require_gpu and not config.llm.uses_claude_code:
         try:
             llm.ping()  # makes Ollama load the model
         except LLMError as error:
@@ -62,7 +63,7 @@ def _command_run(config: Config, args: argparse.Namespace):
 def _command_fetch(config: Config, args: argparse.Namespace):
     from .daemon import prefilter, refresh
     with Database(config.database) as database:
-        llm = LLM(config.llm)
+        llm = create_llm(config.llm)
         if args.no_score:
             print(f"{feeds.update_all(config, database)} new articles")
             try:
@@ -128,7 +129,7 @@ def _command_digest(config: Config, args: argparse.Namespace):
 
 def _command_poll(config: Config, args: argparse.Namespace):
     with Database(config.database) as database:
-        llm = LLM(config.llm)
+        llm = create_llm(config.llm)
         print(f"processed {inbox.poll(config, database, llm)} replies")
         if ranker.update_profile(config, database, llm):
             print("profile updated")
@@ -138,7 +139,7 @@ def _command_poll(config: Config, args: argparse.Namespace):
 def _command_feedback(config: Config, args: argparse.Namespace):
     """Process a reply saved as an .eml file (or stdin) without IMAP."""
     with Database(config.database) as database:
-        llm = LLM(config.llm)
+        llm = create_llm(config.llm)
         raw = open(args.file, "rb").read() if args.file != "-" else sys.stdin.buffer.read()
         message = email.message_from_bytes(raw, policy=email.policy.default)
         import hashlib
@@ -364,13 +365,13 @@ def _command_check(config: Config, args: argparse.Namespace):
     for problem in config.problems():
         print(f"[warn] config: {problem}")
     try:
-        print(f"[ok]   LLM {config.llm.model} at {config.llm.base_url}: {LLM(config.llm).ping().strip()[:40]!r}")
+        print(f"[ok]   LLM {config.llm.chat_label}: {create_llm(config.llm).ping().strip()[:40]!r}")
     except LLMError as error:
         ok = False
         print(f"[FAIL] LLM: {error}")
     if config.llm.embedding_model:
         try:
-            dimension = len(LLM(config.llm).embed(["test"])[0])
+            dimension = len(create_llm(config.llm).embed(["test"])[0])
             print(f"[ok]   embeddings {config.llm.embedding_model}: {dimension} dimensions")
         except LLMError as error:
             print(f"[warn] embeddings {config.llm.embedding_model}: {error}\n"

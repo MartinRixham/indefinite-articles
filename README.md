@@ -69,6 +69,44 @@ Use a dedicated mailbox (e.g. `indefinite-articles@yourdomain`) as `from`. It se
 receives your replies. For Gmail or Fastmail, use an app password. Only replies **from**
 `email.to` (or `allowed_senders`) are read. Other mail in the mailbox is left alone.
 
+## Use Claude instead of a local LLM
+
+With a Claude subscription, Claude can do the scoring, reply reading and profile rewriting
+through [Claude Code](https://code.claude.com/docs), so you don't need a GPU that can run a
+large model. Claude has no embedding models, so keep Ollama for the first-pass ranking; the
+service then only downloads and uses `embedding_model`.
+
+```sh
+# 1. Create a token for your subscription (valid for a year) and save it.
+#    Run setup-token on any machine where you have Claude Code.
+claude setup-token
+sudo install -m 640 -g indefinite-articles /dev/null /etc/indefinite-articles/claude-token
+sudoedit /etc/indefinite-articles/claude-token
+
+# 2. Add this to /etc/indefinite-articles/indefinite-articles.toml:
+#      [llm]
+#      provider = "claude-code"
+#      claude_token_file = "claude-token"
+sudoedit /etc/indefinite-articles/indefinite-articles.toml
+
+sudo -u indefinite-articles indefinite-articles check
+sudo systemctl restart indefinite-articles
+```
+
+* The service downloads its own copy of Claude Code (about 400 MB) to
+  `/var/lib/indefinite-articles/claude-code` when first needed, checks its SHA-256, and
+  updates it to the stable version each time the service starts. To use a copy you
+  installed, set `claude_command` to its path (the service can't see `/home`).
+* Your profile, ratings, email replies and the article text are sent to Anthropic.
+* Requests count towards your plan's usage limits, shared with your own use of Claude. When
+  a limit is reached, scoring stops and the next ranking round tries again; the digest still
+  goes out. Lower `max_candidates` to use less.
+* `ANTHROPIC_API_KEY` is ignored, so requests are never billed to an API account by accident.
+* `claude_model` (Haiku 5.5) scores articles and reads replies. Profile rewrites, which run
+  only after feedback, use `claude_profile_model` (Opus 5.5).
+* In a container, put the token in a podman secret and set
+  `claude_token_file = "/run/secrets/claude-token"`.
+
 ## Run in a container
 
 Each push to `main` publishes `ghcr.io/martinrixham/indefinite-articles:edge`. Each `v*`

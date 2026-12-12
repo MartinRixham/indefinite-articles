@@ -37,6 +37,21 @@ fetch_workers = 4                # parallel page downloads
 allow_private_addresses = false  # allow article links that point at LAN/localhost addresses
 
 [llm]
+# What scores articles, reads replies and rewrites your profile:
+#   "local":        the server at base_url (below)
+#   "claude-code":  Claude, through the Claude Code program and your Claude subscription.
+#                   Uses that plan's usage limits, and sends your profile, ratings, replies
+#                   and the article text to Anthropic. Embeddings still use base_url, with
+#                   embedding_model. See "Use Claude instead of a local LLM" in README.md.
+provider = "local"
+claude_model = "claude-haiku-5-5"         # used when provider = "claude-code"
+claude_profile_model = "claude-opus-5-5"  # rewrites the profile, only after feedback
+claude_command = ""              # "" = the service downloads Claude Code from claude.ai to
+                                 # /var/lib/indefinite-articles/claude-code and updates it
+                                 # when it starts (unless pull_models = false);
+                                 # or the path of a copy you installed
+# claude_token_file: set it in indefinite-articles.toml
+
 # Any OpenAI-compatible endpoint running locally.
 #   Ollama:      sudo dnf install ollama && sudo systemctl enable --now ollama
 #                (the service downloads the models below when it starts; see pull_models)
@@ -66,4 +81,5 @@ require_gpu = true               # don't start if Ollama runs the model on the C
                                  # (no compatible GPU). Can't be checked with llama.cpp.
 pull_models = true               # when the service starts, have Ollama download model and
                                  # embedding_model if it doesn't have them (several GB;
+                                 # with provider = "claude-code", only embedding_model);
                                  # set to false to run `ollama pull` yourself)

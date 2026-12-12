@@ -283,15 +283,18 @@ class LLM:
         names = {self.config.model, self.config.model + ":latest"}
         return any(model.get("name") in names and not model.get("size_vram") for model in models)
 
+    def local_models(self) -> list[str]:
+        """The configured models that the local server runs."""
+        return list(dict.fromkeys(name for name in (self.config.model, self.config.embedding_model) if name))
+
     def missing_models(self) -> list[str] | None:
-        """The configured chat and embedding models that Ollama hasn't downloaded,
+        """The models from `local_models` that Ollama hasn't downloaded,
         or None if that can't be told (not Ollama, or unreachable)."""
         try:
             installed = {model.get("name") for model in self._ollama_models("/api/tags")}
         except Exception:
             return None
-        wanted = dict.fromkeys(name for name in (self.config.model, self.config.embedding_model) if name)
-        return [name for name in wanted if not {name, name + ":latest"} & installed]
+        return [name for name in self.local_models() if not {name, name + ":latest"} & installed]
 
     def pull_missing_models(self) -> None:
         """Have Ollama download any configured model it doesn't have yet. Does nothing

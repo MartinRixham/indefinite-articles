@@ -283,6 +283,7 @@ class EndToEndTests(unittest.TestCase):
         self.assertNotIn("-- debug --", mailer.part_text(message))
 
     def test_on_cpu_only(self):
+        self.llm.config.model = "qwen3:14b"  # the one FakeLLM says is loaded
         self.assertFalse(self.llm.on_cpu_only())
         FakeLLM.size_vram = 0
         try:

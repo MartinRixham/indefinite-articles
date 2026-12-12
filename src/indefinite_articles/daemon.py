@@ -133,7 +133,7 @@ def _debug_report(config: Config, database: Database, items: list[ranker.DigestP
     timings = info.get("timings", {})
     lines = [
         f"version {__version__}, built {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
-        f"llm: {config.llm.model} at {config.llm.base_url}",
+        f"llm: {config.llm.chat_label}",
         f"embeddings: {config.llm.embedding_model or 'disabled'}, {statistics['embedded']} stored",
         f"feeds: {len(config.feeds)} configured, {statistics['feeds_failing']} failing, {never} never fetched,"
         f" last success {_ago(last_ok)}",
@@ -188,7 +188,7 @@ def send_digest(config: Config, database: Database, dry_run: bool = False,
     info["timings"]["select"] = time.monotonic() - started
     selection = info["select"]
     if items and not selection.get("llm_scored") and not selection.get("stale_scored"):
-        note = "(The local LLM has not scored any of these yet, so today's list was ranked by simple heuristics.)"
+        note = "(The LLM has not scored any of these yet, so today's list was ranked by simple heuristics.)"
     if not items:
         log.warning("no candidate articles for today's digest")
         return None

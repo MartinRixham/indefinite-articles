@@ -10,7 +10,8 @@ from datetime import datetime, timedelta
 from .config import Config
 from .daemon import rank, send_digest
 from .fetching import feeds
-from .language_model.llm import LLM, LLMError
+from .language_model.llm import LLMError
+from .language_model.provider import create_llm
 from .mail import inbox
 from .ranking import ranker
 from .storage.database import Database
@@ -43,7 +44,7 @@ class Service:
     def __init__(self, config: Config):
         self.config = config
         self.database = Database(config.database)
-        self.llm = LLM(config.llm, deadline=config.next_digest_time)
+        self.llm = create_llm(config.llm, deadline=config.next_digest_time)
         self.stop = threading.Event()
         self.rank_wanted = threading.Event()
         self.first_fetch_done = threading.Event()
@@ -164,8 +165,8 @@ class Service:
         for signature in (signal.SIGTERM, signal.SIGINT):
             signal.signal(signature, self._shutdown)
         ranker.ensure_profile(self.config, self.database)
-        log.info("indefinite-articles service started: %d feeds, digest at %s, model %s at %s",
-                 len(self.config.feeds), self.config.digest_time, self.config.llm.model, self.config.llm.base_url)
+        log.info("indefinite-articles service started: %d feeds, digest at %s, model %s",
+                 len(self.config.feeds), self.config.digest_time, self.config.llm.chat_label)
         # Daemon threads: one stuck in a slow LLM request must not stop the service exiting.
         threads = [
             threading.Thread(target=self._with_database, name="fetch", daemon=True,
