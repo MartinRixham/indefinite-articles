@@ -1,5 +1,5 @@
 Name:           indefinite-articles
-Version:        0.4.12
+Version:        0.5.0
 Release:        1%{?dist}
 Summary:        Daily article recommendations by email, trained on your replies with a local LLM
 
@@ -72,6 +72,16 @@ install -dm 0750 %{buildroot}%{_sharedstatedir}/indefinite-articles
 %dir %attr(0750,indefinite-articles,indefinite-articles) %{_sharedstatedir}/indefinite-articles
 
 %changelog
+* Sun Dec 13 2026 Martin Rixham <martin.rixham@gmail.com> - 0.5.0
+- Videos in the digest, from about 200 YouTube channels (videos_per_digest)
+- Articles in other languages in the digest, each with a Google Translate link
+  (foreign_per_digest)
+- Research papers in the digest, from arXiv and about 160 journals, with links to
+  free copies found through OpenAlex (journals_per_digest, open_access_links)
+- The feeds file sets each feed's digest section with the section attribute;
+  podcasts are no longer recognized from their entries, so if you keep an edited
+  default.opml, copy the section attributes from default.opml.rpmnew
+
 * Sat Dec 12 2026 Martin Rixham <martin.rixham@gmail.com> - 0.4.12
 - New claude-code provider: Claude can score articles, read replies and rewrite
   the profile through a Claude subscription; embeddings stay on the local server
