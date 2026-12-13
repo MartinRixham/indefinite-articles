@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, overload
 
-from .article import Article
+from .article import Article, Format
 
 if TYPE_CHECKING:
     from ..fetching.entry import Entry
@@ -65,7 +65,8 @@ CREATE TABLE IF NOT EXISTS articles (
     audio_url TEXT,
     duration REAL,
     feed_url TEXT NOT NULL DEFAULT '',
-    apple_url TEXT
+    apple_url TEXT,
+    video_url TEXT
 );
 CREATE INDEX IF NOT EXISTS articles_title_key ON articles(title_key);
 CREATE INDEX IF NOT EXISTS articles_fetched ON articles(fetched_at);
@@ -141,7 +142,8 @@ CREATE TABLE IF NOT EXISTS state (
 _ADDED_COLUMNS = {
     "articles": (("content", "TEXT"), ("content_status", "TEXT"), ("category", "TEXT NOT NULL DEFAULT ''"),
                  ("prefilter", "REAL"), ("prefilter_version", "INTEGER"), ("audio_url", "TEXT"),
-                 ("duration", "REAL"), ("feed_url", "TEXT NOT NULL DEFAULT ''"), ("apple_url", "TEXT")),
+                 ("duration", "REAL"), ("feed_url", "TEXT NOT NULL DEFAULT ''"), ("apple_url", "TEXT"),
+                 ("video_url", "TEXT")),
     "feeds": (("apple_id", "TEXT"), ("apple_checked_at", "REAL")),
 }
 
@@ -155,6 +157,13 @@ _DROPPED_COLUMNS = {
 
 # SQL condition on `articles`: no feedback has been recorded for the article.
 _UNRATED = "id NOT IN (SELECT article_id FROM feedback)"
+
+# SQL conditions on `articles` that match `Article.format`.
+_HAS_FORMAT = {
+    Format.ARTICLE: "audio_url IS NULL AND video_url IS NULL",
+    Format.PODCAST: "audio_url IS NOT NULL",
+    Format.VIDEO: "audio_url IS NULL AND video_url IS NOT NULL",
+}
 
 
 class Database:
@@ -232,29 +241,31 @@ class Database:
             return False
         self.connection.execute(
             "INSERT INTO articles(url, title, title_key, summary, source, published, fetched_at,"
-            " category, audio_url, duration, feed_url) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            " category, audio_url, duration, feed_url, video_url) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (entry.url, entry.title, entry.title_key, entry.summary, source, entry.published,
-             time.time(), category, entry.audio_url or None, entry.duration, feed_url),
+             time.time(), category, entry.audio_url or None, entry.duration, feed_url, entry.video_url or None),
         )
         return True
 
-    def candidates(self, max_age_days: int, limit: int, podcasts: bool = False) -> list[Article]:
-        """Unsent, unrated, recent articles (or podcast episodes, if `podcasts`), balanced
-        across sources so a busy feed can't crowd out others."""
+    def candidates(self, max_age_days: int, limit: int,
+                   article_format: Format = Format.ARTICLE) -> list[Article]:
+        """Unsent, unrated, recent articles of one format, balanced across sources so a busy
+        feed can't crowd out others."""
+        has_format = _HAS_FORMAT[article_format]
         cutoff = time.time() - max_age_days * 86400
         source_count = self.connection.execute(
             "SELECT COUNT(DISTINCT source) FROM articles WHERE sent_digest_id IS NULL "
-            f"AND COALESCE(published, fetched_at) >= ? AND (audio_url IS NOT NULL) = ? AND {_UNRATED}",
-            (cutoff, podcasts)
+            f"AND COALESCE(published, fetched_at) >= ? AND {has_format} AND {_UNRATED}",
+            (cutoff,)
         ).fetchone()[0] or 1
         per_source = max(5, -(-limit // source_count))
         return self._articles(
             "SELECT * FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY source "
             "  ORDER BY COALESCE(published, fetched_at) DESC) AS rn "
             "  FROM articles WHERE sent_digest_id IS NULL AND COALESCE(published, fetched_at) >= ?"
-            f"  AND (audio_url IS NOT NULL) = ? AND {_UNRATED}) "
+            f"  AND {has_format} AND {_UNRATED}) "
             "WHERE rn <= ? ORDER BY rn, COALESCE(published, fetched_at) DESC LIMIT ?",
-            (cutoff, podcasts, per_source, limit),
+            (cutoff, per_source, limit),
         )
 
     def pool(self, max_age_days: int, limit: int = 50000) -> list[Article]:
@@ -527,7 +538,9 @@ class Database:
     def statistics(self) -> dict:
         return {
             "articles": self._count("SELECT COUNT(*) FROM articles"),
-            "podcast_episodes": self._count("SELECT COUNT(*) FROM articles WHERE audio_url IS NOT NULL"),
+            "podcast_episodes": self._count(
+                f"SELECT COUNT(*) FROM articles WHERE {_HAS_FORMAT[Format.PODCAST]}"),
+            "videos": self._count(f"SELECT COUNT(*) FROM articles WHERE {_HAS_FORMAT[Format.VIDEO]}"),
             "unsent_scored": self._count(
                 "SELECT COUNT(*) FROM articles WHERE sent_digest_id IS NULL AND score IS NOT NULL"
             ),

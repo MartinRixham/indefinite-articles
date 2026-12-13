@@ -24,6 +24,15 @@ def make_items_with_podcast() -> list[DigestPick]:
     ]
 
 
+def make_items_with_video() -> list[DigestPick]:
+    page = "https://www.youtube.com/watch?v=abc"
+    return make_items_with_podcast() + [
+        DigestPick(Article(4, page, "Film", source="Channel", video_url=page), False),
+        DigestPick(Article(5, "https://tv.example.com/5", "Show", source="TV",
+                           video_url="https://cdn.example.com/5.mp4", duration=600.0), False),
+    ]
+
+
 class DigestDefaultsTests(unittest.TestCase):
     def test_token_is_random_hex_that_replies_can_find(self) -> None:
         tokens = {Digest([]).token for _ in range(20)}
@@ -95,6 +104,16 @@ class DigestTextBodyTests(unittest.TestCase):
         self.assertNotIn("Listen", Digest(make_items()).text_body())
         self.assertNotIn("Apple Podcasts", Digest(make_items()).text_body())
 
+    def test_video_section_after_podcasts(self) -> None:
+        text = Digest(make_items_with_video(), token="abcd1234").text_body()
+        self.assertLess(text.index("Podcast episodes"), text.index("Videos"))
+        self.assertIn("\n\nVideos\n\n4. Film\n   Channel\n   https://www.youtube.com/watch?v=abc\n\n"
+                      "5. Show\n   TV  · 10 min\n   https://tv.example.com/5\n"
+                      "   Video file: https://cdn.example.com/5.mp4\n\n--\n", text)
+
+    def test_no_video_section_without_videos(self) -> None:
+        self.assertNotIn("Video", Digest(make_items_with_podcast()).text_body())
+
 
 class DigestHtmlBodyTests(unittest.TestCase):
     def test_escaped_and_optional_lines_dropped(self) -> None:
@@ -117,6 +136,13 @@ class DigestHtmlBodyTests(unittest.TestCase):
         self.assertIn('<a href="https://podcasts.apple.com/us/podcast/episode/id1?i=3"', body)
         self.assertEqual(body.count("Apple Podcasts"), 1)
         self.assertNotIn("Podcast episodes", Digest(make_items()).html_body())
+
+    def test_video_section(self) -> None:
+        body = Digest(make_items_with_video()).html_body()
+        self.assertEqual(body.count("Videos</h3>"), 1)
+        self.assertLess(body.index("Podcast episodes"), body.index("Videos</h3>"))
+        self.assertEqual(body.count("Watch (video file)"), 1)
+        self.assertNotIn("Videos", Digest(make_items_with_podcast()).html_body())
 
     def test_debug_escaped(self) -> None:
         body = Digest(make_items(), debug=["line <two>"]).html_body()

@@ -4,6 +4,7 @@ import re
 import sqlite3
 from collections.abc import Callable
 from dataclasses import dataclass, fields
+from enum import Enum
 
 EMBEDDING_SUMMARY_CHARACTERS = 2000  # of the summary, embedded after the title
 BLURB_CHARACTERS = 280              # shown under each digest item
@@ -21,14 +22,23 @@ def _shorten(text: str, limit: int) -> str:
     return text if len(text) <= limit else text[: limit - 1].rsplit(" ", 1)[0] + "…"
 
 
+class Format(Enum):
+    """What an article is. Each format has its own shortlist, digest quota and digest
+    section; the digest lists them in this order."""
+    ARTICLE = "article"
+    PODCAST = "podcast"
+    VIDEO = "video"
+
+
 @dataclass(frozen=True)
 class Article:
     """One row of the `articles` table.
 
     `audio_url` (and `duration`, in seconds, when the feed gives it) are set for podcast
-    episodes, and `apple_url` once the episode has been found on Apple Podcasts. `feed_url`
-    is the feed the article came from ('' for articles stored before it was recorded). `content` and `content_status` are set once the full page text has been fetched
-    (or has failed); `score`, `reason` and `score_profile_id` once the LLM has scored
+    episodes, and `apple_url` once the episode has been found on Apple Podcasts. `video_url`
+    (and `duration`) are set for videos: the video's page, or its file. `feed_url` is the feed
+    the article came from ('' for articles stored before it was recorded). `content` and
+    `content_status` are set once the full page text has been fetched (or has failed); `score`, `reason` and `score_profile_id` once the LLM has scored
     it against a reader profile; `prefilter` once the embedding pre-filter has run.
     """
     id: int
@@ -49,6 +59,7 @@ class Article:
     duration: float | None = None
     feed_url: str = ""
     apple_url: str | None = None
+    video_url: str | None = None
 
     @classmethod
     def from_row(cls, row: sqlite3.Row) -> "Article":
@@ -66,8 +77,14 @@ class Article:
         return bool(self.audio_url)
 
     @property
+    def format(self) -> Format:
+        if self.is_podcast:
+            return Format.PODCAST
+        return Format.VIDEO if self.video_url else Format.ARTICLE
+
+    @property
     def length_label(self) -> str:
-        """A podcast episode's length, e.g. "45 min" or "1 h 20 min"; '' when unknown."""
+        """A podcast episode's or video's length, e.g. "45 min" or "1 h 20 min"; '' when unknown."""
         if not self.duration:
             return ""
         minutes = max(1, round(self.duration / 60))
@@ -112,6 +129,8 @@ class Article:
             # Left out when the episode has no page of its own, so `url` already is the audio.
             "audio_url": escape(self.audio_url) if self.audio_url and self.audio_url != self.url else "",
             "apple_url": escape(self.apple_url or ""),
+            # Likewise left out when `url` already is the video.
+            "video_url": escape(self.video_url) if self.video_url and self.video_url != self.url else "",
         }
 
     def embedding_text(self) -> str:

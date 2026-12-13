@@ -11,6 +11,7 @@ Email clients ignore <style> blocks unevenly, so styles are inline.
 <p style="color:#a60">$note</p>
 $items
 $podcasts
+$videos
 <hr style="border:none;border-top:1px solid #ddd">
 <pre style="font-size:13px;color:#555;white-space:pre-wrap">$instructions</pre>
 <p style="font-size:11px;color:#aaa">digest-id: $digest_id</p>
@@ -23,12 +24,17 @@ $debug
   <div style="font-size:13px;color:#666">$source$length$exploratory</div>
   <div style="font-size:13px"><a href="$audio_url" style="color:#1a56c8">Listen (audio file)</a></div>
   <div style="font-size:13px"><a href="$apple_url" style="color:#1a56c8">Apple Podcasts</a></div>
+  <div style="font-size:13px"><a href="$video_url" style="color:#1a56c8">Watch (video file)</a></div>
   <div style="font-size:13px;color:#2a7a2a">Why: $reason</div>
   <div style="font-size:14px;color:#444;margin-top:4px">$blurb</div>
 </div>
 
 @@ podcasts
 <h3 style="font-weight:600;margin-top:28px">Podcast episodes</h3>
+$items
+
+@@ videos
+<h3 style="font-weight:600;margin-top:28px">Videos</h3>
 $items
 
 @@ length

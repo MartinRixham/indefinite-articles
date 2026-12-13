@@ -16,7 +16,7 @@ from indefinite_articles.language_model.llm import LLM
 from indefinite_articles.ranking import embed, ranker
 from indefinite_articles.ranking.overlap import Overlap
 from indefinite_articles.ranking.classifier import Classifier
-from indefinite_articles.storage.article import EMBEDDING_SUMMARY_CHARACTERS, Article
+from indefinite_articles.storage.article import EMBEDDING_SUMMARY_CHARACTERS, Article, Format
 from indefinite_articles.storage.database import Database
 
 
@@ -279,6 +279,22 @@ class RankerTests(unittest.TestCase):
         chosen = ranker.select(self.config, self.database, random.Random(1))
         self.assertEqual(len(chosen), 4)
         self.assertFalse(any(pick.article.is_podcast for pick in chosen))
+
+    def test_videos_have_their_own_shortlist_and_quota(self) -> None:
+        for index in range(5):
+            self._add_episode(f"https://pod/{index}", f"P{index}")
+            page = f"https://www.youtube.com/watch?v={index}"
+            self.database.add_article(Entry(page, page, "", time.time(), video_url=page), f"V{index}")
+        self.config.max_podcast_candidates, self.config.max_video_candidates = 4, 3
+        self.config.podcasts_per_digest, self.config.videos_per_digest = 1, 2
+        short = ranker.shortlist(self.config, self.database)
+        self.assertEqual([article.format for article in short if article.format is not Format.ARTICLE],
+                         [Format.PODCAST] * 4 + [Format.VIDEO] * 3)
+        chosen = ranker.select(self.config, self.database)
+        self.assertEqual([pick.article.format for pick in chosen if pick.article.format is not Format.ARTICLE],
+                         [Format.PODCAST] + [Format.VIDEO] * 2)
+        self.config.videos_per_digest = 0
+        self.assertNotIn(Format.VIDEO, {article.format for article in ranker.shortlist(self.config, self.database)})
 
     def test_profile_change_rescores_top_podcast_episodes_too(self) -> None:
         old_profile = ranker.ensure_profile(self.config, self.database)["id"]

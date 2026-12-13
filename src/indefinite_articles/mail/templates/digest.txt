@@ -17,6 +17,8 @@ $items
 
 $podcasts
 
+$videos
+
 --
 $instructions
 
@@ -30,11 +32,17 @@ $position. $title
    $url
    Listen: $audio_url
    Apple Podcasts: $apple_url
+   Video file: $video_url
    Why: $reason
    $blurb
 
 @@ podcasts
 Podcast episodes
+
+$items
+
+@@ videos
+Videos
 
 $items
 

@@ -42,14 +42,17 @@ class Config:
     digest_time: str = "07:00"
     articles_per_digest: int = 10
     podcasts_per_digest: int = 3   # podcast episodes, listed after the articles
+    videos_per_digest: int = 3     # videos, listed after the podcast episodes
     exploration: int = 2
     podcast_exploration: int = 1
+    video_exploration: int = 1
     max_per_source: int = 3
     diversity: float = 3.0         # score points taken off for overlapping an article already picked
     same_source_penalty: float = 1.5  # score points taken off for each pick already from the same source
     max_article_age_days: int = 3
     max_candidates: int = 150      # articles per day that get full-text + LLM scoring
     max_podcast_candidates: int = 30  # podcast episodes per day that get LLM scoring
+    max_video_candidates: int = 30  # videos per day that get LLM scoring
     apple_podcasts_links: bool = True  # look up shortlisted episodes on Apple Podcasts
     rescore_top: int = 30          # after a profile change, rescore only this many top-ranked articles
     feeds_dir: str = "feeds.d"     # relative to the config file
@@ -144,11 +147,11 @@ def load(path: str | os.PathLike | None = None) -> Config:
     general = raw.get("general", {})
     config = Config()
     copy_settings(config, general, (
-        "database", "digest_time", "articles_per_digest", "podcasts_per_digest", "exploration",
-        "podcast_exploration", "max_per_source", "diversity", "same_source_penalty",
+        "database", "digest_time", "articles_per_digest", "podcasts_per_digest", "videos_per_digest",
+        "exploration", "podcast_exploration", "video_exploration", "max_per_source", "diversity", "same_source_penalty",
         "max_article_age_days", "max_candidates",
-        "max_podcast_candidates", "apple_podcasts_links", "rescore_top", "fetch_interval_minutes",
-        "poll_interval_minutes", "fetch_full_articles", "article_chars", "fetch_workers",
+        "max_podcast_candidates", "max_video_candidates", "apple_podcasts_links", "rescore_top",
+        "fetch_interval_minutes", "poll_interval_minutes", "fetch_full_articles", "article_chars", "fetch_workers",
         "allow_private_addresses", "feeds_dir", "fetch_concurrency",
     ))
     config.exclude_categories = [category.lower() for category in general.get("exclude_categories", [])]

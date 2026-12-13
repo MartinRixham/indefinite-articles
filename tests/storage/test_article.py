@@ -3,7 +3,7 @@ import unittest
 
 from indefinite_articles.fetching.entry import Entry
 from indefinite_articles.storage.article import (BLURB_CHARACTERS, EMBEDDING_SUMMARY_CHARACTERS, TITLE_KEY_CHARACTERS,
-                                                 Article, title_key)
+                                                 Article, Format, title_key)
 from indefinite_articles.storage.database import Database
 
 
@@ -172,13 +172,13 @@ class TemplateValuesTests(unittest.TestCase):
         article = make_article(title="A & B", source="<Blog>", reason="Why", summary="Short summary.")
         self.assertEqual(article.template_values(str.upper), {
             "title": "A & B", "source": "<BLOG>", "url": "HTTPS://EXAMPLE.COM/1",
-            "reason": "WHY", "blurb": "SHORT SUMMARY.", "length": "", "audio_url": "", "apple_url": "",
+            "reason": "WHY", "blurb": "SHORT SUMMARY.", "length": "", "audio_url": "", "apple_url": "", "video_url": "",
         })
 
     def test_missing_reason_and_blurb_are_empty(self) -> None:
         self.assertEqual(make_article().template_values(str),
                          {"title": "Title", "source": "", "url": "https://example.com/1", "reason": "", "blurb": "",
-                          "length": "", "audio_url": "", "apple_url": ""})
+                          "length": "", "audio_url": "", "apple_url": "", "video_url": ""})
 
     def test_podcast_episode_length_and_audio(self) -> None:
         values = make_article(audio_url="https://cdn.example.com/1.mp3", duration=2700.0).template_values(str)
@@ -188,6 +188,20 @@ class TemplateValuesTests(unittest.TestCase):
         values = make_article(url="https://cdn.example.com/1.mp3", audio_url="https://cdn.example.com/1.mp3",
                               ).template_values(str)
         self.assertEqual(values["audio_url"], "")
+
+
+class FormatTests(unittest.TestCase):
+    def test_format(self) -> None:
+        audio_url, video_url = "https://cdn.example.com/1.mp3", "https://cdn.example.com/1.mp4"
+        self.assertIs(make_article().format, Format.ARTICLE)
+        self.assertIs(make_article(audio_url=audio_url).format, Format.PODCAST)
+        self.assertIs(make_article(video_url=video_url).format, Format.VIDEO)
+        self.assertIs(make_article(audio_url=audio_url, video_url=video_url).format, Format.PODCAST)
+
+    def test_video_file_left_out_when_it_is_the_link(self) -> None:
+        video_url = "https://cdn.example.com/1.mp4"
+        self.assertEqual(make_article(video_url=video_url).template_values(str)["video_url"], video_url)
+        self.assertEqual(make_article(url=video_url, video_url=video_url).template_values(str)["video_url"], "")
 
 
 class PodcastTests(unittest.TestCase):

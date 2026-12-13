@@ -1,11 +1,11 @@
 # Indefinite Articles
 
-A small Fedora service that emails you a daily list of articles and podcast episodes. It
-picks them with a **local LLM** and learns what you like from **your replies to the email**.
+A small Fedora service that emails you a daily list of articles, podcast episodes and videos.
+It picks them with a **local LLM** and learns what you like from **your replies to the email**.
 
 How it works:
 
-1. Every hour it fetches about 500 RSS/Atom feeds across 31 categories, plus any you add,
+1. Every hour it fetches about 500 RSS/Atom feeds across 32 categories, plus any you add,
    and saves new articles to SQLite. That's typically a few thousand articles a day.
 2. A small embedding model gives every article a quick first-pass rank against your
    reader profile and the articles you liked and disliked. Once you have rated at least
@@ -17,8 +17,8 @@ How it works:
    *reader profile* plus your latest likes and dislikes.
 4. At `digest_time` it emails you the top articles. Two "something different" picks are
    added so it keeps finding out what else you might like. Below them come the top
-   podcast episodes (`podcasts_per_digest`, default 3), numbered on from the articles so
-   you rate them the same way.
+   podcast episodes (`podcasts_per_digest`, default 3) and videos (`videos_per_digest`,
+   default 3), numbered on from the articles so you rate them the same way.
 5. Every 5 minutes it checks the mailbox over IMAP for your replies. It records your likes,
    dislikes and comments, and can reply to confirm what it understood. The next ranking
    round then has the LLM rewrite your reader profile before it embeds and scores
@@ -201,6 +201,14 @@ All feeds come from files in `/etc/indefinite-articles/feeds.d/`:
   it is sent, which tells Apple which podcasts you are sent (nothing else is sent).
   Apple lists new episodes a few hours after they come out, so a very fresh episode may
   not have a link yet. Set `apple_podcasts_links = false` to turn this off.
+* The `Videos` category has about 200 YouTube channels (science, engineering, programming,
+  history, economics, cities, documentaries). To add a channel, use
+  `https://www.youtube.com/feeds/videos.xml?channel_id=` followed by its channel id. An
+  entry from any feed is treated as a video if it links to a YouTube, Vimeo or PeerTube
+  video, or if it has a video enclosure and passes the same test as podcast episodes. Videos
+  have their own shortlist (`max_video_candidates`), and the LLM judges them by their
+  title and description. YouTube Shorts are skipped. Set `videos_per_digest = 0` for
+  no videos.
 * To add your own, put any OPML export from another feed reader in that directory, or a
   `.txt` file with one feed URL per line (`# Category` lines set the category).
 * To skip whole categories, set

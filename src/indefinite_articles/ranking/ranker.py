@@ -15,7 +15,7 @@ from ..config import Config
 from ..language_model.assistant import MAX_PROFILE_CHARS, ArticleScore, Assistant
 from ..language_model.errors import LLMError, LLMUnavailable
 from ..language_model.llm import LLM
-from ..storage.article import Article
+from ..storage.article import Article, Format
 from ..storage.database import Database, SourceStatistics
 from .overlap import Overlap
 
@@ -93,19 +93,40 @@ class ScoreBreakdown:
     final: float
 
 
-def _split(articles: Iterable[Article]) -> tuple[list[Article], list[Article]]:
-    """The articles that aren't podcast episodes, and those that are, each in their original order."""
-    articles = list(articles)
-    return ([article for article in articles if not article.is_podcast],
-            [article for article in articles if article.is_podcast])
+@dataclass(frozen=True)
+class _Quota:
+    """The room for one article format: in the shortlist, and in the digest (of which
+    `exploration` are exploratory picks)."""
+    candidates: int
+    per_digest: int
+    exploration: int
+
+
+def _quotas(config: Config) -> dict[Format, _Quota]:
+    """The quota of each article format the digest has room for, in digest order."""
+    quotas = {
+        Format.ARTICLE: _Quota(config.max_candidates, config.articles_per_digest, config.exploration),
+        Format.PODCAST: _Quota(config.max_podcast_candidates, config.podcasts_per_digest, config.podcast_exploration),
+        Format.VIDEO: _Quota(config.max_video_candidates, config.videos_per_digest, config.video_exploration),
+    }
+    return {article_format: quota for article_format, quota in quotas.items() if quota.per_digest > 0}
+
+
+def _split(articles: Iterable[Article]) -> dict[Format, list[Article]]:
+    """The articles of each format, in their original order."""
+    groups: dict[Format, list[Article]] = {article_format: [] for article_format in Format}
+    for article in articles:
+        groups[article.format].append(article)
+    return groups
 
 
 def shortlist(config: Config, database: Database) -> list[Article]:
     """The articles worth spending LLM time on today: up to `max_candidates` articles,
-    then (if the digest has room for any) up to `max_podcast_candidates` podcast episodes.
+    then up to `max_podcast_candidates` podcast episodes and `max_video_candidates` videos
+    (leaving out any format the digest has no room for).
 
-    Podcast episodes get their own shortlist so that the far more numerous articles
-    can't crowd them out of LLM scoring.
+    Podcast episodes and videos get their own shortlists so that the far more numerous
+    articles can't crowd them out of LLM scoring.
     """
     return _shortlist_parts(config, database)[0]
 
@@ -113,20 +134,21 @@ def shortlist(config: Config, database: Database) -> list[Article]:
 def _shortlist_parts(config: Config, database: Database) -> tuple[list[Article], set[int]]:
     """The shortlist, and the ids of its random picks (a uniform sample of the pool, not
     chosen for matching the profile: what the digest's exploratory picks come from)."""
-    articles, episodes = _split(database.pool(config.max_article_age_days))
-    out, sample = _shortlist_of(config, database, articles, config.max_candidates, podcasts=False)
-    if config.podcasts_per_digest > 0:
-        episode_list, episode_sample = _shortlist_of(config, database, episodes, config.max_podcast_candidates,
-                                                     podcasts=True)
-        out += episode_list
-        sample |= episode_sample
+    groups = _split(database.pool(config.max_article_age_days))
+    out: list[Article] = []
+    sample: set[int] = set()
+    for article_format, quota in _quotas(config).items():
+        group_list, group_sample = _shortlist_of(config, database, groups[article_format], quota.candidates,
+                                                 article_format)
+        out += group_list
+        sample |= group_sample
     return out, sample
 
 
 def _shortlist_of(config: Config, database: Database, pool: list[Article], limit: int,
-                  podcasts: bool) -> tuple[list[Article], set[int]]:
-    """At most `limit` of `pool` (which holds only articles, or only podcast episodes),
-    and the ids of the random picks among them.
+                  article_format: Format) -> tuple[list[Article], set[int]]:
+    """At most `limit` of `pool` (which holds only articles of `article_format`), and the
+    ids of the random picks among them.
 
     Uses the embedding pre-filter when available: the best matches (with a per-source
     cap so no single feed dominates) plus ~10% random picks for exploration. Without
@@ -137,7 +159,7 @@ def _shortlist_of(config: Config, database: Database, pool: list[Article], limit
         return [], set()
     scored = [article for article in pool if article.prefilter is not None]
     if not scored:
-        return database.candidates(config.max_article_age_days, limit, podcasts), set()
+        return database.candidates(config.max_article_age_days, limit, article_format), set()
     random_count = max(1, limit // 10)
     cap = max(3, limit // 15)
     ranked = sorted(scored, key=lambda article: article.prefilter or 0.0, reverse=True)
@@ -189,7 +211,7 @@ def score_candidates(config: Config, database: Database, llm: LLM, stop: threadi
 
     A score made against an older profile is still a useful estimate, so after a profile
     change only the stale articles among the top `rescore_top` of the digest ranking (and
-    likewise among the top podcast episodes) are rescored, best first: they are the ones
+    likewise among the top podcast episodes and videos) are rescored, best first: they are the ones
     that decide what goes into the digest.
     Rescoring everything would cost one LLM request per shortlisted article per reply.
     """
@@ -197,7 +219,7 @@ def score_candidates(config: Config, database: Database, llm: LLM, stop: threadi
     candidates, _ = _digest_candidates(config, database, profile["id"])
     unscored = [article for article in candidates if article.score is None]
     ranked, _ = _rank(candidates, database.source_statistics())
-    stale = [article for group in _split(ranked) for article in group[:config.rescore_top]
+    stale = [article for group in _split(ranked).values() for article in group[:config.rescore_top]
              if article.has_stale_score(profile["id"])]
     todo = unscored + stale
     if not todo:
@@ -290,10 +312,9 @@ def _add_diverse(chosen: list[DigestPick], ranked: list[Article], limit: int, ma
 def select(config: Config, database: Database, randomizer: random.Random | None = None,
            debug: dict | None = None) -> list[DigestPick]:
     """Choose the digest: top-ranked articles plus a few exploratory picks, then the
-    podcast episodes, chosen the same way.
+    podcast episodes and the videos, chosen the same way.
 
-    If `debug` is a dict it is
-    filled with candidate counts and each candidate's score breakdown.
+    If `debug` is a dict it is filled with candidate counts and each candidate's score breakdown.
     """
     randomizer = randomizer or random.Random()
     profile = ensure_profile(config, database)
@@ -311,7 +332,7 @@ def select(config: Config, database: Database, randomizer: random.Random | None 
         debug["scores"] = parts
         debug["rank"] = {article.id: rank for rank, article in enumerate(ranked, start=1)}
         debug["overlap"] = penalties
-    articles, episodes = _split(ranked)
+    groups = _split(ranked)
     final_scores = {article_id: part.final for article_id, part in parts.items()}
 
     def diversity_among(group: list[Article]) -> _Diversity:
@@ -320,11 +341,11 @@ def select(config: Config, database: Database, randomizer: random.Random | None 
         overlap = Overlap({article.id: vectors[article.id] for article in group if article.id in vectors})
         return _Diversity(final_scores, overlap, config.diversity, config.same_source_penalty, penalties)
 
-    chosen = _choose(articles, config.articles_per_digest, config.exploration, config.max_per_source,
-                     sample, randomizer, diversity_among(articles))
-    if config.podcasts_per_digest > 0:
-        chosen += _choose(episodes, config.podcasts_per_digest, config.podcast_exploration,
-                          config.max_per_source, sample, randomizer, diversity_among(episodes))
+    chosen: list[DigestPick] = []
+    for article_format, quota in _quotas(config).items():
+        group = groups[article_format]
+        chosen += _choose(group, quota.per_digest, quota.exploration, config.max_per_source,
+                          sample, randomizer, diversity_among(group))
     return chosen
 
 

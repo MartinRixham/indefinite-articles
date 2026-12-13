@@ -1605,5 +1605,207 @@
       <outline type="rss" text="War on the Rocks" title="War on the Rocks" xmlUrl="https://rss.libsyn.com/shows/70702/destinations/298196.xml"/>
       <outline type="rss" text="Wisden Cricket Weekly" title="Wisden Cricket Weekly" xmlUrl="https://feeds.megaphone.fm/COMG4211358924"/>
     </outline>
+    <outline text="Videos" title="Videos">
+      <outline type="rss" text="12tone" title="12tone" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCTUtqcDkzw7bisadh6AOx5w"/>
+      <outline type="rss" text="3Blue1Brown" title="3Blue1Brown" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCYO_jab_esuFRV4b17AJtAw"/>
+      <outline type="rss" text="a16z" title="a16z" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC9cn0TuPq4dnbTY-CBsm8XA"/>
+      <outline type="rss" text="ABC News In-depth" title="ABC News In-depth" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCxcrzzhQDj5zKJbXfIscCtg"/>
+      <outline type="rss" text="About Here" title="About Here" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCpA8SRNrqDpq3Ad7lOCfCLg"/>
+      <outline type="rss" text="Acquired" title="Acquired" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCyFqFYfTW2VoIQKylJ04Rtw"/>
+      <outline type="rss" text="Adafruit Industries" title="Adafruit Industries" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCpOlOeQjj7EsVnDh3zuCgsA"/>
+      <outline type="rss" text="Adam Neely" title="Adam Neely" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCnkp4xDOwqqJD7sSM3xdUiQ"/>
+      <outline type="rss" text="Adam Ragusea" title="Adam Ragusea" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC9_p50tH3WmMslWRWKnM7dQ"/>
+      <outline type="rss" text="Adam Savage's Tested" title="Adam Savage's Tested" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCiDJtJKMICpb9B1qf7qjEOA"/>
+      <outline type="rss" text="Aeon Video" title="Aeon Video" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC88WrCBH7BJi1je9q5AMf4Q"/>
+      <outline type="rss" text="AI Engineer" title="AI Engineer" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCLKPca3kwwd-B59HNr-_lvA"/>
+      <outline type="rss" text="AI Explained" title="AI Explained" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCNJ1Ymd5yFuUPtn21xtRbbw"/>
+      <outline type="rss" text="America's Test Kitchen" title="America's Test Kitchen" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCxAS_aK7sS2x_bqnlJHDSHw"/>
+      <outline type="rss" text="Applied Science" title="Applied Science" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCivA7_KLKWo43tFcCkFvydw"/>
+      <outline type="rss" text="ArjanCodes" title="ArjanCodes" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCVhQ2NnY5Rskt6UjCUkJ_DA"/>
+      <outline type="rss" text="Ars Technica" title="Ars Technica" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCCDU1fsmgvWljcW2aodfJsA"/>
+      <outline type="rss" text="Asianometry" title="Asianometry" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC1LpsuAUaKoMzzJSEt5WImw"/>
+      <outline type="rss" text="Be Smart" title="Be Smart" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCH4BNI0-FOK2dMXoFtViWHw"/>
+      <outline type="rss" text="Bellingcat" title="Bellingcat" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCFl-GzKYeCW3iWjnQDuxzAA"/>
+      <outline type="rss" text="Ben Eater" title="Ben Eater" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCS0N5baNlQWJCUrhCEo8WlA"/>
+      <outline type="rss" text="Ben Felix" title="Ben Felix" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCDXTQ8nWmx_EhZ2v-kp7QxA"/>
+      <outline type="rss" text="Black Hat" title="Black Hat" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCJ6q9Ie29ajGqKApbLqfBOg"/>
+      <outline type="rss" text="Bloomberg Originals" title="Bloomberg Originals" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCUMZ7gohGI9HcU9VNsr2FJQ"/>
+      <outline type="rss" text="Bon Appétit" title="Bon Appétit" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCbpMy0Fg74eXXkvxJrtEn3w"/>
+      <outline type="rss" text="BPS.space" title="BPS.space" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCILl8ozWuxnFYXIe2svjHhg"/>
+      <outline type="rss" text="Branch Education" title="Branch Education" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCdp4_l1vPmpN-gDbUwhaRUQ"/>
+      <outline type="rss" text="Brodie Robertson" title="Brodie Robertson" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCld68syR8Wi-GY_n4CaoJGA"/>
+      <outline type="rss" text="CaspianReport" title="CaspianReport" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCwnKziETDbHJtx78nIkfYug"/>
+      <outline type="rss" text="CERN" title="CERN" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCrHXK2A9JtiexqwHuWGeSMg"/>
+      <outline type="rss" text="Chemistry World" title="Chemistry World" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCJKnK9XCx8Q2x5sDqV1S0Yw"/>
+      <outline type="rss" text="ChinaTalk" title="ChinaTalk" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCXOtILmQEo3pL_1bJfUOFWw"/>
+      <outline type="rss" text="City Beautiful" title="City Beautiful" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCGc8ZVCsrR3dAuhvUbkbToQ"/>
+      <outline type="rss" text="CityNerd" title="CityNerd" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCfgtNfWCtsLKutY-BHzIb9Q"/>
+      <outline type="rss" text="Climate Town" title="Climate Town" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCuVLG9pThvBABcYCm7pkNkA"/>
+      <outline type="rss" text="ClimateAdam" title="ClimateAdam" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCCu5wtZ5uOWZp_roz7wHPfg"/>
+      <outline type="rss" text="Closer To Truth" title="Closer To Truth" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCl9StMQ79LtEvlrskzjoYbQ"/>
+      <outline type="rss" text="CMU Database Group" title="CMU Database Group" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCHnBsf2rH-K7pn09rb3qvkA"/>
+      <outline type="rss" text="CNCF" title="CNCF" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCvqbFHwN-nwalWPjPUKpvTA"/>
+      <outline type="rss" text="Computerphile" title="Computerphile" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC9-y-6csu5WGm29I7JiwpnA"/>
+      <outline type="rss" text="Cool Worlds" title="Cool Worlds" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCGHZpIpAWJQ-Jy_CeCdXhMA"/>
+      <outline type="rss" text="Council on Foreign Relations" title="Council on Foreign Relations" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCL_A4jkwvKuMyToAPy3FQKQ"/>
+      <outline type="rss" text="CppCon" title="CppCon" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCMlGfpWw-RUdWX_JbLCukXg"/>
+      <outline type="rss" text="CrashCourse" title="CrashCourse" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCX6b17PVsYBQ0ip5gyeme-Q"/>
+      <outline type="rss" text="CSIS" title="CSIS" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCr5jq6MC_VCe1c5ciIZtk_w"/>
+      <outline type="rss" text="CuriousMarc" title="CuriousMarc" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC3bosUr3WlKYm4sBaLs-Adw"/>
+      <outline type="rss" text="DEF CON" title="DEF CON" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC6Om9kAkl32dWlDSNlDS9Iw"/>
+      <outline type="rss" text="Democracy Now!" title="Democracy Now!" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCzuqE7-t13O4NIDYJfakrhw"/>
+      <outline type="rss" text="Dezeen" title="Dezeen" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCsWG9ANbrmgR0z-eFk_A3YQ"/>
+      <outline type="rss" text="Digital Foundry" title="Digital Foundry" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC9PBzalIcEQCsiIkq36PyUA"/>
+      <outline type="rss" text="DPReview TV" title="DPReview TV" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCqP1gIWh2SM3lRXf373gMNQ"/>
+      <outline type="rss" text="Dr. Becky" title="Dr. Becky" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCYNbYGl89UUowy8oXkipC-Q"/>
+      <outline type="rss" text="DW Documentary" title="DW Documentary" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCW39zufHfsuGgpLviKh297Q"/>
+      <outline type="rss" text="DW Planet A" title="DW Planet A" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCb72Gn5LXaLEcsOuPKGfQOg"/>
+      <outline type="rss" text="Dwarkesh Patel" title="Dwarkesh Patel" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCXl4i9dYBrFOabk0xGmbkRA"/>
+      <outline type="rss" text="Eater" title="Eater" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCRzPUBhXUZHclB7B5bURFXw"/>
+      <outline type="rss" text="Economics Explained" title="Economics Explained" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCZ4AMrDcNrfy3X6nsU8-rPg"/>
+      <outline type="rss" text="EEVblog" title="EEVblog" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC2DjFE7Xf11URZqWBigcVOQ"/>
+      <outline type="rss" text="EFF" title="EFF" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCS66aeKQNvJSOOGPjVHDE3Q"/>
+      <outline type="rss" text="Ethan Chlebowski" title="Ethan Chlebowski" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCDq5v10l4wkV5-ZBIJJFbzQ"/>
+      <outline type="rss" text="European Southern Observatory" title="European Southern Observatory" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCIhYoC2VIAJqCkoIWNHBQ3Q"/>
+      <outline type="rss" text="European Space Agency" title="European Space Agency" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCIBaDdAbGlFDeS33shmlD0A"/>
+      <outline type="rss" text="EuroRust" title="EuroRust" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCR3gXcme1HMK7_TrUaNZOqw"/>
+      <outline type="rss" text="Everyday Astronaut" title="Everyday Astronaut" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC6uKrU_WqJ1R2HMTY3LIx5Q"/>
+      <outline type="rss" text="Extra History" title="Extra History" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCCODtTcd5M1JavPCOr_Uydg"/>
+      <outline type="rss" text="Fall of Civilizations" title="Fall of Civilizations" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCT6Y5JJPKe_JDMivpKgVXew"/>
+      <outline type="rss" text="Fermilab" title="Fermilab" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCD5B6VoXv41fJ-IW8Wrhz9A"/>
+      <outline type="rss" text="Fraser Cain" title="Fraser Cain" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCogrSQkBJn1KF0N9I4oM7eQ"/>
+      <outline type="rss" text="FRONTLINE (PBS)" title="FRONTLINE (PBS)" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC3ScyryU9Oy9Wse3a8OAmYQ"/>
+      <outline type="rss" text="Game Maker's Toolkit" title="Game Maker's Toolkit" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCqJ-Xo29CKyLTjn6z2XwYAw"/>
+      <outline type="rss" text="Gamers Nexus" title="Gamers Nexus" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UChIs72whgZI9w6d6FhwGGHA"/>
+      <outline type="rss" text="Geoff Marshall" title="Geoff Marshall" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCd18OhMfRmjMjzSHP7Zrzmw"/>
+      <outline type="rss" text="Google DeepMind" title="Google DeepMind" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCP7jMXSY2xbc3KCAE0MHQ-A"/>
+      <outline type="rss" text="GOTO Conferences" title="GOTO Conferences" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCs_tLP3AiwYKwdUHpltJPuA"/>
+      <outline type="rss" text="Great Art Explained" title="Great Art Explained" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCePDFpCr78_qmVtpoB1Axaw"/>
+      <outline type="rss" text="Hackaday" title="Hackaday" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCnv0gfLQFNGPJ5MHSGuIAkw"/>
+      <outline type="rss" text="Hak5" title="Hak5" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC3s0BtrBJpwNDaflRSoiieQ"/>
+      <outline type="rss" text="Half as Interesting" title="Half as Interesting" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCuCkxoKLYO_EQ2GeFtbM_bw"/>
+      <outline type="rss" text="High Yield" title="High Yield" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCmMwHbw2j8LfvTKVh3O7Vdw"/>
+      <outline type="rss" text="Historiansplaining" title="Historiansplaining" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC4fguHpj9-KtQ63h9i58nRQ"/>
+      <outline type="rss" text="History Matters" title="History Matters" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC22BdTgxefuvUivrjesETjg"/>
+      <outline type="rss" text="Huberman Lab" title="Huberman Lab" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC2D2CMWXMOVWx7giW1n3LIg"/>
+      <outline type="rss" text="Hugging Face" title="Hugging Face" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCHlNU7kIZhRgSbhHvFoy72w"/>
+      <outline type="rss" text="Hussein Nasser" title="Hussein Nasser" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC_ML5xP23TOWKUcc-oAE_Eg"/>
+      <outline type="rss" text="InfoQ" title="InfoQ" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCkQX1tChV7Z7l1LFF4L9j_g"/>
+      <outline type="rss" text="Jago Hazzard" title="Jago Hazzard" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCcHuNKYzVMc06FXqsBEAV3A"/>
+      <outline type="rss" text="Jane Street" title="Jane Street" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCDsVC_ewpcEW_AQcO-H-RDQ"/>
+      <outline type="rss" text="Jeff Geerling" title="Jeff Geerling" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCR-DXc1voovS8nhAvccRZhg"/>
+      <outline type="rss" text="John Hammond" title="John Hammond" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCVeW9qkBjo3zosnqUbG7CFw"/>
+      <outline type="rss" text="Johnny Harris" title="Johnny Harris" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCmGSJVG3mCRXVOP4yZrU1Dw"/>
+      <outline type="rss" text="Just Have a Think" title="Just Have a Think" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCRBwLPbXGsI2cJe9W1zfSjQ"/>
+      <outline type="rss" text="Kevin Powell" title="Kevin Powell" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCJZv4d5rbIKd4QHMPkcABCw"/>
+      <outline type="rss" text="Kings and Generals" title="Kings and Generals" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCMmaBzfCCwZ2KqaBJjkj0fw"/>
+      <outline type="rss" text="Kurzgesagt – In a Nutshell" title="Kurzgesagt – In a Nutshell" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCsXVk37bltHxD1rDPwtNM8Q"/>
+      <outline type="rss" text="Kyiv Independent" title="Kyiv Independent" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCGAC5yzlYgjKoJABDZ7zEyw"/>
+      <outline type="rss" text="Latent Space" title="Latent Space" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCxBcwypKK-W3GHd_RZ9FZrQ"/>
+      <outline type="rss" text="Lawfare" title="Lawfare" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCh_9jgYqQNYlk8daCZFRD1A"/>
+      <outline type="rss" text="Learn Linux TV" title="Learn Linux TV" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCxQKHvKbmSzGMvUrVtJYnUA"/>
+      <outline type="rss" text="Level1Techs" title="Level1Techs" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC4w1YQAJMWOz4qtxinq55LQ"/>
+      <outline type="rss" text="Lex Fridman" title="Lex Fridman" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCSHZKyawb77ixDdsGog4iWA"/>
+      <outline type="rss" text="LGR" title="LGR" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCLx053rWZxCiYWsBETgdKrQ"/>
+      <outline type="rss" text="LiveOverflow" title="LiveOverflow" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UClcE-kVhqyiHCcjYwcpfj9w"/>
+      <outline type="rss" text="London Review of Books" title="London Review of Books" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCW6A6OF_WihiIVM_GmqR3Dw"/>
+      <outline type="rss" text="Make:" title="Make:" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UChtY6O8Ahw2cz05PS2GhUbg"/>
+      <outline type="rss" text="Marginal Revolution University" title="Marginal Revolution University" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCnkEhPBMZcEO0QGu51fDFDg"/>
+      <outline type="rss" text="media.ccc.de" title="media.ccc.de" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC2TXq_t06Hjdr2g_KdKpHQg"/>
+      <outline type="rss" text="Medlife Crisis" title="Medlife Crisis" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCgRBRE1DUP2w7HTH9j_L4OQ"/>
+      <outline type="rss" text="Mentour Pilot" title="Mentour Pilot" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCwpHKudUkP5tNgmMdexB3ow"/>
+      <outline type="rss" text="minutephysics" title="minutephysics" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCUHW94eEFW7hkUMVaZz4eDg"/>
+      <outline type="rss" text="Modern MBA" title="Modern MBA" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCbzVRTkX3bzNZuBd9In4XyA"/>
+      <outline type="rss" text="Money &amp; Macro" title="Money &amp; Macro" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCCKpicnIwBP3VPxBAZWDeNA"/>
+      <outline type="rss" text="NASA" title="NASA" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCLA_DiR1FfKNvjuUpBHmylQ"/>
+      <outline type="rss" text="NASASpaceflight" title="NASASpaceflight" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCSUu1lih2RifWkKtDOJdsBA"/>
+      <outline type="rss" text="Nature Video" title="Nature Video" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC7c8mE90qCtu11z47U0KErg"/>
+      <outline type="rss" text="NDC Conferences" title="NDC Conferences" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCTdw38Cw6jcm0atBPA39a0Q"/>
+      <outline type="rss" text="Nerdwriter1" title="Nerdwriter1" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCJkMlOu7faDgqh4PfzbpLdg"/>
+      <outline type="rss" text="newslaundry" title="newslaundry" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCustbySVJGb659WDpdkeATg"/>
+      <outline type="rss" text="No Boilerplate" title="No Boilerplate" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCUMwY9iS8oMyWDYIe6_RmoA"/>
+      <outline type="rss" text="Noclip" title="Noclip" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC0fDG3byEcMtbOqPMymDNbw"/>
+      <outline type="rss" text="Not Just Bikes" title="Not Just Bikes" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC0intLFzLaudFG-xAvUEO-A"/>
+      <outline type="rss" text="Novara Media" title="Novara Media" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCOzMAa6IhV6uwYQATYG_2kg"/>
+      <outline type="rss" text="NPR Planet Money" title="NPR Planet Money" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCwlvY6_2iza-QkE5CIWpIFA"/>
+      <outline type="rss" text="Numberphile" title="Numberphile" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCoxcjq-8xIDTYp3uz647V5A"/>
+      <outline type="rss" text="Oh The Urbanity!" title="Oh The Urbanity!" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCN5CBM1NkqDYAHgS-AbgGHA"/>
+      <outline type="rss" text="Our Changing Climate" title="Our Changing Climate" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCNXvxXpDJXp-mZu3pFMzYHQ"/>
+      <outline type="rss" text="Patrick Boyle" title="Patrick Boyle" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCASM0cgfkJxQ1ICmRilfHLw"/>
+      <outline type="rss" text="PBS Eons" title="PBS Eons" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCzR-rom72PHN9Zg7RML9EbA"/>
+      <outline type="rss" text="PBS Space Time" title="PBS Space Time" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC7_gcs09iThXybpVgjHZ_7g"/>
+      <outline type="rss" text="People Make Games" title="People Make Games" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCZB6V9fUov0Mx_us3MWWILg"/>
+      <outline type="rss" text="Perimeter Institute" title="Perimeter Institute" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCpHvNclapYpq8b0ZnGRoMeg"/>
+      <outline type="rss" text="Periodic Videos" title="Periodic Videos" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCtESv1e7ntJaLJYKIO1FoYw"/>
+      <outline type="rss" text="Perun" title="Perun" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCC3ehuUksTyQ7bbjGntmx3Q"/>
+      <outline type="rss" text="PetaPixel" title="PetaPixel" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCoJP9pYqZjiJOlR4UWdPhow"/>
+      <outline type="rss" text="Philosophy Tube" title="Philosophy Tube" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC2PA-AKmVpU6NKCGtZq_rKQ"/>
+      <outline type="rss" text="Phil’s Lab" title="Phil’s Lab" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCVryWqJ4cSlbTSETBHpBUWw"/>
+      <outline type="rss" text="Polyphonic" title="Polyphonic" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCXkNod_JcH7PleOjwK_8rYQ"/>
+      <outline type="rss" text="PortSwigger" title="PortSwigger" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCkytgKNbJ0L1UuN1K27GAKA"/>
+      <outline type="rss" text="Practical Engineering" title="Practical Engineering" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCMOqf8ab-42UUQIdVoKwjlQ"/>
+      <outline type="rss" text="ProPublica" title="ProPublica" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCtCL58_DaVdVRmev3yHK7pg"/>
+      <outline type="rss" text="PyCon US" title="PyCon US" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCMjMBMGt0WJQLeluw6qNJuA"/>
+      <outline type="rss" text="Quanta Magazine" title="Quanta Magazine" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCTpmmkp1E4nmZqWPS-dl5bg"/>
+      <outline type="rss" text="Raspberry Pi" title="Raspberry Pi" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCFIjVWFZ__KhtTXHDJ7vgng"/>
+      <outline type="rss" text="Real Engineering" title="Real Engineering" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCR1IuLEqb6UEA_zQ81kwXfg"/>
+      <outline type="rss" text="Real Python" title="Real Python" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCI0vQvr9aFn27yR6Ej6n5UA"/>
+      <outline type="rss" text="ReasonTV" title="ReasonTV" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC0uVZd8N7FfIZnPu0y7o95A"/>
+      <outline type="rss" text="Rick Beato" title="Rick Beato" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCJquYOG5EL82sKTfH9aMA9Q"/>
+      <outline type="rss" text="RMTransit" title="RMTransit" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCf4iKXL_SJQ5d0qsKkboRRQ"/>
+      <outline type="rss" text="Sabine Hossenfelder" title="Sabine Hossenfelder" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC1yNl2E66ZzKApQdRuTQ4tw"/>
+      <outline type="rss" text="Science Magazine" title="Science Magazine" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCv0aU2eKry3kdSTnFa8QAWA"/>
+      <outline type="rss" text="ScienceClic English" title="ScienceClic English" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCWvq4kcdNI1r1jZKFw9TiUA"/>
+      <outline type="rss" text="Scientific American" title="Scientific American" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC_xYMXx_-mAzheKyEtwtCAQ"/>
+      <outline type="rss" text="SciShow" title="SciShow" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCZYTClx2T1of7BRZ86-8fow"/>
+      <outline type="rss" text="Scott Manley" title="Scott Manley" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCxzC4EngIsMrPmbm6Nxvb-A"/>
+      <outline type="rss" text="Sean Carroll" title="Sean Carroll" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCRhV1rWIpm_pU19bBm_2RXw"/>
+      <outline type="rss" text="Sebastian Lague" title="Sebastian Lague" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCmtyQOKKmrMVaKuRXz02jbQ"/>
+      <outline type="rss" text="ServeTheHome" title="ServeTheHome" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCv6J_jJa8GJqFwQNgNrMuww"/>
+      <outline type="rss" text="Simon Clark" title="Simon Clark" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCRRr_xrOm66qaigIbwFLvbQ"/>
+      <outline type="rss" text="Sixty Symbols" title="Sixty Symbols" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCvBqzzvUBLCs8Y7Axb-jZew"/>
+      <outline type="rss" text="Stand-up Maths" title="Stand-up Maths" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCSju5G2aFaWMqn-_0YBtq5A"/>
+      <outline type="rss" text="StatQuest" title="StatQuest" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCtYLUTtgS3k1Fg4y5tAhLbw"/>
+      <outline type="rss" text="Steve Mould" title="Steve Mould" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCEIwxahdLz7bap-VDs9h35A"/>
+      <outline type="rss" text="Strong Towns" title="Strong Towns" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCTeYrzSQ3YCp3RovGH4y8Ew"/>
+      <outline type="rss" text="Tasting History" title="Tasting History" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCsaGKqPZnGp_7N80hcHySGQ"/>
+      <outline type="rss" text="Technology Connections" title="Technology Connections" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCy0tKL1T7wFoYcxCe0xjN6Q"/>
+      <outline type="rss" text="TechTechPotato" title="TechTechPotato" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC1r0DG-KEPyqOeW6o79PByw"/>
+      <outline type="rss" text="TED" title="TED" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCAuUUnT6oDeKwE6v1NGQxug"/>
+      <outline type="rss" text="The Amp Hour" title="The Amp Hour" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC7gOSfPjZU6OPYPP1BZwTpA"/>
+      <outline type="rss" text="The B1M" title="The B1M" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC6n8I1UDTKP1IWjQMg6_TwA"/>
+      <outline type="rss" text="The British Museum" title="The British Museum" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCvpQ-l09fCVxJd3urZbxzHg"/>
+      <outline type="rss" text="The Bulwark" title="The Bulwark" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCG4Hp1KbGw4e02N7FpPXDgQ"/>
+      <outline type="rss" text="The Cognitive Revolution" title="The Cognitive Revolution" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCjNRVMBVI30Sak_p6HRWhIA"/>
+      <outline type="rss" text="The Economist" title="The Economist" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC0p5jTq6Xx_DosDFxVXnWaQ"/>
+      <outline type="rss" text="The Ezra Klein Show" title="The Ezra Klein Show" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCnxuOd8obvLLtf5_-YKFbiQ"/>
+      <outline type="rss" text="The Great War" title="The Great War" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCUcyEsEjhPEDf69RRVhRh4A"/>
+      <outline type="rss" text="The History Guy" title="The History Guy" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC4sEmXUuWIFlxRIFBRV6VXQ"/>
+      <outline type="rss" text="The Linux Experiment" title="The Linux Experiment" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC5UAwBUum7CPN5buc-_N1Fw"/>
+      <outline type="rss" text="The News Minute" title="The News Minute" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCspQie3i29iIFbCgfGisO9Q"/>
+      <outline type="rss" text="The Plain Bagel" title="The Plain Bagel" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCFCEuCsyWP0YkP3CZ3Mr01Q"/>
+      <outline type="rss" text="The Planetary Society" title="The Planetary Society" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCi0TZmFfgS4oQPcRQ6-KRXg"/>
+      <outline type="rss" text="The Race (Formula 1)" title="The Race (Formula 1)" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCaTxfj0BzL-MaCy-YUqPRoQ"/>
+      <outline type="rss" text="The Rest Is Politics" title="The Rest Is Politics" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCsufaClk5if2RGqABb-09Uw"/>
+      <outline type="rss" text="The Royal Institution" title="The Royal Institution" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCYeF244yNGuFefuFKqxIAXw"/>
+      <outline type="rss" text="TLDR News" title="TLDR News" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCSMqateX8OA2s1wsOR2EgJA"/>
+      <outline type="rss" text="TLDR News EU" title="TLDR News EU" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC-eegKVWEgBCa4OzjnK_PtA"/>
+      <outline type="rss" text="TLDR News Global" title="TLDR News Global" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC-uhvujip5deVcEtLxnW8qg"/>
+      <outline type="rss" text="toldinstone" title="toldinstone" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCqBiWcuTF8IaLH7wBqnihsQ"/>
+      <outline type="rss" text="Tom Scott" title="Tom Scott" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCBa659QWEk1AI4Tg--mrJ2A"/>
+      <outline type="rss" text="Tsoding Daily" title="Tsoding Daily" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCrqM0Ym_NbK1fqeQG2VIohg"/>
+      <outline type="rss" text="Two Minute Papers" title="Two Minute Papers" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCbfYPyITQ-7l4upoX8nvctg"/>
+      <outline type="rss" text="Usagi Electric" title="Usagi Electric" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCE4xstUnu0YmkG-W9_PyYrQ"/>
+      <outline type="rss" text="Veritasium" title="Veritasium" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCHnyfMqiRRG1u-2MsSQLbXA"/>
+      <outline type="rss" text="Veronica Explains" title="Veronica Explains" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCMiyV_Ib77XLpzHPQH_q0qQ"/>
+      <outline type="rss" text="Vox" title="Vox" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCLXo7UDZvByw2ixzpQCufnA"/>
+      <outline type="rss" text="Welch Labs" title="Welch Labs" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UConVfxXodg78Tzh5nNu85Ew"/>
+      <outline type="rss" text="Wendover Productions" title="Wendover Productions" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC9RM-iSvTu1uPJb8X5yp3EQ"/>
+      <outline type="rss" text="What's Going on With Shipping?" title="What's Going on With Shipping?" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCT_yBgKSiwb3WP4ACPnF5nA"/>
+      <outline type="rss" text="World History Encyclopedia" title="World History Encyclopedia" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCXjB5CYw3yCS8soFozLhPFQ"/>
+      <outline type="rss" text="World Science Festival" title="World Science Festival" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCShHFwKyhcDo3g7hr4f1R8A"/>
+      <outline type="rss" text="Y Combinator" title="Y Combinator" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCcefcZRL2oaA_uBNeo5UOWg"/>
+      <outline type="rss" text="Zig SHOWTIME" title="Zig SHOWTIME" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC2EQzAewrC10KCDFSS4j-zA"/>
+    </outline>
   </body>
 </opml>

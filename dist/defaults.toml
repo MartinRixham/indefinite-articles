@@ -9,6 +9,7 @@
 database = "/var/lib/indefinite-articles/indefinite-articles.db"
 exploration = 2                  # picks unlike your profile and the rest of the digest, so it keeps learning
 podcast_exploration = 1          # the same, among the podcast episodes
+video_exploration = 1            # the same, among the videos
 max_per_source = 3               # avoid one feed dominating a digest
 diversity = 6.0                  # avoid several articles on the same story: an article
                                  # loses up to this many points (of the LLM's 0-10) for
@@ -20,6 +21,7 @@ max_candidates = 500             # articles per day that get full text + LLM sco
                                  # every other article is only ranked by embeddings
 max_podcast_candidates = 100     # the same for podcast episodes, which have their own
                                  # shortlist so articles can't crowd them out
+max_video_candidates = 100       # the same for videos
 apple_podcasts_links = true      # add an Apple Podcasts link to each episode in the digest.
                                  # Looks up the digest's episodes in Apple's public iTunes
                                  # Search API, which sends Apple the names of those podcasts

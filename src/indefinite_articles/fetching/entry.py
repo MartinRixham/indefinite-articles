@@ -12,7 +12,8 @@ class Entry:
     summary: str
     published: float | None
     audio_url: str = ""          # set for podcast episodes: the audio enclosure
-    duration: float | None = None  # podcast episode length in seconds, when the feed gives it
+    duration: float | None = None  # podcast episode or video length in seconds, when the feed gives it
+    video_url: str = ""          # set for videos: the video's page, or its file (a video enclosure)
 
     @property
     def title_key(self) -> str:

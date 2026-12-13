@@ -8,6 +8,7 @@ from unittest import mock
 from indefinite_articles.config import load as load_config
 from indefinite_articles.fetching import extract
 from indefinite_articles.fetching.entry import Entry
+from indefinite_articles.storage.article import Format
 from indefinite_articles.storage.database import Database
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -120,6 +121,17 @@ class ExtractTests(unittest.TestCase):
         self.assertEqual(rows["A paper"].content, "")
         self.assertEqual(extract.enrich_candidates(config, database), 0)  # not retried
 
+    def test_video_page_not_downloaded(self) -> None:
+        config = load_config(ROOT / "dist" / "indefinite-articles.toml")
+        config.allow_private_addresses = True
+        database = Database(":memory:")
+        self.addCleanup(database.close)
+        page = self.base + "/a"
+        database.add_article(Entry(page, "Film", "About it.", None, video_url=page), "Channel")
+        extract.enrich_candidates(config, database)
+        video = database.candidates(3, 10, Format.VIDEO)[0]
+        self.assertEqual((video.content_status, video.content), ("empty", ""))
+
     def test_audio_only_episode_not_downloaded(self) -> None:
         config = load_config(ROOT / "dist" / "indefinite-articles.toml")
         config.allow_private_addresses = True
@@ -129,7 +141,7 @@ class ExtractTests(unittest.TestCase):
         database.add_article(Entry(audio, "Episode", "Show notes.", None, audio_url=audio), "Pod")
         database.connection.commit()
         self.assertEqual(extract.enrich_candidates(config, database), 0)
-        episode = database.candidates(3, 10, podcasts=True)[0]
+        episode = database.candidates(3, 10, Format.PODCAST)[0]
         self.assertEqual((episode.content_status, episode.content), ("empty", ""))
 
     def test_migration_from_old_schema(self):
@@ -160,7 +172,7 @@ class ExtractTests(unittest.TestCase):
                 database.mark_message("<reply@x>")
                 remaining = {table: {row["name"] for row in database.connection.execute(f"PRAGMA table_info({table})")}
                              for table in ("digests", "digest_items", "processed_messages")}
-            self.assertTrue({"content", "content_status", "audio_url", "duration", "feed_url", "apple_url"} <= columns)
+            self.assertTrue({"content", "content_status", "audio_url", "duration", "feed_url", "apple_url", "video_url"} <= columns)
             self.assertTrue({"apple_id", "apple_checked_at"} <= feed_columns)
             self.assertEqual(remaining, {"digests": {"id", "token", "message_id"},
                                          "digest_items": {"digest_id", "position", "article_id"},

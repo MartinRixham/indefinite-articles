@@ -60,6 +60,13 @@ class AssistantTests(unittest.TestCase):
         self.assertTrue(prompt.endswith("Title: Rust lifetimes\nSource: Blog (Tech)\none two three four…"))
         self.assertEqual(self.assistant.score_article(prefix, ITEMS[1]), ArticleScore(2.0, "test"))
 
+    def test_score_video(self) -> None:
+        prefix = Assistant.score_prefix("Likes Rust", "(none yet)")
+        page = "https://www.youtube.com/watch?v=abc"
+        self.assistant.score_article(prefix, Article(1, page, "Rust lifetimes", summary="About lifetimes",
+                                                     source="Channel", video_url=page))
+        self.assertIn("Source: Channel\nFormat: video; the reader would watch it", self._last_prompt())
+
     def test_score_podcast_episode(self) -> None:
         prefix = Assistant.score_prefix("Likes Rust", "(none yet)")
         episode = Article(1, "https://e/rust", "Rust lifetimes", summary="Show notes", source="Pod",
