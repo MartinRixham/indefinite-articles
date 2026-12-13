@@ -246,7 +246,8 @@ class RankerTests(unittest.TestCase):
 
     def _add_episode(self, url: str, source: str = "Pod", score: float | None = None,
                      profile_id: int | None = None, prefilter: float | None = None) -> None:
-        self.database.add_article(Entry(url, url, "show notes", time.time(), audio_url=url + ".mp3"), source)
+        self.database.add_article(Entry(url, url, "show notes", time.time(), audio_url=url + ".mp3"), source,
+                                  section="podcasts")
         self.database.connection.execute(
             "UPDATE articles SET score=?, score_profile_id=?, prefilter=? WHERE url=?",
             (score, profile_id, prefilter, url))
@@ -292,7 +293,7 @@ class RankerTests(unittest.TestCase):
         for index in range(5):
             self._add_episode(f"https://pod/{index}", f"P{index}")
             page = f"https://www.youtube.com/watch?v={index}"
-            self.database.add_article(Entry(page, page, "", time.time(), video_url=page), f"V{index}")
+            self.database.add_article(Entry(page, page, "", time.time()), f"V{index}", section="videos")
         self.podcasts.max_podcast_candidates, self.videos.max_video_candidates = 4, 3
         self.podcasts.podcasts_per_digest, self.videos.videos_per_digest = 1, 2
         short = ranker.shortlist(self.config, self.database)
@@ -301,7 +302,7 @@ class RankerTests(unittest.TestCase):
         chosen = ranker.select(self.config, self.database)
         self.assertEqual([SECTIONS.section_of(pick.article) for pick in chosen], [podcasts] + [videos] * 2)
         self.videos.videos_per_digest = 0
-        self.assertFalse(any(article.video_url for article in ranker.shortlist(self.config, self.database)))
+        self.assertFalse(any(article.section == "videos" for article in ranker.shortlist(self.config, self.database)))
 
     def test_profile_change_rescores_top_podcast_episodes_too(self) -> None:
         old_profile = ranker.ensure_profile(self.config, self.database)["id"]

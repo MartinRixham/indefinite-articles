@@ -131,6 +131,11 @@ class StoreTests(unittest.TestCase):
         # Storing the same entries again adds nothing.
         self.assertEqual(result.store(self.config, self.database), 0)
 
+    def test_entries_go_in_the_section_of_their_feed(self) -> None:
+        feed = Feed(url="https://feed", section="podcasts")
+        FeedResult(feed, "ok", ParsedFeed("Show", [entry("Episode", 1.0)]), fetched()).store(self.config, self.database)
+        self.assertEqual(self.database.count_articles("section = 'podcasts'"), 1)
+
     def test_source_is_the_feed_name_then_its_title_then_its_url(self) -> None:
         cases = [(Feed(url="https://named", name="Named"), "Title", "A"),
                  (Feed(url="https://titled"), "Title", "B"),

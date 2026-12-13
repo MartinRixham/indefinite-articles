@@ -10,6 +10,5 @@ from .podcast_section import PodcastSection
 from .sections import Sections
 from .video_section import VideoSection
 
-# In digest order. An article with both audio and video is a podcast episode: it comes first.
-# Foreign-language articles come last, as they are what the media sections leave.
+# In digest order. The feeds file says which section each feed's entries go in.
 SECTIONS = Sections(ArticleSection(), PodcastSection(), VideoSection(), ForeignSection())

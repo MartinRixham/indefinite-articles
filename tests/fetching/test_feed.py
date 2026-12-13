@@ -29,6 +29,14 @@ class FeedTests(unittest.TestCase):
         feed = Feed.from_outline(outline, "")
         self.assertEqual((feed.name, feed.max_items), ("Title", 40))
 
+    def test_section(self) -> None:
+        self.assertEqual(Feed.from_table({"url": "https://a"}).section, "articles")
+        self.assertEqual(Feed.from_table({"url": "https://a", "section": "videos"}).section, "videos")
+        outline = ElementTree.fromstring('<outline xmlUrl="https://a"/>')
+        self.assertEqual(Feed.from_outline(outline, "", "podcasts").section, "podcasts")
+        outline = ElementTree.fromstring('<outline xmlUrl="https://a" section="foreign"/>')
+        self.assertEqual(Feed.from_outline(outline, "", "podcasts").section, "foreign")
+
     def test_from_line(self) -> None:
         feed = Feed.from_line("https://example.com/feed  Some Blog ", "Tech")
         self.assertEqual((feed.url, feed.name, feed.category), ("https://example.com/feed", "Some Blog", "Tech"))

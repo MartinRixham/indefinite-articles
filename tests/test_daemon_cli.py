@@ -94,7 +94,7 @@ class DaemonFunctionTests(unittest.TestCase):
     def test_send_digest_adds_apple_podcasts_links_to_the_picked_episodes(self) -> None:
         self.config.settings(PodcastSettings).podcasts_per_digest = 1
         self.database.add_article(Entry("https://e/episode", "Episode", "", None, audio_url="https://cdn.e/1.mp3"),
-                                  "Show", feed_url="https://e/feed")
+                                  "Show", feed_url="https://e/feed", section="podcasts")
         self.database.connection.commit()
         looked_up: list[str] = []
 
@@ -241,7 +241,7 @@ class CommandLineTests(unittest.TestCase):
     def test_rate_shows_the_description_of_something_without_a_page(self) -> None:
         database = self._database()
         page = "https://www.youtube.com/watch?v=abc"
-        database.add_article(Entry(page, "Film", "What it is about.", None, video_url=page), "Channel")
+        database.add_article(Entry(page, "Film", "What it is about.", None), "Channel", section="videos")
         database.connection.commit()
         answers = iter(["r", "q"])
         with mock.patch.object(extract, "fetch_page", side_effect=AssertionError("nothing to download")), \

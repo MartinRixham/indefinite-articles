@@ -64,13 +64,13 @@ class AssistantTests(unittest.TestCase):
         prefix = Assistant.score_prefix("Likes Rust", "(none yet)")
         page = "https://www.youtube.com/watch?v=abc"
         self.assistant.score_article(prefix, Article(1, page, "Rust lifetimes", summary="About lifetimes",
-                                                     source="Channel", video_url=page))
+                                                     source="Channel", section="videos"))
         self.assertIn("Source: Channel\nFormat: video; the reader would watch it", self._last_prompt())
 
     def test_score_podcast_episode(self) -> None:
         prefix = Assistant.score_prefix("Likes Rust", "(none yet)")
         episode = Article(1, "https://e/rust", "Rust lifetimes", summary="Show notes", source="Pod",
-                          audio_url="https://cdn.e/1.mp3", duration=2700.0)
+                          audio_url="https://cdn.e/1.mp3", duration=2700.0, section="podcasts")
         self.assistant.score_article(prefix, episode)
         self.assertTrue(self._last_prompt().endswith(
             "Source: Pod\nFormat: podcast episode, 45 min; the reader would listen to it, judge it by its topic"

@@ -35,6 +35,12 @@ class Section(Protocol):
     """
 
     @property
+    def name(self) -> str:
+        """What the feeds file calls it (`section="podcasts"`); also stored in `articles.section`.
+        Lower-case letters only."""
+        ...
+
+    @property
     def heading(self) -> str:
         """Shown above the section's items in the digest; '' for no heading."""
         ...
@@ -57,27 +63,8 @@ class Section(Protocol):
         its name must not be used by anything else there."""
         ...
 
-    @property
-    def condition(self) -> str:
-        """The SQL condition on `articles` that matches `holds`. It must never be NULL."""
-        ...
-
     def skips(self, entry: Entry) -> bool:
         """Whether to leave a feed entry out altogether, whatever section it would be in."""
-        ...
-
-    def mark_entries(self, entries: Sequence[Entry], feed_data: bytes) -> None:
-        """Decide which of a feed's entries are of this kind, by setting or clearing the
-        fields that `holds` goes by once the entries are stored as articles.
-
-        The parser has set `audio_url` and `video_url` to any audio or video enclosure.
-        `feed_data` is the feed as downloaded. Sections asked earlier have had their turn.
-        """
-        ...
-
-    def holds(self, article: Article) -> bool:
-        """Whether the article is of this kind. If several sections hold an article, it
-        belongs to the one `Sections` asks first."""
         ...
 
     def quota(self, config: Config) -> Quota:

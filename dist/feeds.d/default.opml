@@ -6,6 +6,8 @@
      Delete lines (or whole categories) you never want; add your own feeds here or in another
      .opml/.txt file in this directory. You can also exclude categories in indefinite-articles.toml:
        exclude_categories = ["Sports", "Gaming"]
+     section is the part of the digest that a feed's entries go in: "articles" (the default), "podcasts",
+     "videos" or "foreign" (other languages). On a category it applies to all its feeds that don't set their own.
      maxItems limits how many entries are taken from each fetch of very busy feeds. -->
 <opml version="2.0">
   <head><title>indefinite-articles default feeds</title></head>
@@ -61,7 +63,7 @@
       <outline type="rss" text="Planet GNOME" title="Planet GNOME" xmlUrl="https://planet.gnome.org/atom.xml"/>
       <outline type="rss" text="Planet KDE" title="Planet KDE" xmlUrl="https://planet.kde.org/global/atom.xml"/>
       <outline type="rss" text="Red Hat Blog" title="Red Hat Blog" xmlUrl="https://www.redhat.com/en/rss/blog"/>
-      <outline type="rss" text="The Changelog" title="The Changelog" xmlUrl="https://changelog.com/feed"/>
+      <outline type="rss" text="The Changelog" title="The Changelog" xmlUrl="https://changelog.com/feed" section="podcasts"/>
     </outline>
     <outline text="Programming" title="Programming">
       <outline type="rss" text=".NET Blog" title=".NET Blog" xmlUrl="https://devblogs.microsoft.com/dotnet/feed/"/>
@@ -365,7 +367,7 @@
       <outline type="rss" text="Sustainability by Numbers (Hannah Ritchie)" title="Sustainability by Numbers (Hannah Ritchie)" xmlUrl="https://www.sustainabilitybynumbers.com/feed"/>
       <outline type="rss" text="The Climate Brink" title="The Climate Brink" xmlUrl="https://www.theclimatebrink.com/feed"/>
       <outline type="rss" text="Utility Dive" title="Utility Dive" xmlUrl="https://www.utilitydive.com/feeds/news/"/>
-      <outline type="rss" text="Volts (David Roberts)" title="Volts (David Roberts)" xmlUrl="https://www.volts.wtf/feed"/>
+      <outline type="rss" text="Volts (David Roberts)" title="Volts (David Roberts)" xmlUrl="https://www.volts.wtf/feed" section="podcasts"/>
       <outline type="rss" text="Yale Environment 360" title="Yale Environment 360" xmlUrl="https://e360.yale.edu/feed.xml"/>
     </outline>
     <outline text="Economics" title="Economics">
@@ -564,7 +566,7 @@
       <outline type="rss" text="Agência Brasil" title="Agência Brasil" xmlUrl="https://agenciabrasil.ebc.com.br/en/rss/ultimasnoticias/feed.xml"/>
       <outline type="rss" text="Brasil Wire" title="Brasil Wire" xmlUrl="https://www.brasilwire.com/feed/"/>
       <outline type="rss" text="Folha (English)" title="Folha (English)" xmlUrl="https://feeds.folha.uol.com.br/internacional/en/rss091.xml"/>
-      <outline type="rss" text="Sumaúma" title="Sumaúma" xmlUrl="https://sumauma.com/en/feed/"/>
+      <outline type="rss" text="Sumaúma" title="Sumaúma" xmlUrl="https://sumauma.com/en/feed/" section="foreign"/>
       <outline type="rss" text="The Rio Times" title="The Rio Times" xmlUrl="https://www.riotimesonline.com/feed/"/>
     </outline>
     <outline text="Bulgaria" title="Bulgaria">
@@ -790,7 +792,7 @@
       <outline type="rss" text="GuwahatiPlus" title="GuwahatiPlus" xmlUrl="https://www.guwahatiplus.com/feed/" maxItems="25"/>
       <outline type="rss" text="India News Stream" title="India News Stream" xmlUrl="https://www.indianewsstream.com/feed/"/>
       <outline type="rss" text="Kafila" title="Kafila" xmlUrl="https://kafila.online/feed/"/>
-      <outline type="rss" text="Khabar Lahariya" title="Khabar Lahariya" xmlUrl="https://khabarlahariya.org/category/english/feed/"/>
+      <outline type="rss" text="Khabar Lahariya" title="Khabar Lahariya" xmlUrl="https://khabarlahariya.org/category/english/feed/" section="foreign"/>
       <outline type="rss" text="Maktoob Media" title="Maktoob Media" xmlUrl="https://maktoobmedia.com/rss"/>
       <outline type="rss" text="MediaNama" title="MediaNama" xmlUrl="https://www.medianama.com/feed/"/>
       <outline type="rss" text="Millat Times" title="Millat Times" xmlUrl="https://millattimes.com/feed/"/>
@@ -997,7 +999,7 @@
       <outline type="rss" text="Stuff" title="Stuff" xmlUrl="https://www.stuff.co.nz/feed/" maxItems="25"/>
       <outline type="rss" text="The Daily Blog" title="The Daily Blog" xmlUrl="https://thedailyblog.co.nz/feed/"/>
       <outline type="rss" text="The Platform" title="The Platform" xmlUrl="https://www.theplatform.kiwi/feed"/>
-      <outline type="rss" text="Waatea News" title="Waatea News" xmlUrl="https://waateanews.com/feed/"/>
+      <outline type="rss" text="Waatea News" title="Waatea News" xmlUrl="https://waateanews.com/feed/" section="foreign"/>
     </outline>
     <outline text="Nicaragua" title="Nicaragua">
       <outline type="rss" text="Confidencial" title="Confidencial" xmlUrl="https://confidencial.digital/en/feed/"/>
@@ -1497,7 +1499,7 @@
       <outline type="rss" text="Product Hunt" title="Product Hunt" xmlUrl="https://www.producthunt.com/feed"/>
       <outline type="rss" text="Tildes" title="Tildes" xmlUrl="https://tildes.net/topics.rss"/>
     </outline>
-    <outline text="Podcasts" title="Podcasts">
+    <outline text="Podcasts" title="Podcasts" section="podcasts">
       <outline type="rss" text="2.5 Admins" title="2.5 Admins" xmlUrl="https://2.5admins.com/feed/podcast"/>
       <outline type="rss" text="80,000 Hours Podcast" title="80,000 Hours Podcast" xmlUrl="https://feeds.transistor.fm/80000-hours-podcast"/>
       <outline type="rss" text="99% Invisible" title="99% Invisible" xmlUrl="https://feeds.simplecast.com/BqbsxVfO"/>
@@ -1605,7 +1607,7 @@
       <outline type="rss" text="War on the Rocks" title="War on the Rocks" xmlUrl="https://rss.libsyn.com/shows/70702/destinations/298196.xml"/>
       <outline type="rss" text="Wisden Cricket Weekly" title="Wisden Cricket Weekly" xmlUrl="https://feeds.megaphone.fm/COMG4211358924"/>
     </outline>
-    <outline text="Videos" title="Videos">
+    <outline text="Videos" title="Videos" section="videos">
       <outline type="rss" text="12tone" title="12tone" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCTUtqcDkzw7bisadh6AOx5w"/>
       <outline type="rss" text="3Blue1Brown" title="3Blue1Brown" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCYO_jab_esuFRV4b17AJtAw"/>
       <outline type="rss" text="a16z" title="a16z" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC9cn0TuPq4dnbTY-CBsm8XA"/>
@@ -1807,7 +1809,7 @@
       <outline type="rss" text="Y Combinator" title="Y Combinator" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCcefcZRL2oaA_uBNeo5UOWg"/>
       <outline type="rss" text="Zig SHOWTIME" title="Zig SHOWTIME" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC2EQzAewrC10KCDFSS4j-zA"/>
     </outline>
-    <outline text="In Other Languages" title="In Other Languages">
+    <outline text="In Other Languages" title="In Other Languages" section="foreign">
       <outline type="rss" text="Agência Brasil" title="Agência Brasil" xmlUrl="https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml"/>
       <outline type="rss" text="Basta!" title="Basta!" xmlUrl="https://www.bastamag.net/spip.php?page=backend"/>
       <outline type="rss" text="BBC Arabic" title="BBC Arabic" xmlUrl="https://feeds.bbci.co.uk/arabic/rss.xml" maxItems="25"/>

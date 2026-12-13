@@ -250,6 +250,19 @@ class FeedListTests(unittest.TestCase):
         self.assertEqual([(feed.url, feed.name, feed.max_items) for feed in self._feeds()],
                          [("https://a/feed", "A", 40)])
 
+    def test_opml_sections(self) -> None:
+        (self.feeds_directory / "list.opml").write_bytes(
+            b'<opml><body><outline text="Shows" section="podcasts"><outline xmlUrl="https://a/feed"/>'
+            b'<outline xmlUrl="https://b/feed" section="articles"/></outline>'
+            b'<outline xmlUrl="https://c/feed"/></body></opml>')
+        self.assertEqual([feed.section for feed in self._feeds()], ["podcasts", "articles", "articles"])
+
+    def test_unknown_section(self) -> None:
+        (self.feeds_directory / "list.opml").write_bytes(
+            b'<opml><body><outline xmlUrl="https://a/feed" section="podcast"/></body></opml>')
+        with self.assertRaisesRegex(ConfigError, "https://a/feed: unknown section 'podcast'"):
+            self._feeds()
+
     def test_feed_list_ignores_blank_lines(self):
         (self.feeds_directory / "list.txt").write_text("\n  \nhttps://a/feed\n")
         self.assertEqual([feed.url for feed in self._feeds()], ["https://a/feed"])

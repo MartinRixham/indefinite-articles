@@ -142,28 +142,6 @@ class ParseFeedTests(unittest.TestCase):
             ("https://e/3", "", None),
         ])
 
-    def test_read_aloud_audio_in_article_feed_is_not_an_episode(self) -> None:
-        data = rss('<item><title>Narrated</title><link>https://e/1</link>'
-                   '<enclosure url="https://cdn.example.com/voiceover.mp3" type="audio/mpeg"/></item>',
-                   item("Plain", "https://e/2"))
-        self.assertEqual([entry.audio_url for entry in ParsedFeed.parse(data).entries], ["", ""])
-
-    def test_read_aloud_audio_on_most_articles_is_not_an_episode(self) -> None:
-        narrated = [f'<item><title>Story {index}</title><link>https://e/{index}</link>'
-                    f'<enclosure url="https://e/uploads/voice_{index}.mp3" type="audio/mpeg"/></item>'
-                    for index in range(4)]
-        entries = ParsedFeed.parse(rss(*narrated, item("Bulletin", "https://e/bulletin"))).entries
-        self.assertEqual([entry.audio_url for entry in entries], [""] * 5)  # no podcast namespace
-
-    def test_podcast_feed_without_durations(self) -> None:
-        episodes = [f'<item><title>Episode {index}</title><link>https://pod/{index}</link>'
-                    f'<enclosure url="https://cdn.example.com/{index}.mp3" type="audio/mpeg"/></item>'
-                    for index in range(4)]
-        data = rss(*episodes, item("Announcement", "https://pod/news")).replace(
-            b"<rss ", b'<rss xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" ')
-        entries = ParsedFeed.parse(data).entries
-        self.assertEqual(sum(bool(entry.audio_url) for entry in entries), 4)  # 4 of 5 have audio
-
     def test_atom_podcast_episode(self) -> None:
         data = (b'<feed xmlns="http://www.w3.org/2005/Atom" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">'
                 b'<title>A</title><entry><title>Episode</title>'
@@ -180,7 +158,7 @@ class ParseFeedTests(unittest.TestCase):
                 b'<media:group><media:title>Film</media:title>'
                 b'<media:description>What it is about.</media:description></media:group></entry></feed>')
         entry = ParsedFeed.parse(data).entries[0]
-        self.assertEqual((entry.video_url, entry.summary), ("https://www.youtube.com/watch?v=abc", "What it is about."))
+        self.assertEqual((entry.url, entry.summary), ("https://www.youtube.com/watch?v=abc", "What it is about."))
 
     def test_youtube_shorts_left_out(self) -> None:
         data = rss(item("Short", "https://www.youtube.com/shorts/abc"), item("Film", "https://www.youtube.com/watch?v=def"))
@@ -190,20 +168,11 @@ class ParseFeedTests(unittest.TestCase):
         enclosure = '<enclosure url="https://cdn.example.com/1.mp4" type="video/mp4"/>'
         duration = '<itunes:duration xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">10:00</itunes:duration>'
         episode = f"<item><title>Show</title><link>https://tv/1</link>{duration}{enclosure}</item>"
-        clip = f"<item><title>News</title><link>https://news/1</link>{enclosure}</item>"
         entry = ParsedFeed.parse(rss(episode)).entries[0]
         self.assertEqual((entry.url, entry.video_url, entry.duration),
                          ("https://tv/1", "https://cdn.example.com/1.mp4", 600.0))
-        self.assertEqual(ParsedFeed.parse(rss(clip)).entries[0].video_url, "")  # a clip in an article
         broken = rss(episode.replace("Show", "Show &broken; <b>"))
         self.assertEqual(ParsedFeed.parse(broken).entries[0].video_url, "https://cdn.example.com/1.mp4")
-
-    def test_podcast_episode_on_video_page_stays_a_podcast_episode(self) -> None:
-        data = rss('<item xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><title>Episode</title>'
-                   '<link>https://youtu.be/abc</link><itunes:duration>10:00</itunes:duration>'
-                   '<enclosure url="https://cdn.example.com/1.mp3" type="audio/mpeg"/></item>')
-        entry = ParsedFeed.parse(data).entries[0]
-        self.assertEqual((entry.audio_url, entry.video_url), ("https://cdn.example.com/1.mp3", ""))
 
     def test_podcast_episode_parsed_leniently(self) -> None:
         data = ("<rss><channel><item><title>Episode &broken;</title><itunes:duration>12:30</itunes:duration>"

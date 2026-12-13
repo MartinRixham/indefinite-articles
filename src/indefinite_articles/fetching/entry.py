@@ -11,10 +11,9 @@ class Entry:
     title: str
     summary: str
     published: float | None
-    audio_url: str = ""          # set for podcast episodes: the audio enclosure
-    duration: float | None = None  # podcast episode or video length in seconds, when the feed gives it
-    video_url: str = ""          # set for videos: the video's page, or its file (a video enclosure)
-    foreign_language: bool = False  # set for articles that aren't in English
+    audio_url: str = ""          # the audio enclosure, if any
+    duration: float | None = None  # of the audio or video in seconds, when the feed gives it
+    video_url: str = ""          # the video enclosure, if any
 
     @property
     def title_key(self) -> str:

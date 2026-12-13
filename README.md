@@ -190,10 +190,7 @@ All feeds come from files in `/etc/indefinite-articles/feeds.d/`:
   essays, history, philosophy, books, design, cities, food, sports, gaming and more.
   It is a config file, so your edits survive upgrades.
 * The `Podcasts` category has about 50 podcasts (science, history, economics, tech,
-  programming, security, interviews). Any feed works as a podcast: an entry is treated
-  as an episode if it has an audio enclosure and either an `itunes:duration` or a feed
-  where most entries have audio. So read-aloud versions of articles stay articles, and an
-  OPML export from your podcast app works too. Episodes have their own shortlist
+  programming, security, interviews). Episodes have their own shortlist
   (`max_podcast_candidates`), so the far more numerous articles can't crowd them out. The
   LLM judges an episode by its show notes (from the feed, or the episode's web page).
   Set `podcasts_per_digest = 0` for no podcasts.
@@ -204,21 +201,25 @@ All feeds come from files in `/etc/indefinite-articles/feeds.d/`:
   not have a link yet. Set `apple_podcasts_links = false` to turn this off.
 * The `Videos` category has about 200 YouTube channels (science, engineering, programming,
   history, economics, cities, documentaries). To add a channel, use
-  `https://www.youtube.com/feeds/videos.xml?channel_id=` followed by its channel id. An
-  entry from any feed is treated as a video if it links to a YouTube, Vimeo or PeerTube
-  video, or if it has a video enclosure and passes the same test as podcast episodes. Videos
+  `https://www.youtube.com/feeds/videos.xml?channel_id=` followed by its channel id. Videos
   have their own shortlist (`max_video_candidates`), and the LLM judges them by their
   title and description. YouTube Shorts are skipped. Set `videos_per_digest = 0` for
   no videos.
 * The `In Other Languages` category has about 30 news, science and technology feeds that aren't
   in English. Articles in other languages get their own section at the end of the digest, each
-  with a **Google Translate link** that opens the page in English. They are recognised by
-  their text, so any feed can supply them, also one that mixes languages. They have their own
+  with a **Google Translate link** that opens the page in English. They have their own
   shortlist (`max_foreign_candidates`), and the LLM judges them by their topic. Google
-  only learns of an article when you open its link. Podcast episodes and videos in other
-  languages stay in their own sections. Set `foreign_per_digest = 0` for no such articles.
+  only learns of an article when you open its link. Set `foreign_per_digest = 0` for no such articles.
+* The feeds file says which section of the digest a feed's entries go in: `section="podcasts"`,
+  `"videos"`, `"foreign"` (other languages) or `"articles"` (the default), on a feed's
+  `<outline>` or on its category's. All entries of a feed go in the same section, so a feed that
+  mixes kinds goes where most of its entries belong. If you keep your own edited
+  `default.opml` through an upgrade, copy these attributes from `default.opml.rpmnew`;
+  without them podcasts and videos are listed as articles.
 * To add your own, put any OPML export from another feed reader in that directory, or a
-  `.txt` file with one feed URL per line (`# Category` lines set the category).
+  `.txt` file with one feed URL per line (`# Category` lines set the category;
+  these feeds are all articles). In an OPML export from a podcast app, add `section="podcasts"` to
+  the `<outline>` around the feeds, or to each feed.
 * To skip whole categories, set
   `exclude_categories = ["Sports", "Gaming"]` in `indefinite-articles.toml`.
 

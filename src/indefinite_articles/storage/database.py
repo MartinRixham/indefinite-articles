@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, overload
 
-from .article import Article
+from .article import DEFAULT_SECTION, Article
 
 if TYPE_CHECKING:
     from ..fetching.entry import Entry
@@ -67,7 +67,7 @@ CREATE TABLE IF NOT EXISTS articles (
     feed_url TEXT NOT NULL DEFAULT '',
     apple_url TEXT,
     video_url TEXT,
-    foreign_language INTEGER NOT NULL DEFAULT 0
+    section TEXT NOT NULL DEFAULT 'articles'
 );
 CREATE INDEX IF NOT EXISTS articles_title_key ON articles(title_key);
 CREATE INDEX IF NOT EXISTS articles_fetched ON articles(fetched_at);
@@ -144,12 +144,13 @@ _ADDED_COLUMNS = {
     "articles": (("content", "TEXT"), ("content_status", "TEXT"), ("category", "TEXT NOT NULL DEFAULT ''"),
                  ("prefilter", "REAL"), ("prefilter_version", "INTEGER"), ("audio_url", "TEXT"),
                  ("duration", "REAL"), ("feed_url", "TEXT NOT NULL DEFAULT ''"), ("apple_url", "TEXT"),
-                 ("video_url", "TEXT"), ("foreign_language", "INTEGER NOT NULL DEFAULT 0")),
+                 ("video_url", "TEXT"), ("section", "TEXT NOT NULL DEFAULT 'articles'")),
     "feeds": (("apple_id", "TEXT"), ("apple_checked_at", "REAL")),
 }
 
 # Columns that nothing read, dropped from existing databases by `Database._migrate`.
 _DROPPED_COLUMNS = {
+    "articles": ("foreign_language",),
     "digests": ("sent_at", "local_date"),
     "digest_items": ("exploratory",),
     "processed_messages": ("status",),
@@ -186,6 +187,10 @@ class Database:
             for name, column_type in added:
                 if name not in columns:
                     self.connection.execute(f"ALTER TABLE {table} ADD COLUMN {name} {column_type}")
+                    if name == "section":  # until 0.4.12, these columns told the sections apart
+                        self.connection.execute(
+                            "UPDATE articles SET section = CASE WHEN audio_url IS NOT NULL THEN 'podcasts' "
+                            "ELSE 'videos' END WHERE audio_url IS NOT NULL OR video_url IS NOT NULL")
 
     def close(self) -> None:
         self.connection.close()
@@ -227,7 +232,8 @@ class Database:
         return cursor.lastrowid
 
     # -- articles ------------------------------------------------------------
-    def add_article(self, entry: "Entry", source: str, category: str = "", feed_url: str = "") -> bool:
+    def add_article(self, entry: "Entry", source: str, category: str = "", feed_url: str = "",
+                    section: str = DEFAULT_SECTION) -> bool:
         if self.connection.execute(
             "SELECT 1 FROM articles WHERE url=? OR (title_key=? AND title_key != '')",
             (entry.url, entry.title_key),
@@ -235,11 +241,11 @@ class Database:
             return False
         self.connection.execute(
             "INSERT INTO articles(url, title, title_key, summary, source, published, fetched_at,"
-            " category, audio_url, duration, feed_url, video_url, foreign_language)"
+            " category, audio_url, duration, feed_url, video_url, section)"
             " VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (entry.url, entry.title, entry.title_key, entry.summary, source, entry.published,
              time.time(), category, entry.audio_url or None, entry.duration, feed_url, entry.video_url or None,
-             int(entry.foreign_language)),
+             section),
         )
         return True
 

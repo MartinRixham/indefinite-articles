@@ -126,7 +126,7 @@ class ExtractTests(unittest.TestCase):
         database = Database(":memory:")
         self.addCleanup(database.close)
         page = self.base + "/a"
-        database.add_article(Entry(page, "Film", "About it.", None, video_url=page), "Channel")
+        database.add_article(Entry(page, "Film", "About it.", None), "Channel", section="videos")
         extract.enrich_candidates(config, database)
         video = database.candidates(3, 10)[0]
         self.assertEqual((video.content_status, video.content), ("empty", ""))
@@ -137,7 +137,7 @@ class ExtractTests(unittest.TestCase):
         database = Database(":memory:")
         self.addCleanup(database.close)
         audio = self.base + "/a"  # would extract fine as a page, so a fetch would show
-        database.add_article(Entry(audio, "Episode", "Show notes.", None, audio_url=audio), "Pod")
+        database.add_article(Entry(audio, "Episode", "Show notes.", None, audio_url=audio), "Pod", section="podcasts")
         database.connection.commit()
         self.assertEqual(extract.enrich_candidates(config, database), 0)
         episode = database.candidates(3, 10)[0]
@@ -162,8 +162,16 @@ class ExtractTests(unittest.TestCase):
                                "PRIMARY KEY (digest_id, position))")
             connection.execute("CREATE TABLE processed_messages (message_id TEXT PRIMARY KEY, "
                                "processed_at REAL NOT NULL, status TEXT NOT NULL)")
+            connection.execute("ALTER TABLE articles ADD COLUMN audio_url TEXT")
+            connection.execute("ALTER TABLE articles ADD COLUMN video_url TEXT")
+            connection.execute("ALTER TABLE articles ADD COLUMN foreign_language INTEGER NOT NULL DEFAULT 0")
+            connection.executemany(
+                "INSERT INTO articles(url, title, title_key, fetched_at, audio_url, video_url) VALUES(?, ?, ?, 0, ?, ?)",
+                [("https://e/1", "A", "a", None, None), ("https://e/2", "B", "b", "https://e/2.mp3", None),
+                 ("https://e/3", "C", "c", None, "https://e/3")])
             connection.commit(); connection.close()
             with Database(path) as database:
+                sections = [row["section"] for row in database.connection.execute("SELECT section FROM articles ORDER BY id")]
                 columns = {row["name"] for row in database.connection.execute("PRAGMA table_info(articles)")}
                 feed_columns = {row["name"] for row in database.connection.execute("PRAGMA table_info(feeds)")}
                 # The dropped NOT NULL columns would make these inserts fail.
@@ -172,7 +180,9 @@ class ExtractTests(unittest.TestCase):
                 remaining = {table: {row["name"] for row in database.connection.execute(f"PRAGMA table_info({table})")}
                              for table in ("digests", "digest_items", "processed_messages")}
             self.assertTrue({"content", "content_status", "audio_url", "duration", "feed_url", "apple_url", "video_url",
-                             "foreign_language"} <= columns)
+                             "section"} <= columns)
+            self.assertNotIn("foreign_language", columns)
+            self.assertEqual(sections, ["articles", "podcasts", "videos"])
             self.assertTrue({"apple_id", "apple_checked_at"} <= feed_columns)
             self.assertEqual(remaining, {"digests": {"id", "token", "message_id"},
                                          "digest_items": {"digest_id", "position", "article_id"},

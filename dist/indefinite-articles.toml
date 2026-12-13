@@ -64,4 +64,5 @@ folder = "INBOX"
 # name = "My favourite blog"
 # url = "https://example.com/feed.xml"
 # category = "Programming"
+# section = "articles"             # or "podcasts", "videos" or "foreign" (other languages)
 # max_items = 40

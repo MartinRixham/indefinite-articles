@@ -20,16 +20,16 @@ def make_items_with_podcast() -> list[DigestPick]:
     return make_items() + [
         DigestPick(Article(3, "https://pod.example.com/3", "Episode", source="Pod",
                            audio_url="https://cdn.example.com/3.mp3", duration=3000.0,
-                           apple_url="https://podcasts.apple.com/us/podcast/episode/id1?i=3"), False),
+                           apple_url="https://podcasts.apple.com/us/podcast/episode/id1?i=3", section="podcasts"), False),
     ]
 
 
 def make_items_with_video() -> list[DigestPick]:
     page = "https://www.youtube.com/watch?v=abc"
     return make_items_with_podcast() + [
-        DigestPick(Article(4, page, "Film", source="Channel", video_url=page), False),
+        DigestPick(Article(4, page, "Film", source="Channel", section="videos"), False),
         DigestPick(Article(5, "https://tv.example.com/5", "Show", source="TV",
-                           video_url="https://cdn.example.com/5.mp4", duration=600.0), False),
+                           video_url="https://cdn.example.com/5.mp4", duration=600.0, section="videos"), False),
     ]
 
 

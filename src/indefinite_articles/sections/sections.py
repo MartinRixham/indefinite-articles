@@ -12,7 +12,7 @@ from .section import Quota, Section
 class Sections:
     """Sections in digest order: `main` first, then the `others`.
 
-    An article belongs to the first of the `others` that holds it, or else to `main`.
+    An article belongs to the section its feed names in the feeds file, or else to `main`.
     """
 
     def __init__(self, main: Section, *others: Section):
@@ -22,20 +22,22 @@ class Sections:
     def __iter__(self) -> Iterator[Section]:
         return iter((self.main, *self.others))
 
-    def sort_entries(self, entries: Iterable[Entry], feed_data: bytes) -> list[Entry]:
-        """The entries of a newly parsed feed that are worth storing, each marked as what it is."""
-        kept = [entry for entry in entries if not any(section.skips(entry) for section in self)]
-        for section in (*self.others, self.main):
-            section.mark_entries(kept, feed_data)
-        return kept
+    @property
+    def names(self) -> list[str]:
+        return [section.name for section in self]
+
+    def skips(self, entry: Entry) -> bool:
+        """Whether any section says to leave this feed entry out."""
+        return any(section.skips(entry) for section in self)
 
     def section_of(self, article: Article) -> Section:
-        return next((section for section in self.others if section.holds(article)), self.main)
+        return next((section for section in self.others if section.name == article.section), self.main)
 
     def condition(self, section: Section) -> str:
         """The SQL condition on `articles` for belonging to `section` (see `section_of`)."""
-        earlier = self.others if section is self.main else self.others[:self.others.index(section)]
-        return " AND ".join([f"({section.condition})", *(f"NOT ({other.condition})" for other in earlier)])
+        if section is self.main:
+            return " AND ".join(["TRUE", *(f"section != '{other.name}'" for other in self.others)])
+        return f"section = '{section.name}'"
 
     def split[Item](self, items: Iterable[Item], article_of: Callable[[Item], Article],
                     ) -> list[tuple[Section, list[Item]]]:

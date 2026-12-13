@@ -18,21 +18,15 @@ class ArticleSettings:
 
 
 class ArticleSection:
-    """Holds every article, so it must be the last section asked (see `Sections`)."""
+    """Articles from feeds that name no other section."""
+    name = "articles"
     heading = ""
     plural = "articles"
     activity = "read an article"
     settings_type = ArticleSettings
-    condition = "TRUE"
 
     def skips(self, entry: Entry) -> bool:
         return False
-
-    def mark_entries(self, entries: Sequence[Entry], feed_data: bytes) -> None:
-        pass  # whatever the other sections don't claim is an article
-
-    def holds(self, article: Article) -> bool:
-        return True
 
     def quota(self, config: Config) -> Quota:
         settings = config.settings(ArticleSettings)

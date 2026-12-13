@@ -15,6 +15,7 @@ from .config_section import ConfigError, copy_settings
 from .email_config import EmailConfig
 from .fetching.feed import Feed
 from .llm_config import LLMConfig
+from .storage.article import DEFAULT_SECTION
 
 DEFAULT_CONFIG_PATH = "/etc/indefinite-articles/indefinite-articles.toml"
 DEFAULTS_FILE_NAME = "defaults.toml"  # optional, next to the config file; the config file overrides it
@@ -173,6 +174,8 @@ def load(path: str | os.PathLike | None = None) -> Config:
     for feed in feeds:
         if feed.url in seen or feed.category.lower() in config.exclude_categories:
             continue
+        if feed.section not in SECTIONS.names:
+            raise ConfigError(f"feed {feed.url}: unknown section {feed.section!r} (use {', '.join(SECTIONS.names)})")
         seen.add(feed.url)
         config.feeds.append(feed)
     _warn_about_unmatched_exclusions(general.get("exclude_categories", []), feeds)
@@ -191,20 +194,20 @@ def _warn_about_unmatched_exclusions(excluded: Iterable[str], feeds: Iterable[Fe
 
 
 def _parse_opml(data: bytes) -> list[Feed]:
-    """Feeds from an OPML file; the enclosing outline's title becomes the category."""
+    """Feeds from an OPML file; the enclosing outline gives the category (its title) and the section."""
     body = ElementTree.fromstring(data).find("body")
-    return list(_opml_feeds(body, "")) if body is not None else []
+    return list(_opml_feeds(body, "", DEFAULT_SECTION)) if body is not None else []
 
 
-def _opml_feeds(element: ElementTree.Element, category: str) -> Iterator[Feed]:
+def _opml_feeds(element: ElementTree.Element, category: str, section: str) -> Iterator[Feed]:
     for outline in element:
         if outline.tag != "outline":
             continue
         if outline.get("xmlUrl"):
-            yield Feed.from_outline(outline, category)
+            yield Feed.from_outline(outline, category, section)
         else:
             label = outline.get("title") or outline.get("text") or ""
-            yield from _opml_feeds(outline, label.strip() or category)
+            yield from _opml_feeds(outline, label.strip() or category, outline.get("section", section))
 
 
 def _parse_feed_list(text: str) -> list[Feed]:

@@ -35,11 +35,10 @@ class ParsedFeed:
     def parse(cls, data: bytes) -> "ParsedFeed":
         """Parse a feed body. Tolerates common breakage in real-world feeds.
 
-        The digest's sections then decide which entries are podcast episodes, videos and so
-        on, and which to leave out (see `Sections.sort_entries`).
+        Entries that a section of the digest skips are left out.
         """
         parsed = cls._parse_any(data)
-        parsed.entries = SECTIONS.sort_entries(parsed.entries, data)
+        parsed.entries = [entry for entry in parsed.entries if not SECTIONS.skips(entry)]
         return parsed
 
     @classmethod
