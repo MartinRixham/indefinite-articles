@@ -1,5 +1,5 @@
 Name:           indefinite-articles
-Version:        0.5.1
+Version:        0.5.2
 Release:        1%{?dist}
 Summary:        Daily article recommendations by email, trained on your replies with a local LLM
 
@@ -72,6 +72,11 @@ install -dm 0750 %{buildroot}%{_sharedstatedir}/indefinite-articles
 %dir %attr(0750,indefinite-articles,indefinite-articles) %{_sharedstatedir}/indefinite-articles
 
 %changelog
+* Sun Dec 13 2026 Martin Rixham <martin.rixham@gmail.com> - 0.5.2
+- The full text and embeddings of old articles are kept for 30 days again, undoing
+  the earlier deletion introduced in 0.5.1
+- The status command shows how many articles are still to be embedded (unembedded)
+
 * Sun Dec 13 2026 Martin Rixham <martin.rixham@gmail.com> - 0.5.1
 - 38 more foreign-language feeds, from the BBC World Service and other BBC services
 - The LLM is given more of each article's text (article_chars is now 10000)
