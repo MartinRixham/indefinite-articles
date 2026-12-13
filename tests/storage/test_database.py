@@ -220,7 +220,7 @@ class DatabaseTests(unittest.TestCase):
         self.database.mark_message("<old@x>")
         self.database.connection.execute("UPDATE processed_messages SET processed_at=?", (time.time() - 40 * DAY,))
         self.database.mark_message("<new@x>")
-        self.database.prune(3, 30)
+        self.database.prune(30)
         ids = {row["id"] for row in self.database.connection.execute("SELECT id FROM articles")}
         self.assertEqual(ids, {old_sent, recent})
         self.assertEqual(self.database.statistics()["embedded"], 0)
@@ -240,7 +240,7 @@ class DatabaseTests(unittest.TestCase):
             self.database.set_embedding(article_id, b"v")
             self._age(article_id, 40)
         self.database.add_feedback(rated, 1, "")
-        self.assertEqual(self.database.prune(3, 30), 1)
+        self.assertEqual(self.database.prune(30), 1)
         rows = self.database.connection.execute("SELECT a.id, e.vec FROM articles a "
                                                 "LEFT JOIN embeddings e ON e.article_id = a.id").fetchall()
         self.assertEqual([(row["id"], row["vec"]) for row in rows], [(rated, b"v")])
@@ -254,7 +254,7 @@ class DatabaseTests(unittest.TestCase):
         self.database.add_feedback(rated, 1, "")
         self._age(rated, 40)
         self._age(unrated, 40)
-        self.assertEqual(self.database.prune(3, 30), 0)
+        self.assertEqual(self.database.prune(30), 0)
         rows = {row["id"]: row for row in self.database.connection.execute(
             "SELECT a.id, a.content, a.content_status, e.vec FROM articles a "
             "LEFT JOIN embeddings e ON e.article_id = a.id")}
@@ -264,31 +264,6 @@ class DatabaseTests(unittest.TestCase):
         self.assertEqual(rows[unrated]["content_status"], "ok")  # so it is never fetched again
         self.assertEqual([rows[article_id]["vec"] for article_id in (rated, unrated, recent)],
                          [b"v", None, b"v"])
-
-    def test_prune_slims_articles_too_old_for_the_digest(self) -> None:
-        now = time.time()
-        recent = self._article("https://recent", published=now - 3.5 * DAY)  # within the day's margin
-        old = self._article("https://old", published=now - 5 * DAY)
-        rated = self._article("https://rated", published=now - 5 * DAY)
-        undated = self._article("https://undated")
-        self._age(undated, 5)
-        for article_id in (recent, old, rated, undated):
-            self.database.set_embedding(article_id, b"v")
-            self.database.set_content(ArticleContent(article_id, "full text", "ok"))
-        self.database.add_feedback(rated, 1, "")
-        self.assertEqual(self.database.prune(3, 30), 0)
-        rows = {row["id"]: (row["content"], row["vec"]) for row in self.database.connection.execute(
-            "SELECT a.id, a.content, e.vec FROM articles a LEFT JOIN embeddings e ON e.article_id = a.id")}
-        self.assertEqual(rows, {recent: ("full text", b"v"), old: (None, None), rated: (None, b"v"),
-                                undated: (None, None)})
-        # Still in its feed, the undated entry would otherwise come back as a new article.
-        self.assertFalse(self.database.add_article(Entry("https://undated", "https://undated", "", None), "S"))
-
-    def test_prune_never_deletes_articles_the_digest_can_still_use(self) -> None:
-        article_id = self._article("https://a")
-        self._age(article_id, 40)
-        self.assertEqual(self.database.prune(60, 30), 0)
-        self.assertEqual([article.id for article in self.database.pool(60)], [article_id])
 
     def test_statistics(self):
         article_id = self._article("https://a")

@@ -187,7 +187,7 @@ class Service:
                 self._run_job("digest", self._digest)
             if now - self.last_prune >= 86400:
                 self.last_prune = now
-                self._run_job("prune", self.database.prune, self.config.max_article_age_days)
+                self._run_job("prune", self.database.prune)
             self.stop.wait(self.TICK)
         log.info("indefinite-articles service stopping")
         for thread in threads:
