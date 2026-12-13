@@ -207,7 +207,7 @@ All feeds come from files in `/etc/indefinite-articles/feeds.d/`:
   have their own shortlist (`max_video_candidates`), and the LLM judges them by their
   title and description. YouTube Shorts are skipped. Set `videos_per_digest = 0` for
   no videos.
-* The `In Other Languages` category has about 30 news, science and technology feeds that aren't
+* The `In Other Languages` category has about 160 news, science and technology feeds that aren't
   in English. Articles in other languages get their own section of the digest, each
   with a **Google Translate link** that opens the page in English. They have their own
   shortlist (`max_foreign_candidates`), and the LLM judges them by their topic. Google

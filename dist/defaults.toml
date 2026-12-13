@@ -41,7 +41,7 @@ fetch_interval_minutes = 60      # lined up with digest_time, so the last fetch 
                                  # the digest has a whole interval to be ranked
 poll_interval_minutes = 5
 fetch_full_articles = true       # download each candidate's page so the LLM sees the article text
-article_chars = 4000             # characters of article text given to the LLM per article
+article_chars = 10000             # characters of article text given to the LLM per article
 fetch_workers = 4                # parallel page downloads
 allow_private_addresses = false  # allow article links that point at LAN/localhost addresses
 

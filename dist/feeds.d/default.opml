@@ -1996,13 +1996,51 @@
       <outline type="rss" text="Artscape" title="Artscape" xmlUrl="https://artscape.jp/feed"/>
       <outline type="rss" text="Arzamas" title="Arzamas" xmlUrl="https://arzamas.academy/feed_v1.rss"/>
       <outline type="rss" text="Basta!" title="Basta!" xmlUrl="https://www.bastamag.net/spip.php?page=backend"/>
+      <outline type="rss" text="BBC Afaan Oromoo" title="BBC Afaan Oromoo" xmlUrl="https://feeds.bbci.co.uk/afaanoromoo/rss.xml" maxItems="25"/>
+      <outline type="rss" text="BBC Amharic" title="BBC Amharic" xmlUrl="https://feeds.bbci.co.uk/amharic/rss.xml" maxItems="25"/>
       <outline type="rss" text="BBC Arabic" title="BBC Arabic" xmlUrl="https://feeds.bbci.co.uk/arabic/rss.xml" maxItems="25"/>
+      <outline type="rss" text="BBC Azerbaijani" title="BBC Azerbaijani" xmlUrl="https://feeds.bbci.co.uk/azeri/rss.xml"/>
+      <outline type="rss" text="BBC Bengali" title="BBC Bengali" xmlUrl="https://feeds.bbci.co.uk/bengali/rss.xml"/>
+      <outline type="rss" text="BBC Brasil" title="BBC Brasil" xmlUrl="https://feeds.bbci.co.uk/portuguese/rss.xml" maxItems="25"/>
+      <outline type="rss" text="BBC Burmese" title="BBC Burmese" xmlUrl="https://feeds.bbci.co.uk/burmese/rss.xml"/>
+      <outline type="rss" text="BBC Chinese" title="BBC Chinese" xmlUrl="https://feeds.bbci.co.uk/zhongwen/simp/rss.xml" maxItems="25"/>
+      <outline type="rss" text="BBC Cymru Fyw" title="BBC Cymru Fyw" xmlUrl="https://feeds.bbci.co.uk/cymrufyw/rss.xml" maxItems="25"/>
+      <outline type="rss" text="BBC Dari" title="BBC Dari" xmlUrl="https://feeds.bbci.co.uk/dari/rss.xml"/>
+      <outline type="rss" text="BBC Gahuza" title="BBC Gahuza" xmlUrl="https://feeds.bbci.co.uk/gahuza/rss.xml"/>
+      <outline type="rss" text="BBC Gujarati" title="BBC Gujarati" xmlUrl="https://feeds.bbci.co.uk/gujarati/rss.xml"/>
+      <outline type="rss" text="BBC Hausa" title="BBC Hausa" xmlUrl="https://feeds.bbci.co.uk/hausa/rss.xml" maxItems="25"/>
       <outline type="rss" text="BBC Hindi" title="BBC Hindi" xmlUrl="https://feeds.bbci.co.uk/hindi/rss.xml" maxItems="25"/>
+      <outline type="rss" text="BBC Igbo" title="BBC Igbo" xmlUrl="https://feeds.bbci.co.uk/igbo/rss.xml"/>
+      <outline type="rss" text="BBC Indonesia" title="BBC Indonesia" xmlUrl="https://feeds.bbci.co.uk/indonesia/rss.xml"/>
+      <outline type="rss" text="BBC Japanese" title="BBC Japanese" xmlUrl="https://feeds.bbci.co.uk/japanese/rss.xml" maxItems="25"/>
+      <outline type="rss" text="BBC Korean" title="BBC Korean" xmlUrl="https://feeds.bbci.co.uk/korean/rss.xml"/>
+      <outline type="rss" text="BBC Kyrgyz" title="BBC Kyrgyz" xmlUrl="https://feeds.bbci.co.uk/kyrgyz/rss.xml"/>
+      <outline type="rss" text="BBC Magyarul" title="BBC Magyarul" xmlUrl="https://feeds.bbci.co.uk/magyarul/rss.xml"/>
+      <outline type="rss" text="BBC Marathi" title="BBC Marathi" xmlUrl="https://feeds.bbci.co.uk/marathi/rss.xml" maxItems="25"/>
       <outline type="rss" text="BBC Mundo" title="BBC Mundo" xmlUrl="https://feeds.bbci.co.uk/mundo/rss.xml" maxItems="25"/>
+      <outline type="rss" text="BBC Naidheachdan" title="BBC Naidheachdan" xmlUrl="https://feeds.bbci.co.uk/naidheachdan/rss.xml"/>
+      <outline type="rss" text="BBC Nepali" title="BBC Nepali" xmlUrl="https://feeds.bbci.co.uk/nepali/rss.xml"/>
+      <outline type="rss" text="BBC Pashto" title="BBC Pashto" xmlUrl="https://feeds.bbci.co.uk/pashto/rss.xml"/>
       <outline type="rss" text="BBC Persian" title="BBC Persian" xmlUrl="https://feeds.bbci.co.uk/persian/rss.xml" maxItems="25"/>
+      <outline type="rss" text="BBC Pidgin" title="BBC Pidgin" xmlUrl="https://feeds.bbci.co.uk/pidgin/rss.xml"/>
+      <outline type="rss" text="BBC Polska" title="BBC Polska" xmlUrl="https://feeds.bbci.co.uk/polska/rss.xml"/>
+      <outline type="rss" text="BBC Punjabi" title="BBC Punjabi" xmlUrl="https://feeds.bbci.co.uk/punjabi/rss.xml"/>
+      <outline type="rss" text="BBC Romania" title="BBC Romania" xmlUrl="https://feeds.bbci.co.uk/romania/rss.xml"/>
+      <outline type="rss" text="BBC Russian" title="BBC Russian" xmlUrl="https://feeds.bbci.co.uk/russian/rss.xml" maxItems="25"/>
+      <outline type="rss" text="BBC Serbian" title="BBC Serbian" xmlUrl="https://feeds.bbci.co.uk/serbian/lat/rss.xml" maxItems="25"/>
+      <outline type="rss" text="BBC Sinhala" title="BBC Sinhala" xmlUrl="https://feeds.bbci.co.uk/sinhala/rss.xml"/>
+      <outline type="rss" text="BBC Somali" title="BBC Somali" xmlUrl="https://feeds.bbci.co.uk/somali/rss.xml" maxItems="25"/>
       <outline type="rss" text="BBC Swahili" title="BBC Swahili" xmlUrl="https://feeds.bbci.co.uk/swahili/rss.xml" maxItems="25"/>
       <outline type="rss" text="BBC Tamil" title="BBC Tamil" xmlUrl="https://feeds.bbci.co.uk/tamil/rss.xml"/>
+      <outline type="rss" text="BBC Telugu" title="BBC Telugu" xmlUrl="https://feeds.bbci.co.uk/telugu/rss.xml"/>
+      <outline type="rss" text="BBC Thai" title="BBC Thai" xmlUrl="https://feeds.bbci.co.uk/thai/rss.xml"/>
+      <outline type="rss" text="BBC Tigrinya" title="BBC Tigrinya" xmlUrl="https://feeds.bbci.co.uk/tigrinya/rss.xml" maxItems="25"/>
+      <outline type="rss" text="BBC Turkish" title="BBC Turkish" xmlUrl="https://feeds.bbci.co.uk/turkce/rss.xml"/>
+      <outline type="rss" text="BBC Ukrainian" title="BBC Ukrainian" xmlUrl="https://feeds.bbci.co.uk/ukrainian/rss.xml"/>
       <outline type="rss" text="BBC Urdu" title="BBC Urdu" xmlUrl="https://feeds.bbci.co.uk/urdu/rss.xml"/>
+      <outline type="rss" text="BBC Uzbek" title="BBC Uzbek" xmlUrl="https://feeds.bbci.co.uk/uzbek/rss.xml" maxItems="25"/>
+      <outline type="rss" text="BBC Vietnamese" title="BBC Vietnamese" xmlUrl="https://feeds.bbci.co.uk/vietnamese/rss.xml" maxItems="25"/>
+      <outline type="rss" text="BBC Yoruba" title="BBC Yoruba" xmlUrl="https://feeds.bbci.co.uk/yoruba/rss.xml" maxItems="25"/>
       <outline type="rss" text="bianet" title="bianet" xmlUrl="https://bianet.org/rss/bianet" maxItems="25"/>
       <outline type="rss" text="Bits of Freedom" title="Bits of Freedom" xmlUrl="https://www.bitsoffreedom.nl/feed/" maxItems="25"/>
       <outline type="rss" text="Blankspot" title="Blankspot" xmlUrl="https://blankspot.se/feed/"/>
