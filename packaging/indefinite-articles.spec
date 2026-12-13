@@ -1,5 +1,5 @@
 Name:           indefinite-articles
-Version:        0.5.2
+Version:        0.5.3
 Release:        1%{?dist}
 Summary:        Daily article recommendations by email, trained on your replies with a local LLM
 
@@ -72,6 +72,12 @@ install -dm 0750 %{buildroot}%{_sharedstatedir}/indefinite-articles
 %dir %attr(0750,indefinite-articles,indefinite-articles) %{_sharedstatedir}/indefinite-articles
 
 %changelog
+* Sun Dec 13 2026 Martin Rixham <martin.rixham@gmail.com> - 0.5.3
+- Live streams, recordings of them and videos under 10 minutes are left out of the
+  digest (live_videos, min_video_minutes)
+- The default digest has 8 articles, and 4 each of podcast episodes, videos,
+  foreign-language articles and research papers
+
 * Sun Dec 13 2026 Martin Rixham <martin.rixham@gmail.com> - 0.5.2
 - The full text and embeddings of old articles are kept for 30 days again, undoing
   the earlier deletion introduced in 0.5.1
