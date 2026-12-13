@@ -428,27 +428,32 @@ class Database:
         ).fetchall()
         return {row["source"]: SourceStatistics(row["likes"] or 0, row["dislikes"] or 0) for row in rows}
 
-    def prune(self, keep_days: int = 30) -> int:
-        """Clear out data older than `keep_days` that nothing uses any more; returns the articles deleted.
+    def prune(self, max_age_days: int, keep_days: int = 30) -> int:
+        """Clear out old data in two stages; returns the number of articles deleted.
 
-        Old articles that were neither sent nor rated are deleted. The rest stay, since replies
-        refer to sent ones and rated ones are training data, but lose their full text (only
-        scoring reads it) and, unless rated, their embedding (only rated ones are re-embedded
-        or trained on).
+        A day after an article gets too old for the digest (`max_age_days`), it loses its full
+        text (only scoring reads it) and, unless rated, its embedding (only rated ones are
+        re-embedded or trained on). `keep_days` after it was fetched, it is deleted if it was
+        neither sent nor rated: replies refer to sent ones, and rated ones are training data.
+        The row stays until then so that an entry still in its feed isn't stored as new again.
         """
-        cutoff = time.time() - keep_days * 86400
+        now = time.time()
+        slim_cutoff = now - (max_age_days + 1) * 86400
+        cutoff = now - max(keep_days, max_age_days + 1) * 86400
         # Embeddings first: databases from before 0.3 lack the cascade on older rows.
         self.connection.execute(
             "DELETE FROM embeddings WHERE article_id IN (SELECT id FROM articles "
-            "WHERE fetched_at < ? AND id NOT IN (SELECT article_id FROM feedback WHERE rating != 0))",
-            (cutoff,)
+            "WHERE COALESCE(published, fetched_at) < ? "
+            "AND id NOT IN (SELECT article_id FROM feedback WHERE rating != 0))",
+            (slim_cutoff,)
+        )
+        self.connection.execute(
+            "UPDATE articles SET content=NULL WHERE content IS NOT NULL AND COALESCE(published, fetched_at) < ?",
+            (slim_cutoff,)
         )
         deleted = self.connection.execute(
             f"DELETE FROM articles WHERE sent_digest_id IS NULL AND fetched_at < ? AND {_UNRATED}", (cutoff,)
         ).rowcount
-        self.connection.execute(
-            "UPDATE articles SET content=NULL WHERE content IS NOT NULL AND fetched_at < ?", (cutoff,)
-        )
         self.connection.execute(
             "DELETE FROM processed_messages WHERE processed_at < ?", (cutoff,)
         )
