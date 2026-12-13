@@ -1,5 +1,5 @@
 Name:           indefinite-articles
-Version:        0.5.0
+Version:        0.5.1
 Release:        1%{?dist}
 Summary:        Daily article recommendations by email, trained on your replies with a local LLM
 
@@ -72,6 +72,12 @@ install -dm 0750 %{buildroot}%{_sharedstatedir}/indefinite-articles
 %dir %attr(0750,indefinite-articles,indefinite-articles) %{_sharedstatedir}/indefinite-articles
 
 %changelog
+* Sun Dec 13 2026 Martin Rixham <martin.rixham@gmail.com> - 0.5.1
+- 38 more foreign-language feeds, from the BBC World Service and other BBC services
+- The LLM is given more of each article's text (article_chars is now 10000)
+- The full text and embeddings of articles too old for the digest are deleted
+  sooner, which keeps the database smaller
+
 * Sun Dec 13 2026 Martin Rixham <martin.rixham@gmail.com> - 0.5.0
 - Videos in the digest, from about 200 YouTube channels (videos_per_digest)
 - Articles in other languages in the digest, each with a Google Translate link
