@@ -13,6 +13,7 @@ if TYPE_CHECKING:
     from ..fetching.entry import Entry
     from ..fetching.extract import ArticleContent
     from ..fetching.feeds import CacheValidators
+    from ..fetching.youtube import VideoDetails
     from ..language_model.assistant import ArticleScore
     from ..ranking.ranker import DigestPick
 
@@ -69,7 +70,8 @@ CREATE TABLE IF NOT EXISTS articles (
     video_url TEXT,
     section TEXT NOT NULL DEFAULT 'articles',
     doi TEXT,
-    open_access_url TEXT
+    open_access_url TEXT,
+    live_stream INTEGER         -- 1 for a live stream or its recording; NULL when unknown
 );
 CREATE INDEX IF NOT EXISTS articles_title_key ON articles(title_key);
 CREATE INDEX IF NOT EXISTS articles_fetched ON articles(fetched_at);
@@ -147,7 +149,7 @@ _ADDED_COLUMNS = {
                  ("prefilter", "REAL"), ("prefilter_version", "INTEGER"), ("audio_url", "TEXT"),
                  ("duration", "REAL"), ("feed_url", "TEXT NOT NULL DEFAULT ''"), ("apple_url", "TEXT"),
                  ("video_url", "TEXT"), ("section", "TEXT NOT NULL DEFAULT 'articles'"),
-                 ("doi", "TEXT"), ("open_access_url", "TEXT")),
+                 ("doi", "TEXT"), ("open_access_url", "TEXT"), ("live_stream", "INTEGER")),
     "feeds": (("apple_id", "TEXT"), ("apple_checked_at", "REAL")),
 }
 
@@ -280,12 +282,13 @@ class Database:
             (cutoff, per_source, limit),
         )
 
-    def pool(self, max_age_days: int, limit: int = 50000) -> list[Article]:
-        """All unsent recent articles, except those rated without being sent (with `rate`)."""
+    def pool(self, max_age_days: int, limit: int = 50000, condition: str = "TRUE") -> list[Article]:
+        """All unsent recent articles that meet an SQL `condition` (such as `Sections.wanted`),
+        except those rated without being sent (with `rate`)."""
         cutoff = time.time() - max_age_days * 86400
         return self._articles(
             "SELECT * FROM articles WHERE sent_digest_id IS NULL "
-            f"AND COALESCE(published, fetched_at) >= ? AND {_UNRATED} "
+            f"AND COALESCE(published, fetched_at) >= ? AND ({condition}) AND {_UNRATED} "
             "ORDER BY COALESCE(published, fetched_at) DESC LIMIT ?",
             (cutoff, limit),
         )
@@ -403,6 +406,10 @@ class Database:
 
     def set_open_access_url(self, article_id: int, url: str) -> None:
         self.connection.execute("UPDATE articles SET open_access_url=? WHERE id=?", (url, article_id))
+
+    def set_video_details(self, article_id: int, details: "VideoDetails") -> None:
+        self.connection.execute("UPDATE articles SET duration=COALESCE(?, duration), live_stream=? WHERE id=?",
+                                (details.duration, int(details.live_stream), article_id))
 
     def articles_per_source(self, days: int) -> dict[str, int]:
         cutoff = time.time() - days * 86400

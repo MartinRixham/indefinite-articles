@@ -1,6 +1,7 @@
 """The digest's section for research papers."""
 
 import dataclasses
+import threading
 import urllib.parse
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -43,6 +44,13 @@ class JournalSection:
     def quota(self, config: Config) -> Quota:
         settings = config.settings(JournalSettings)
         return Quota(settings.max_journal_candidates, settings.journals_per_digest, settings.journal_exploration)
+
+    def wanted(self, config: Config) -> str:
+        return "TRUE"
+
+    def look_up(self, config: Config, database: Database, articles: Sequence[Article],
+                stop: threading.Event | None = None) -> int:
+        return 0
 
     def prompt_line(self, article: Article) -> str:
         return ("Format: item from an academic journal or preprint server, often only its abstract; "

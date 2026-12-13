@@ -39,7 +39,8 @@ def prefilter(config: Config, database: Database, llm: LLM, stop: threading.Even
 
 
 def rank(config: Config, database: Database, llm: LLM, stop: threading.Event | None = None) -> int:
-    """Embed and pre-filter, fetch full text for the shortlist, then LLM-score it; returns the number of articles scored.
+    """Embed and pre-filter, look up details and fetch full text for the shortlist, then LLM-score it;
+    returns the number of articles scored.
 
     The steps run in this order so that scoring always works from a finished pre-filter
     (after a change of embedding model, that means every article embedded again).
@@ -47,6 +48,7 @@ def rank(config: Config, database: Database, llm: LLM, stop: threading.Event | N
     scored.
     """
     prefilter(config, database, llm, stop)
+    ranker.look_up_details(config, database, stop=stop)
     extract.enrich_candidates(config, database, stop=stop)
     return ranker.score_candidates(config, database, llm, stop=stop)
 

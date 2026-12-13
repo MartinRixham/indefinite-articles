@@ -1,5 +1,6 @@
 """The digest's main section: ordinary articles."""
 
+import threading
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -31,6 +32,13 @@ class ArticleSection:
     def quota(self, config: Config) -> Quota:
         settings = config.settings(ArticleSettings)
         return Quota(settings.max_candidates, settings.articles_per_digest, settings.exploration)
+
+    def wanted(self, config: Config) -> str:
+        return "TRUE"
+
+    def look_up(self, config: Config, database: Database, articles: Sequence[Article],
+                stop: threading.Event | None = None) -> int:
+        return 0
 
     def prompt_line(self, article: Article) -> str:
         return ""

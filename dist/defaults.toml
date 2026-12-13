@@ -24,6 +24,11 @@ max_candidates = 500             # articles per day that get full text + LLM sco
 max_podcast_candidates = 100     # the same for podcast episodes, which have their own
                                  # shortlist so articles can't crowd them out
 max_video_candidates = 100       # the same for videos
+min_video_minutes = 10           # leave out videos shorter than this; 0 for no minimum
+live_videos = false              # whether to include live streams, and recordings of them.
+                                 # YouTube's feeds give neither this nor the length, so each
+                                 # shortlisted video's page is downloaded to find out, unless
+                                 # this is true and min_video_minutes is 0
 max_foreign_candidates = 100     # the same for foreign-language articles
 max_journal_candidates = 100     # the same for research papers
 apple_podcasts_links = true      # add an Apple Podcasts link to each episode in the digest.

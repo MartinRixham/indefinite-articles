@@ -23,6 +23,8 @@ from .overlap import Overlap
 
 log = logging.getLogger(__name__)
 
+MAX_LOOK_UP_PASSES = 10
+
 DEFAULT_PROFILE = (
     "No preferences learned yet. Prefer substantive, well-written, informative articles "
     "over clickbait, press releases, and thin news items."
@@ -95,6 +97,11 @@ class ScoreBreakdown:
     final: float
 
 
+def _pool(config: Config, database: Database) -> list[Article]:
+    """The articles that may still be sent, without those their section doesn't want."""
+    return database.pool(config.max_article_age_days, condition=SECTIONS.wanted(config))
+
+
 def shortlist(config: Config, database: Database) -> list[Article]:
     """The articles worth spending LLM time on today: for each section the digest has
     room for, up to as many as its quota allows.
@@ -110,7 +117,7 @@ def _shortlist_parts(config: Config, database: Database) -> tuple[list[Article],
     chosen for matching the profile: what the digest's exploratory picks come from)."""
     out: list[Article] = []
     sample: set[int] = set()
-    for section, quota, group in SECTIONS.with_room(config, database.pool(config.max_article_age_days)):
+    for section, quota, group in SECTIONS.with_room(config, _pool(config, database)):
         group_list, group_sample = _shortlist_of(config, database, group, quota.candidates, section)
         out += group_list
         sample |= group_sample
@@ -131,7 +138,8 @@ def _shortlist_of(config: Config, database: Database, pool: list[Article], limit
         return [], set()
     scored = [article for article in pool if article.prefilter is not None]
     if not scored:
-        return database.candidates(config.max_article_age_days, limit, SECTIONS.condition(section)), set()
+        condition = f"{SECTIONS.condition(section)} AND ({section.wanted(config)})"
+        return database.candidates(config.max_article_age_days, limit, condition), set()
     random_count = max(1, limit // 10)
     cap = max(3, limit // 15)
     ranked = sorted(scored, key=lambda article: article.prefilter or 0.0, reverse=True)
@@ -176,6 +184,19 @@ def _daily_sample(pool: list[Article], count: int) -> list[Article]:
                       for position, article in enumerate(articles)),
                      key=lambda item: (item[0], item[1]))
     return [article for _, _, article in ordered[:count]]
+
+
+def look_up_details(config: Config, database: Database, stop: threading.Event | None = None) -> None:
+    """Look up what the sections need to know about the digest's candidates, such as videos' lengths.
+
+    That can rule candidates out, and others then take their places in the shortlist, so it is
+    repeated until there is nothing new to find.
+    """
+    profile = ensure_profile(config, database)
+    for _ in range(MAX_LOOK_UP_PASSES):
+        candidates, _ = _digest_candidates(config, database, profile["id"])
+        if not SECTIONS.look_up(config, database, candidates, stop) or (stop is not None and stop.is_set()):
+            break
 
 
 def score_candidates(config: Config, database: Database, llm: LLM, stop: threading.Event | None = None) -> int:
@@ -226,7 +247,7 @@ def _digest_candidates(config: Config, database: Database, profile_id: int) -> t
     if not candidates:
         return [], set()
     ids = {article.id for article in candidates}
-    return candidates + [article for article in database.pool(config.max_article_age_days)
+    return candidates + [article for article in _pool(config, database)
                          if article.id not in ids and article.scored_against(profile_id)], sample
 
 

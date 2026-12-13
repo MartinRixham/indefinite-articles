@@ -10,6 +10,7 @@ import random
 from collections.abc import Collection, Iterator
 
 from ..config import Config
+from ..sections import SECTIONS
 from ..storage.article import Article
 from ..storage.database import Database
 
@@ -23,7 +24,7 @@ def rating_queue(config: Config, database: Database, randomizer: random.Random |
     randomizer = randomizer or random.Random()
     wanted = {category.lower() for category in categories}
     by_source: dict[str, list[Article]] = {}
-    for article in database.pool(config.max_article_age_days):
+    for article in database.pool(config.max_article_age_days, condition=SECTIONS.wanted(config)):
         if wanted and article.category.lower() not in wanted:
             continue
         by_source.setdefault(article.source, []).append(article)

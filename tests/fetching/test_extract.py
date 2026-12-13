@@ -180,7 +180,7 @@ class ExtractTests(unittest.TestCase):
                 remaining = {table: {row["name"] for row in database.connection.execute(f"PRAGMA table_info({table})")}
                              for table in ("digests", "digest_items", "processed_messages")}
             self.assertTrue({"content", "content_status", "audio_url", "duration", "feed_url", "apple_url", "video_url",
-                             "section", "doi", "open_access_url"} <= columns)
+                             "section", "doi", "open_access_url", "live_stream"} <= columns)
             self.assertNotIn("foreign_language", columns)
             self.assertEqual(sections, ["articles", "podcasts", "videos"])
             self.assertTrue({"apple_id", "apple_checked_at"} <= feed_columns)

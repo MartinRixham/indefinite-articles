@@ -1,14 +1,16 @@
 """The digest's section for videos."""
 
+import threading
 from collections.abc import Sequence
 from dataclasses import dataclass
 
 from ..config import Config
+from ..fetching import youtube
 from ..fetching.entry import Entry
 from ..storage.article import Article
 from ..storage.database import Database
 from .section import Link, Quota
-from .video_page import is_youtube_short
+from .video_page import is_youtube_short, is_youtube_video
 
 
 @dataclass
@@ -16,6 +18,8 @@ class VideoSettings:
     videos_per_digest: int = 3
     video_exploration: int = 1
     max_video_candidates: int = 30  # videos per day that get LLM scoring
+    min_video_minutes: int = 10     # leave out shorter videos; 0 for no minimum
+    live_videos: bool = False       # whether to include live streams and recordings of them
 
 
 class VideoSection:
@@ -32,6 +36,20 @@ class VideoSection:
     def quota(self, config: Config) -> Quota:
         settings = config.settings(VideoSettings)
         return Quota(settings.max_video_candidates, settings.videos_per_digest, settings.video_exploration)
+
+    def wanted(self, config: Config) -> str:
+        settings = config.settings(VideoSettings)
+        conditions = [f"(duration IS NULL OR duration >= {settings.min_video_minutes * 60})"]
+        if not settings.live_videos:
+            conditions.append("COALESCE(live_stream, 0) = 0")
+        return " AND ".join(conditions)
+
+    def look_up(self, config: Config, database: Database, articles: Sequence[Article],
+                stop: threading.Event | None = None) -> int:
+        settings = config.settings(VideoSettings)
+        if settings.min_video_minutes <= 0 and settings.live_videos:
+            return 0  # every video is wanted
+        return youtube.add_details(database, [article for article in articles if is_youtube_video(article.url)], stop)
 
     def prompt_line(self, article: Article) -> str:
         length = f", {article.length_label}" if article.length_label else ""

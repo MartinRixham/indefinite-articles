@@ -1,5 +1,6 @@
 """The digest's section for articles in other languages than English."""
 
+import threading
 import urllib.parse
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -34,6 +35,13 @@ class ForeignSection:
     def quota(self, config: Config) -> Quota:
         settings = config.settings(ForeignSettings)
         return Quota(settings.max_foreign_candidates, settings.foreign_per_digest, settings.foreign_exploration)
+
+    def wanted(self, config: Config) -> str:
+        return "TRUE"
+
+    def look_up(self, config: Config, database: Database, articles: Sequence[Article],
+                stop: threading.Event | None = None) -> int:
+        return 0
 
     def prompt_line(self, article: Article) -> str:
         return ("Format: article in a foreign language; the reader would read a translation, so judge it by "

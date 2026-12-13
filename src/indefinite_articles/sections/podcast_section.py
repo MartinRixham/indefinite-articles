@@ -1,6 +1,7 @@
 """The digest's section for podcast episodes."""
 
 import dataclasses
+import threading
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -34,6 +35,13 @@ class PodcastSection:
     def quota(self, config: Config) -> Quota:
         settings = config.settings(PodcastSettings)
         return Quota(settings.max_podcast_candidates, settings.podcasts_per_digest, settings.podcast_exploration)
+
+    def wanted(self, config: Config) -> str:
+        return "TRUE"
+
+    def look_up(self, config: Config, database: Database, articles: Sequence[Article],
+                stop: threading.Event | None = None) -> int:
+        return 0
 
     def prompt_line(self, article: Article) -> str:
         length = f", {article.length_label}" if article.length_label else ""

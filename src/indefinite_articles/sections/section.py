@@ -1,5 +1,6 @@
 """What a kind of article must provide to get its own section in the digest."""
 
+import threading
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Protocol
@@ -69,6 +70,18 @@ class Section(Protocol):
 
     def quota(self, config: Config) -> Quota:
         """The section's room in the shortlist and the digest."""
+        ...
+
+    def wanted(self, config: Config) -> str:
+        """An SQL condition on `articles` that the section's stored articles must meet to be
+        shortlisted or sent; "TRUE" for no condition. It should accept details still unknown."""
+        ...
+
+    def look_up(self, config: Config, database: Database, articles: Sequence[Article],
+                stop: threading.Event | None = None) -> int:
+        """Store details that `wanted` needs and the feed didn't give, for the section's
+        candidates `articles`, before they are scored; returns how many articles got any.
+        Must not raise for network trouble."""
         ...
 
     def prompt_line(self, article: Article) -> str:

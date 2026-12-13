@@ -205,8 +205,11 @@ All feeds come from files in `/etc/indefinite-articles/feeds.d/`:
   history, economics, cities, documentaries). To add a channel, use
   `https://www.youtube.com/feeds/videos.xml?channel_id=` followed by its channel id. Videos
   have their own shortlist (`max_video_candidates`), and the LLM judges them by their
-  title and description. YouTube Shorts are skipped. Set `videos_per_digest = 0` for
-  no videos.
+  title and description. YouTube Shorts, live streams (and recordings of them) and videos
+  under 10 minutes are skipped; change this with `live_videos` and `min_video_minutes`.
+  YouTube's feeds don't give the length, so the service downloads the pages of shortlisted
+  videos to find it. A video whose length can't be found is kept. Set `videos_per_digest = 0`
+  for no videos.
 * The `In Other Languages` category has about 160 news, science and technology feeds that aren't
   in English. Articles in other languages get their own section of the digest, each
   with a **Google Translate link** that opens the page in English. They have their own

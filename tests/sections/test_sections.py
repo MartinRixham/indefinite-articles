@@ -1,4 +1,5 @@
 import tempfile
+import threading
 import time
 import unittest
 from collections.abc import Sequence
@@ -39,6 +40,13 @@ class PaperSection:
 
     def quota(self, config: Config) -> Quota:
         return Quota(10, config.settings(PaperSettings).papers_per_digest, 0)
+
+    def wanted(self, config: Config) -> str:
+        return "TRUE"
+
+    def look_up(self, config: Config, database: Database, articles: Sequence[Article],
+                stop: threading.Event | None = None) -> int:
+        return 0
 
     def prompt_line(self, article: Article) -> str:
         return "Format: paper"

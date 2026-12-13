@@ -32,7 +32,8 @@ class Article:
     a paper whose feed gives it, and `open_access_url` is set once a free copy of it has been found. `feed_url` is the feed
     the article came from ('' for articles stored before it was recorded). `content` and
     `content_status` are set once the full page text has been fetched (or has failed); `score`, `reason` and `score_profile_id` once the LLM has scored
-    it against a reader profile; `prefilter` once the embedding pre-filter has run.
+    it against a reader profile; `live_stream` (0 or 1) once a YouTube video has been looked up;
+    `prefilter` once the embedding pre-filter has run.
     """
     id: int
     url: str
@@ -56,6 +57,7 @@ class Article:
     section: str = DEFAULT_SECTION
     doi: str | None = None
     open_access_url: str | None = None
+    live_stream: int | None = None
 
     @classmethod
     def from_row(cls, row: sqlite3.Row) -> "Article":

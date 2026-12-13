@@ -1,5 +1,6 @@
 """The digest's sections, and which one each article belongs to."""
 
+import threading
 from collections.abc import Callable, Iterable, Iterator
 
 from ..config import Config
@@ -38,6 +39,15 @@ class Sections:
         if section is self.main:
             return " AND ".join(["TRUE", *(f"section != '{other.name}'" for other in self.others)])
         return f"section = '{section.name}'"
+
+    def wanted(self, config: Config) -> str:
+        """The SQL condition on `articles` for being wanted by the section they belong to."""
+        return " AND ".join(f"(NOT ({self.condition(section)}) OR ({section.wanted(config)}))" for section in self)
+
+    def look_up(self, config: Config, database: Database, articles: Iterable[Article],
+                stop: threading.Event | None = None) -> int:
+        """Have each section look up missing details of its share of `articles`; returns how many got any."""
+        return sum(section.look_up(config, database, group, stop) for section, group in self.split_articles(articles))
 
     def split[Item](self, items: Iterable[Item], article_of: Callable[[Item], Article],
                     ) -> list[tuple[Section, list[Item]]]:
