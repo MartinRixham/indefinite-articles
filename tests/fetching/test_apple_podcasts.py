@@ -11,6 +11,7 @@ from indefinite_articles.fetching import apple_client, apple_podcasts
 from indefinite_articles.fetching.apple_show import AppleEpisode, AppleShow, audio_key_of, episode_title_key
 from indefinite_articles.fetching.entry import Entry
 from indefinite_articles.fetching.feeds import CacheValidators
+from indefinite_articles.sections.podcast_section import PodcastSection, PodcastSettings
 from indefinite_articles.storage.article import Article
 from indefinite_articles.storage.database import Database
 
@@ -94,7 +95,7 @@ class AddLinksTests(unittest.TestCase):
 
     def _add_links(self) -> int:
         """Look up every stored episode; return how many links were found."""
-        return len(apple_podcasts.add_links(self.config, self.database, self.database.feed_episodes(FEED, 10)))
+        return len(apple_podcasts.add_links(self.database, self.database.feed_episodes(FEED, 10)))
 
     def _links(self) -> dict[str, str | None]:
         return {article.title: article.apple_url for article in self.database.feed_episodes(FEED, 10)}
@@ -197,7 +198,7 @@ class AddLinksTests(unittest.TestCase):
         FakeApple.episodes = {"42": [episode_result(1001, "Episode One", ""),
                                      episode_result(1002, "Episode Two", "")]}
         picked = [article for article in self.database.feed_episodes(FEED, 10) if article.title == "Episode Two"]
-        links = apple_podcasts.add_links(self.config, self.database, picked)
+        links = apple_podcasts.add_links(self.database, picked)
         self.assertEqual(links, {picked[0].id: "https://podcasts.apple.com/us/podcast/x/id1?i=1002"})
         self.assertEqual(self._links()["Episode One"], None)
 
@@ -221,8 +222,9 @@ class AddLinksTests(unittest.TestCase):
         self.assertIsNone(self._apple_id())
 
     def test_disabled(self) -> None:
-        self.config.apple_podcasts_links = False
-        self.assertEqual(self._add_links(), 0)
+        self.config.settings(PodcastSettings).apple_podcasts_links = False
+        episodes = self.database.feed_episodes(FEED, 10)
+        self.assertEqual(PodcastSection().complete(self.config, self.database, episodes), episodes)
         self.assertEqual(FakeApple.requests, [])
 
 

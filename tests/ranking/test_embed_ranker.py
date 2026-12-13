@@ -16,7 +16,11 @@ from indefinite_articles.language_model.llm import LLM
 from indefinite_articles.ranking import embed, ranker
 from indefinite_articles.ranking.overlap import Overlap
 from indefinite_articles.ranking.classifier import Classifier
-from indefinite_articles.storage.article import EMBEDDING_SUMMARY_CHARACTERS, Article, Format
+from indefinite_articles.sections import SECTIONS
+from indefinite_articles.sections.article_section import ArticleSettings
+from indefinite_articles.sections.podcast_section import PodcastSettings
+from indefinite_articles.sections.video_section import VideoSettings
+from indefinite_articles.storage.article import EMBEDDING_SUMMARY_CHARACTERS, Article
 from indefinite_articles.storage.database import Database
 
 
@@ -157,8 +161,11 @@ class EmbedTests(unittest.TestCase):
 class RankerTests(unittest.TestCase):
     def setUp(self):
         self.config = Config()
-        self.config.articles_per_digest = 4
-        self.config.exploration = 1
+        self.articles = self.config.settings(ArticleSettings)
+        self.podcasts = self.config.settings(PodcastSettings)
+        self.videos = self.config.settings(VideoSettings)
+        self.articles.articles_per_digest = 4
+        self.articles.exploration = 1
         self.config.max_per_source = 2
         self.database = Database(":memory:")
         self.addCleanup(self.database.close)
@@ -234,7 +241,7 @@ class RankerTests(unittest.TestCase):
     def test_shortlist_without_prefilter_uses_newest(self):
         for index in range(5):
             self._add(f"https://e/{index}")
-        self.config.max_candidates = 3
+        self.articles.max_candidates = 3
         self.assertEqual(len(ranker.shortlist(self.config, self.database)), 3)
 
     def _add_episode(self, url: str, source: str = "Pod", score: float | None = None,
@@ -249,19 +256,19 @@ class RankerTests(unittest.TestCase):
         for index in range(5):
             self._add(f"https://e/{index}", prefilter=0.9)
             self._add_episode(f"https://pod/{index}", prefilter=0.1)
-        self.config.max_candidates, self.config.max_podcast_candidates = 3, 2
+        self.articles.max_candidates, self.podcasts.max_podcast_candidates = 3, 2
         short = ranker.shortlist(self.config, self.database)
-        self.assertEqual([article.is_podcast for article in short], [False] * 3 + [True] * 2)
-        self.config.podcasts_per_digest = 0  # no room in the digest: no LLM time spent on them
-        self.assertFalse(any(article.is_podcast for article in ranker.shortlist(self.config, self.database)))
+        self.assertEqual([bool(article.audio_url) for article in short], [False] * 3 + [True] * 2)
+        self.podcasts.podcasts_per_digest = 0  # no room in the digest: no LLM time spent on them
+        self.assertFalse(any(article.audio_url for article in ranker.shortlist(self.config, self.database)))
 
     def test_podcast_shortlist_without_prefilter_uses_newest(self) -> None:
         for index in range(3):
             self._add(f"https://e/{index}")
             self._add_episode(f"https://pod/{index}")
-        self.config.max_candidates, self.config.max_podcast_candidates = 2, 1
+        self.articles.max_candidates, self.podcasts.max_podcast_candidates = 2, 1
         short = ranker.shortlist(self.config, self.database)
-        self.assertEqual([article.is_podcast for article in short], [False, False, True])
+        self.assertEqual([bool(article.audio_url) for article in short], [False, False, True])
 
     def test_select_lists_podcast_episodes_after_articles(self) -> None:
         profile_id = ranker.ensure_profile(self.config, self.database)["id"]
@@ -269,32 +276,32 @@ class RankerTests(unittest.TestCase):
             self._add(f"https://a/{index}", f"A{index}", score, profile_id)
         for index, score in enumerate((9.5, 3.0, 2.0)):
             self._add_episode(f"https://pod/{index}", f"P{index}", score, profile_id)
-        self.config.podcasts_per_digest, self.config.podcast_exploration = 2, 1
+        self.podcasts.podcasts_per_digest, self.podcasts.podcast_exploration = 2, 1
         chosen = ranker.select(self.config, self.database, random.Random(1))
-        self.assertEqual([pick.article.is_podcast for pick in chosen], [False] * 4 + [True] * 2)
+        self.assertEqual([bool(pick.article.audio_url) for pick in chosen], [False] * 4 + [True] * 2)
         self.assertEqual([pick.article.url for pick in chosen[:3]], ["https://a/0", "https://a/1", "https://a/2"])
         self.assertEqual((chosen[4].article.url, chosen[4].exploratory), ("https://pod/0", False))
         self.assertTrue(chosen[5].exploratory)
-        self.config.podcasts_per_digest = 0
+        self.podcasts.podcasts_per_digest = 0
         chosen = ranker.select(self.config, self.database, random.Random(1))
         self.assertEqual(len(chosen), 4)
-        self.assertFalse(any(pick.article.is_podcast for pick in chosen))
+        self.assertFalse(any(pick.article.audio_url for pick in chosen))
 
     def test_videos_have_their_own_shortlist_and_quota(self) -> None:
+        podcasts, videos = SECTIONS.others
         for index in range(5):
             self._add_episode(f"https://pod/{index}", f"P{index}")
             page = f"https://www.youtube.com/watch?v={index}"
             self.database.add_article(Entry(page, page, "", time.time(), video_url=page), f"V{index}")
-        self.config.max_podcast_candidates, self.config.max_video_candidates = 4, 3
-        self.config.podcasts_per_digest, self.config.videos_per_digest = 1, 2
+        self.podcasts.max_podcast_candidates, self.videos.max_video_candidates = 4, 3
+        self.podcasts.podcasts_per_digest, self.videos.videos_per_digest = 1, 2
         short = ranker.shortlist(self.config, self.database)
-        self.assertEqual([article.format for article in short if article.format is not Format.ARTICLE],
-                         [Format.PODCAST] * 4 + [Format.VIDEO] * 3)
+        self.assertEqual([SECTIONS.section_of(article) for article in short],
+                         [podcasts] * 4 + [videos] * 3)
         chosen = ranker.select(self.config, self.database)
-        self.assertEqual([pick.article.format for pick in chosen if pick.article.format is not Format.ARTICLE],
-                         [Format.PODCAST] + [Format.VIDEO] * 2)
-        self.config.videos_per_digest = 0
-        self.assertNotIn(Format.VIDEO, {article.format for article in ranker.shortlist(self.config, self.database)})
+        self.assertEqual([SECTIONS.section_of(pick.article) for pick in chosen], [podcasts] + [videos] * 2)
+        self.videos.videos_per_digest = 0
+        self.assertFalse(any(article.video_url for article in ranker.shortlist(self.config, self.database)))
 
     def test_profile_change_rescores_top_podcast_episodes_too(self) -> None:
         old_profile = ranker.ensure_profile(self.config, self.database)["id"]
@@ -383,10 +390,10 @@ class RankerTests(unittest.TestCase):
         for index in range(30):
             self._add(f"https://e/{index}", f"S{index}", 5.0, profile_id, prefilter=1.0 - index / 100)
             self._set_vector(f"https://e/{index}", [1.0 if dimension == index % 4 else 0.0 for dimension in range(4)])
-        self.config.max_candidates = 20
+        self.articles.max_candidates = 20
         _, sample = ranker._shortlist_parts(self.config, self.database)
         self.assertEqual(len(sample), 2)
-        self.config.exploration = 2
+        self.articles.exploration = 2
         chosen = ranker.select(self.config, self.database, random.Random(1))
         self.assertEqual({pick.article.id for pick in chosen if pick.exploratory}, sample)
 
@@ -428,7 +435,7 @@ class RankerTests(unittest.TestCase):
             article_id = self.database.connection.execute("SELECT id FROM articles WHERE url=?", (url,)).fetchone()[0]
             self.database.set_embedding(article_id, embed.pack(vector))
         self._add("https://f/1", "F", 0.5, profile_id)  # no embedding: never penalised
-        self.config.articles_per_digest, self.config.exploration = 3, 0
+        self.articles.articles_per_digest, self.articles.exploration = 3, 0
         debug: dict = {}
         chosen = ranker.select(self.config, self.database, random.Random(1), debug)
         self.assertEqual([pick.article.url for pick in chosen], ["https://a/1", "https://c/1", "https://d/1"])
@@ -442,7 +449,7 @@ class RankerTests(unittest.TestCase):
         for url, source, score in [("https://a/1", "A", 9.0), ("https://a/2", "A", 8.6),
                                    ("https://a/3", "A", 7.6), ("https://b/1", "B", 7.0)]:
             self._add(url, source, score, profile_id)
-        self.config.articles_per_digest, self.config.exploration, self.config.max_per_source = 3, 0, 3
+        self.articles.articles_per_digest, self.articles.exploration, self.config.max_per_source = 3, 0, 3
         self.config.diversity = 0.0
         debug: dict = {}
         chosen = ranker.select(self.config, self.database, random.Random(1), debug)
@@ -465,11 +472,11 @@ class RankerTests(unittest.TestCase):
         for index, vector in enumerate(episode_vectors):
             self._add_episode(f"https://pod{index}/1", f"Pod{index}", 9.0 - index, profile_id)
             self._set_vector(f"https://pod{index}/1", vector)
-        self.config.articles_per_digest, self.config.exploration = 2, 0
-        self.config.podcasts_per_digest, self.config.podcast_exploration = 2, 0
+        self.articles.articles_per_digest, self.articles.exploration = 2, 0
+        self.podcasts.podcasts_per_digest, self.podcasts.podcast_exploration = 2, 0
         debug: dict = {}
         chosen = ranker.select(self.config, self.database, random.Random(1), debug)
-        episodes = [pick.article for pick in chosen if pick.article.is_podcast]
+        episodes = [pick.article for pick in chosen if pick.article.audio_url]
         self.assertEqual([episode.url for episode in episodes], ["https://pod0/1", "https://pod1/1"])
         self.assertEqual(debug["overlap"][episodes[1].id], 0.0)
 
@@ -495,7 +502,7 @@ class RankerTests(unittest.TestCase):
             self.database.connection.execute("UPDATE articles SET sent_digest_id=1 WHERE id=?", (row["id"],))
             self.database.add_feedback(row["id"], 1 if row["source"] == "Liked" else -1, "")
         self.database.connection.commit()
-        self.config.articles_per_digest, self.config.exploration = 1, 0
+        self.articles.articles_per_digest, self.articles.exploration = 1, 0
         chosen = ranker.select(self.config, self.database, random.Random(1))
         self.assertEqual(chosen[0].article.url, "https://liked/new")
 

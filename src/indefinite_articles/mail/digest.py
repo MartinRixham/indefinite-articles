@@ -13,7 +13,7 @@ from importlib import resources
 
 from ..config import Config
 from ..ranking.ranker import DigestPick
-from ..storage.article import Format
+from ..sections import SECTIONS
 
 TOKEN_PREFIX = "rec:"
 
@@ -67,8 +67,8 @@ class Digest:
 
     items: the `ranker.DigestPick`s to send. note: a remark shown above them.
     debug: lines appended after the footer. token: identifies the digest in replies.
-    Podcast episodes and videos are listed in sections of their own after the articles,
-    numbered on from them. The layout comes from templates/digest.txt and templates/digest.html.
+    They are listed by section (see `sections.SECTIONS`), numbered in the order given.
+    The layout comes from templates/digest.txt and templates/digest.html.
     """
     items: list[DigestPick]
     note: str = ""
@@ -103,21 +103,26 @@ class Digest:
     def _render(self, template_name: str, escape: Callable[[str], str], item_separator: str) -> str:
         sections = _sections(template_name)
         exploratory_marker = _render(sections["exploratory"], {})
-        rendered: dict[Format, list[str]] = {article_format: [] for article_format in Format}
-        for position, pick in enumerate(self.items, start=1):
-            values = pick.template_values(position, escape, exploratory_marker)
-            if values["length"]:
-                values["length"] = _render(sections["length"], {"length": values["length"]})
-            rendered[pick.article.format].append(_render(sections["item"], values))
-        items = {article_format: item_separator.join(group) for article_format, group in rendered.items()}
-        podcasts, videos = items[Format.PODCAST], items[Format.VIDEO]
+        rendered = []
+        for section, group in SECTIONS.split(enumerate(self.items, start=1), lambda numbered: numbered[1].article):
+            items = []
+            for position, pick in group:
+                values = pick.template_values(position, escape, exploratory_marker)
+                if values["length"]:
+                    values["length"] = _render(sections["length"], {"length": values["length"]})
+                values["links"] = "\n".join(
+                    _render(sections["link"], {"label": escape(link.label), "link_text": escape(link.link_text),
+                                               "url": escape(link.url)})
+                    for link in section.links(pick.article))
+                items.append(_render(sections["item"], values))
+            if items:
+                rendered.append(_render(sections["section"], {
+                    "heading": escape(section.heading), "items": item_separator.join(items)}))
         debug = self.debug
         return _render(sections["page"], {
             "count": str(len(self.items)),
             "note": escape(self.note),
-            "items": items[Format.ARTICLE],
-            "podcasts": _render(sections["podcasts"], {"items": podcasts}) if podcasts else "",
-            "videos": _render(sections["videos"], {"items": videos}) if videos else "",
+            "sections": item_separator.join(rendered),
             "instructions": escape(_instructions()),
             "digest_id": escape(self.digest_id),
             "debug": _render(sections["debug"], {"lines": escape("\n".join(debug))}) if debug else "",

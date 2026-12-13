@@ -14,7 +14,7 @@ class Overlap:
 
     Embeddings of news articles all point in roughly the same direction, so the cosine
     similarity is taken after subtracting the mean vector of the candidates given
-    (articles, podcast episodes and videos each get their own): unrelated articles then come
+    (each section of the digest gets its own): unrelated articles then come
     out near 0, and two reports of the same story near 1.
     """
 

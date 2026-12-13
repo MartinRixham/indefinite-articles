@@ -7,17 +7,13 @@ import re
 import xml.etree.ElementTree as ElementTree
 from datetime import datetime
 
+from ..sections import SECTIONS
 from .entry import Entry
 from .text_extractor import TextExtractor
-from .video_page import is_video_page, is_youtube_short
 
 SUMMARY_CHARACTERS = 2000  # enough for the embedding pre-filter to see more than the opening lines
 
 _XML_ENTITIES = {"amp", "lt", "gt", "quot", "apos"}
-PODCAST_FEED_SHARE = 0.8  # of a feed's entries with audio (or video), for it to count as a podcast
-# Namespaces only podcast feeds declare: iTunes, Podcasting 2.0 and Google Play.
-PODCAST_NAMESPACES = re.compile(rb"itunes\.com/dtds/podcast|podcastindex\.org/namespace|google\.com/schemas/play-podcasts",
-                                re.I)
 # The media an enclosure can hold, as the first part of its MIME type, and the file extensions of each.
 MEDIA_EXTENSIONS = {
     "audio": (".mp3", ".m4a", ".aac", ".ogg", ".oga", ".opus", ".wav", ".flac"),
@@ -39,14 +35,11 @@ class ParsedFeed:
     def parse(cls, data: bytes) -> "ParsedFeed":
         """Parse a feed body. Tolerates common breakage in real-world feeds.
 
-        Entries that are podcast episodes keep their `audio_url` (see `_mark_podcast_episodes`),
-        and videos have a `video_url` (see `_mark_videos`). YouTube Shorts are left out.
+        The digest's sections then decide which entries are podcast episodes, videos and so
+        on, and which to leave out (see `Sections.sort_entries`).
         """
         parsed = cls._parse_any(data)
-        parsed.entries = [entry for entry in parsed.entries if not is_youtube_short(entry.url)]
-        declares_podcast = bool(PODCAST_NAMESPACES.search(data))
-        _mark_podcast_episodes(parsed.entries, declares_podcast)
-        _mark_videos(parsed.entries, declares_podcast)
+        parsed.entries = SECTIONS.sort_entries(parsed.entries, data)
         return parsed
 
     @classmethod
@@ -174,39 +167,6 @@ def _text(element: ElementTree.Element, *names: str) -> str:
         return ""
     # Atom content may be xhtml with child elements
     return "".join(child.itertext()).strip()
-
-
-def _mark_podcast_episodes(entries: list[Entry], declares_podcast: bool) -> None:
-    """Clear `audio_url` on entries with audio that aren't podcast episodes.
-
-    Many article feeds attach audio to some or most posts: a read-aloud version of the article
-    (often machine-generated), or a clip it embeds. Podcast episodes are told apart by an
-    `itunes:duration`, or by coming from a feed that declares a podcast namespace and in which
-    most entries have audio (some podcast hosts leave the duration out).
-    """
-    podcast_feed = declares_podcast and (sum(bool(entry.audio_url) for entry in entries)
-                                         >= PODCAST_FEED_SHARE * max(1, len(entries)))
-    for entry in entries:
-        if entry.audio_url and entry.duration is None and not podcast_feed:
-            entry.audio_url = ""
-
-
-def _mark_videos(entries: list[Entry], declares_podcast: bool) -> None:
-    """Set `video_url` on the entries that are videos, and clear it on the others.
-
-    An entry is a video if its link is a video's page (so a link blog's entry can be one too),
-    or if it has a video enclosure and passes the test for podcast episodes: article feeds
-    also attach clips. An entry with both audio and video stays a podcast episode.
-    """
-    video_podcast = declares_podcast and (sum(bool(entry.video_url) for entry in entries)
-                                          >= PODCAST_FEED_SHARE * max(1, len(entries)))
-    for entry in entries:
-        if entry.audio_url:
-            entry.video_url = ""
-        elif is_video_page(entry.url):
-            entry.video_url = entry.url
-        elif entry.duration is None and not video_podcast:
-            entry.video_url = ""
 
 
 def _is_media(medium: str, media_type: str | None, url: str) -> bool:

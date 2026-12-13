@@ -24,7 +24,6 @@ import time
 import urllib.parse
 from collections.abc import Iterable
 
-from ..config import Config
 from ..storage.article import Article
 from ..storage.database import Database
 from .apple_client import AppleClient, AppleRefused
@@ -100,18 +99,16 @@ def _show_for(client: AppleClient, database: Database, feed_url: str, state: sql
     return _find_show(client, database, feed_url, state, fallback_title)
 
 
-def add_links(config: Config, database: Database, episodes: Iterable[Article],
+def add_links(database: Database, episodes: Iterable[Article],
               stop: threading.Event | None = None) -> dict[int, str]:
     """Find Apple Podcasts links for the given episodes (the digest's picks) that don't have one,
     store them, and return them by article id.
 
     Gives up after `TIME_BUDGET` seconds, since the digest waits for it.
     """
-    if not config.apple_podcasts_links:
-        return {}
     by_feed: dict[str, list[Article]] = {}
     for article in episodes:
-        if article.is_podcast and not article.apple_url and article.feed_url:
+        if not article.apple_url and article.feed_url:
             by_feed.setdefault(article.feed_url, []).append(article)
     if not by_feed:
         return {}

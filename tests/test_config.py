@@ -13,6 +13,7 @@ from indefinite_articles.config_section import ConfigError
 from indefinite_articles.email_config import EmailConfig, ServerConfig
 from indefinite_articles.llm_config import LLMConfig
 from indefinite_articles.fetching.feed import Feed
+from indefinite_articles.sections.article_section import ArticleSettings
 
 
 class SectionTests(unittest.TestCase):
@@ -167,7 +168,7 @@ class LoadTests(unittest.TestCase):
     def test_environment_variable_names_config(self):
         path = self._write('[general]\narticles_per_digest = 4\n')
         with mock.patch.dict(os.environ, {"INDEFINITE_ARTICLES_CONFIG": str(path)}):
-            self.assertEqual(load().articles_per_digest, 4)
+            self.assertEqual(load().settings(ArticleSettings).articles_per_digest, 4)
 
     def test_settings_profile_and_feeds(self):
         feeds_directory = self.directory / "elsewhere"
@@ -181,7 +182,7 @@ class LoadTests(unittest.TestCase):
             '[[feeds]]\nurl = "https://kept/feed"\n'
             '[[feeds]]\nurl = "https://table/feed"\ncategory = "sports"\n'
             '[[feeds]]\nname = "no url"\n'))
-        self.assertEqual(config.max_candidates, 20)
+        self.assertEqual(config.settings(ArticleSettings).max_candidates, 20)
         self.assertEqual(config.exclude_categories, ["sports"])
         self.assertEqual(config.interests, "Rust and compilers")
         self.assertEqual(config.llm.model, "small")
@@ -211,7 +212,7 @@ class LoadTests(unittest.TestCase):
         (self.directory / "defaults.toml").write_text(
             '[general]\nmax_candidates = 20\nrescore_top = 5\n[llm]\nmodel = "tuned"\ntemperature = 0.5\n')
         config = load(self._write('[general]\nmax_candidates = 40\n[llm]\nmodel = "mine"\n'))
-        self.assertEqual((config.max_candidates, config.rescore_top), (40, 5))
+        self.assertEqual((config.settings(ArticleSettings).max_candidates, config.rescore_top), (40, 5))
         self.assertEqual((config.llm.model, config.llm.temperature), ("mine", 0.5))
 
     def test_invalid_defaults_file(self):

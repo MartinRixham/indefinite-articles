@@ -1,6 +1,5 @@
 """Pipeline steps the service and the CLI run: rank the articles and send the daily digest."""
 
-import dataclasses
 import logging
 import threading
 import time
@@ -9,13 +8,14 @@ from email.message import EmailMessage
 
 from . import __version__
 from .config import Config
-from .fetching import apple_podcasts, extract, feeds
+from .fetching import extract, feeds
 from .language_model.errors import LLMError
 from .language_model.llm import LLM
 from .language_model.wait_limits import stall_limit
 from .mail import mailer
 from .mail.digest import Digest
 from .ranking import embed, ranker
+from .sections import SECTIONS
 from .storage.database import Database, PendingFeedback
 
 log = logging.getLogger(__name__)
@@ -140,7 +140,7 @@ def _debug_report(config: Config, database: Database, items: list[ranker.DigestP
         f"feeds: {len(config.feeds)} configured, {statistics['feeds_failing']} failing, {never} never fetched,"
         f" last success {_ago(last_ok)}",
         f"articles: {new_24h} new in 24h, {statistics['articles']} in db"
-        f" ({statistics['podcast_episodes']} podcast episodes, {statistics['videos']} videos),"
+        f" ({', '.join(f'{count} {plural}' for plural, count in SECTIONS.counts(database).items())}),"
         f" full text {statistics['full_text']} ok / {statistics['full_text_failed']} failed",
         f"selection: {selection.get('candidates', 0)} candidates, {selection.get('llm_scored', 0)} scored"
         f" against current profile, {selection.get('stale_scored', 0)} with stale scores",
@@ -195,11 +195,11 @@ def send_digest(config: Config, database: Database, dry_run: bool = False,
         log.warning("no candidate articles for today's digest")
         return None
     started = time.monotonic()
-    links = apple_podcasts.add_links(config, database, [pick.article for pick in items])
-    for pick in items:
-        if pick.article.id in links:
-            pick.article = dataclasses.replace(pick.article, apple_url=links[pick.article.id])
-    info["timings"]["apple_podcasts"] = time.monotonic() - started
+    for section, picks in SECTIONS.split(items, lambda pick: pick.article):
+        for pick, article in zip(picks, section.complete(config, database, [pick.article for pick in picks]),
+                                 strict=True):
+            pick.article = article
+    info["timings"]["complete"] = time.monotonic() - started
     debug = None
     if config.email.debug_info:
         try:

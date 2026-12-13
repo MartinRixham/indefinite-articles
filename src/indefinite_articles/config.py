@@ -9,6 +9,7 @@ from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from pathlib import Path
+from typing import cast
 
 from .config_section import ConfigError, copy_settings
 from .email_config import EmailConfig
@@ -40,20 +41,10 @@ class TimeOfDay:
 class Config:
     database: str = "/var/lib/indefinite-articles/indefinite-articles.db"
     digest_time: str = "07:00"
-    articles_per_digest: int = 10
-    podcasts_per_digest: int = 3   # podcast episodes, listed after the articles
-    videos_per_digest: int = 3     # videos, listed after the podcast episodes
-    exploration: int = 2
-    podcast_exploration: int = 1
-    video_exploration: int = 1
     max_per_source: int = 3
     diversity: float = 3.0         # score points taken off for overlapping an article already picked
     same_source_penalty: float = 1.5  # score points taken off for each pick already from the same source
     max_article_age_days: int = 3
-    max_candidates: int = 150      # articles per day that get full-text + LLM scoring
-    max_podcast_candidates: int = 30  # podcast episodes per day that get LLM scoring
-    max_video_candidates: int = 30  # videos per day that get LLM scoring
-    apple_podcasts_links: bool = True  # look up shortlisted episodes on Apple Podcasts
     rescore_top: int = 30          # after a profile change, rescore only this many top-ranked articles
     feeds_dir: str = "feeds.d"     # relative to the config file
     exclude_categories: list[str] = field(default_factory=list)
@@ -68,6 +59,11 @@ class Config:
     llm: LLMConfig = field(default_factory=LLMConfig)
     email: EmailConfig = field(default_factory=EmailConfig)
     feeds: list[Feed] = field(default_factory=list)
+    section_settings: dict[type, object] = field(default_factory=dict)  # by class; read with `settings`
+
+    def settings[Settings](self, settings_type: type[Settings]) -> Settings:
+        """The settings that a section of the digest declares in its `Section.settings_type`."""
+        return cast(Settings, self.section_settings.setdefault(settings_type, settings_type()))
 
     @property
     def digest_hour_minute(self) -> TimeOfDay:
@@ -137,6 +133,7 @@ def load(path: str | os.PathLike | None = None) -> Config:
     defaults.toml holds the packaged default settings. Users who leave it unedited get the
     updated values with each upgrade; any setting can be overridden in the config file.
     """
+    from .sections import SECTIONS  # the sections import this module
     path = Path(path or os.environ.get("INDEFINITE_ARTICLES_CONFIG", DEFAULT_CONFIG_PATH))
     raw = _read_toml(path)
     base = path.parent
@@ -147,13 +144,14 @@ def load(path: str | os.PathLike | None = None) -> Config:
     general = raw.get("general", {})
     config = Config()
     copy_settings(config, general, (
-        "database", "digest_time", "articles_per_digest", "podcasts_per_digest", "videos_per_digest",
-        "exploration", "podcast_exploration", "video_exploration", "max_per_source", "diversity", "same_source_penalty",
-        "max_article_age_days", "max_candidates",
-        "max_podcast_candidates", "max_video_candidates", "apple_podcasts_links", "rescore_top",
+        "database", "digest_time", "max_per_source", "diversity", "same_source_penalty", "max_article_age_days",
+        "rescore_top",
         "fetch_interval_minutes", "poll_interval_minutes", "fetch_full_articles", "article_chars", "fetch_workers",
         "allow_private_addresses", "feeds_dir", "fetch_concurrency",
     ))
+    for section in SECTIONS:
+        section_settings = config.settings(section.settings_type)
+        copy_settings(section_settings, general, vars(section_settings))
     config.exclude_categories = [category.lower() for category in general.get("exclude_categories", [])]
     config.interests = raw.get("profile", {}).get("interests", "").strip()
 

@@ -9,9 +9,7 @@ Email clients ignore <style> blocks unevenly, so styles are inline.
 <html><body style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;max-width:680px;margin:auto;color:#222;line-height:1.45">
 <h2 style="font-weight:600">Today's $count recommendations</h2>
 <p style="color:#a60">$note</p>
-$items
-$podcasts
-$videos
+$sections
 <hr style="border:none;border-top:1px solid #ddd">
 <pre style="font-size:13px;color:#555;white-space:pre-wrap">$instructions</pre>
 <p style="font-size:11px;color:#aaa">digest-id: $digest_id</p>
@@ -22,20 +20,17 @@ $debug
 <div style="margin:0 0 22px">
   <div style="font-size:17px"><b>$position.</b> <a href="$url" style="color:#1a56c8;text-decoration:none">$title</a></div>
   <div style="font-size:13px;color:#666">$source$length$exploratory</div>
-  <div style="font-size:13px"><a href="$audio_url" style="color:#1a56c8">Listen (audio file)</a></div>
-  <div style="font-size:13px"><a href="$apple_url" style="color:#1a56c8">Apple Podcasts</a></div>
-  <div style="font-size:13px"><a href="$video_url" style="color:#1a56c8">Watch (video file)</a></div>
+$links
   <div style="font-size:13px;color:#2a7a2a">Why: $reason</div>
   <div style="font-size:14px;color:#444;margin-top:4px">$blurb</div>
 </div>
 
-@@ podcasts
-<h3 style="font-weight:600;margin-top:28px">Podcast episodes</h3>
+@@ section
+<h3 style="font-weight:600;margin-top:28px">$heading</h3>
 $items
 
-@@ videos
-<h3 style="font-weight:600;margin-top:28px">Videos</h3>
-$items
+@@ link
+  <div style="font-size:13px"><a href="$url" style="color:#1a56c8">$link_text</a></div>
 
 @@ length
  · $length

@@ -13,11 +13,7 @@ Today's $count recommendations
 
 $note
 
-$items
-
-$podcasts
-
-$videos
+$sections
 
 --
 $instructions
@@ -30,21 +26,17 @@ $debug
 $position. $title
    $source$length$exploratory
    $url
-   Listen: $audio_url
-   Apple Podcasts: $apple_url
-   Video file: $video_url
+$links
    Why: $reason
    $blurb
 
-@@ podcasts
-Podcast episodes
+@@ section
+$heading
 
 $items
 
-@@ videos
-Videos
-
-$items
+@@ link
+   $label: $url
 
 @@ length
   · $length

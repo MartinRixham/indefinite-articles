@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, overload
 
-from .article import Article, Format
+from .article import Article
 
 if TYPE_CHECKING:
     from ..fetching.entry import Entry
@@ -158,13 +158,6 @@ _DROPPED_COLUMNS = {
 # SQL condition on `articles`: no feedback has been recorded for the article.
 _UNRATED = "id NOT IN (SELECT article_id FROM feedback)"
 
-# SQL conditions on `articles` that match `Article.format`.
-_HAS_FORMAT = {
-    Format.ARTICLE: "audio_url IS NULL AND video_url IS NULL",
-    Format.PODCAST: "audio_url IS NOT NULL",
-    Format.VIDEO: "audio_url IS NULL AND video_url IS NOT NULL",
-}
-
 
 class Database:
     def __init__(self, path: str):
@@ -248,14 +241,13 @@ class Database:
         return True
 
     def candidates(self, max_age_days: int, limit: int,
-                   article_format: Format = Format.ARTICLE) -> list[Article]:
-        """Unsent, unrated, recent articles of one format, balanced across sources so a busy
-        feed can't crowd out others."""
-        has_format = _HAS_FORMAT[article_format]
+                   condition: str = "TRUE") -> list[Article]:
+        """Unsent, unrated, recent articles that meet an SQL `condition` (such as
+        `Sections.condition`), balanced across sources so a busy feed can't crowd out others."""
         cutoff = time.time() - max_age_days * 86400
         source_count = self.connection.execute(
             "SELECT COUNT(DISTINCT source) FROM articles WHERE sent_digest_id IS NULL "
-            f"AND COALESCE(published, fetched_at) >= ? AND {has_format} AND {_UNRATED}",
+            f"AND COALESCE(published, fetched_at) >= ? AND ({condition}) AND {_UNRATED}",
             (cutoff,)
         ).fetchone()[0] or 1
         per_source = max(5, -(-limit // source_count))
@@ -263,7 +255,7 @@ class Database:
             "SELECT * FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY source "
             "  ORDER BY COALESCE(published, fetched_at) DESC) AS rn "
             "  FROM articles WHERE sent_digest_id IS NULL AND COALESCE(published, fetched_at) >= ?"
-            f"  AND {has_format} AND {_UNRATED}) "
+            f"  AND ({condition}) AND {_UNRATED}) "
             "WHERE rn <= ? ORDER BY rn, COALESCE(published, fetched_at) DESC LIMIT ?",
             (cutoff, per_source, limit),
         )
@@ -535,12 +527,13 @@ class Database:
         """The single number a `SELECT COUNT(*)` query returns."""
         return self.connection.execute(sql).fetchone()[0]
 
+    def count_articles(self, condition: str) -> int:
+        """How many stored articles meet an SQL condition."""
+        return self._count(f"SELECT COUNT(*) FROM articles WHERE {condition}")
+
     def statistics(self) -> dict:
         return {
             "articles": self._count("SELECT COUNT(*) FROM articles"),
-            "podcast_episodes": self._count(
-                f"SELECT COUNT(*) FROM articles WHERE {_HAS_FORMAT[Format.PODCAST]}"),
-            "videos": self._count(f"SELECT COUNT(*) FROM articles WHERE {_HAS_FORMAT[Format.VIDEO]}"),
             "unsent_scored": self._count(
                 "SELECT COUNT(*) FROM articles WHERE sent_digest_id IS NULL AND score IS NOT NULL"
             ),

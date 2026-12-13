@@ -19,6 +19,7 @@ from .language_model.provider import create_llm
 from .mail import inbox, mailer, reply_handling
 from .ranking import ranker
 from .ranking.rating_queue import rating_queue
+from .sections import SECTIONS
 from .storage.article import Article
 from .storage.database import Database, SourceStatistics
 
@@ -174,9 +175,12 @@ def _age_label(timestamp: float | None) -> str:
 
 def _full_text(config: Config, article: Article) -> str:
     """The article's text for reading: what extraction already stored if it got the whole
-    page, else downloaded now. Raises OSError, ValueError or `extract.BlockedAddress`."""
+    page, else downloaded now. Something with no page to read, such as a video, gives the feed's
+    description. Raises OSError, ValueError or `extract.BlockedAddress`."""
     if article.content_status == "ok" and article.content and len(article.content) < config.article_chars:
         return article.content  # stored text is cut to article_chars, so this is all of it
+    if not SECTIONS.section_of(article).has_page(article):
+        return f"(There is no web page to read. The feed's description:)\n{article.summary}" if article.summary else ""
     return extract.fetch_page(article.url, READ_CHARACTERS, config.allow_private_addresses)
 
 
@@ -190,7 +194,7 @@ def _show_full_text(config: Config, article: Article) -> None:
         print(f"Couldn't load the article: {error}")
         return
     if not body.strip():
-        print("No article text found on the page.")
+        print("No article text found.")
         return
     paragraphs = [textwrap.fill(line, width=100) for line in body.splitlines() if line.strip()]
     text = f"{article.title}\n{article.url}\n\n" + "\n\n".join(paragraphs) + "\n"
@@ -357,6 +361,8 @@ def _command_status(config: Config, args: argparse.Namespace):
     with Database(config.database) as database:
         for key, value in database.statistics().items():
             print(f"{key:18} {value}")
+        for plural, count in SECTIONS.counts(database).items():
+            print(f"{plural.replace(' ', '_'):18} {count}")
         print(f"{'last_digest':18} {database.get_state('last_digest_date', 'never')}")
         return 0
 

@@ -14,6 +14,7 @@ from indefinite_articles.fetching.parsed_feed import ParsedFeed
 from indefinite_articles.language_model.errors import LLMError
 from indefinite_articles.language_model.llm import LLM
 from indefinite_articles.ranking import embed, ranker
+from indefinite_articles.sections.article_section import ArticleSettings
 from indefinite_articles.storage.article import Article
 from indefinite_articles.storage.database import Database
 
@@ -154,7 +155,7 @@ def prefilter_score(article: Article) -> float:
 class PrefilterTests(unittest.TestCase):
     def _config(self):
         config = Config()
-        config.max_candidates = 20
+        config.settings(ArticleSettings).max_candidates = 20
         config.interests = "rust compilers systems programming"
         return config
 

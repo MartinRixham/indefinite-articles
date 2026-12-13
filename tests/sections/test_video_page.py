@@ -1,6 +1,6 @@
 import unittest
 
-from indefinite_articles.fetching.video_page import is_video_page, is_youtube_short
+from indefinite_articles.sections.video_page import is_video_page, is_youtube_short
 
 
 class IsVideoPageTests(unittest.TestCase):

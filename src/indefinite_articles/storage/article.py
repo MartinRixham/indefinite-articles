@@ -4,7 +4,6 @@ import re
 import sqlite3
 from collections.abc import Callable
 from dataclasses import dataclass, fields
-from enum import Enum
 
 EMBEDDING_SUMMARY_CHARACTERS = 2000  # of the summary, embedded after the title
 BLURB_CHARACTERS = 280              # shown under each digest item
@@ -20,14 +19,6 @@ def _shorten(text: str, limit: int) -> str:
     """`text` with its whitespace collapsed, cut at a word boundary to at most `limit` characters."""
     text = " ".join(text.split())
     return text if len(text) <= limit else text[: limit - 1].rsplit(" ", 1)[0] + "…"
-
-
-class Format(Enum):
-    """What an article is. Each format has its own shortlist, digest quota and digest
-    section; the digest lists them in this order."""
-    ARTICLE = "article"
-    PODCAST = "podcast"
-    VIDEO = "video"
 
 
 @dataclass(frozen=True)
@@ -70,17 +61,6 @@ class Article:
     def source_label(self) -> str:
         """The source, followed by its category in brackets when it has one."""
         return f"{self.source} ({self.category})" if self.category else self.source
-
-    @property
-    def is_podcast(self) -> bool:
-        """Whether this is a podcast episode (its feed entry had an audio enclosure)."""
-        return bool(self.audio_url)
-
-    @property
-    def format(self) -> Format:
-        if self.is_podcast:
-            return Format.PODCAST
-        return Format.VIDEO if self.video_url else Format.ARTICLE
 
     @property
     def length_label(self) -> str:
@@ -126,11 +106,6 @@ class Article:
             "reason": escape(self.reason or ""),
             "blurb": escape(self.blurb()),
             "length": escape(self.length_label),
-            # Left out when the episode has no page of its own, so `url` already is the audio.
-            "audio_url": escape(self.audio_url) if self.audio_url and self.audio_url != self.url else "",
-            "apple_url": escape(self.apple_url or ""),
-            # Likewise left out when `url` already is the video.
-            "video_url": escape(self.video_url) if self.video_url and self.video_url != self.url else "",
         }
 
     def embedding_text(self) -> str:

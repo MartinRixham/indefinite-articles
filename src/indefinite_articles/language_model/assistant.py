@@ -10,7 +10,8 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from ..mail.interpretation import Interpretation, Rating
-from ..storage.article import Article, Format
+from ..sections import SECTIONS
+from ..storage.article import Article
 from ..storage.database import PendingFeedback
 from .errors import LLMError
 from .llm import LLM
@@ -21,8 +22,7 @@ MAX_PROFILE_CHARS = 6000  # room for PROFILE_WORDS of bullets, with some oversho
 
 SCORE_SYSTEM = (
     "You are a personal reading assistant. You predict how much one specific reader will "
-    "want to read an article (or listen to a podcast episode, or watch a video), based on what "
-    "you know about their tastes. Be discerning: "
+    "want to {activities}, based on what you know about their tastes. Be discerning: "
     "use the full 0-10 range, and reserve 8+ for articles that clearly match their interests."
 )
 
@@ -73,14 +73,10 @@ def _format_feedback(rows: Iterable[sqlite3.Row]) -> str:
     ) or "(none)"
 
 
-def _format_line(article: Article) -> str:
-    """For a podcast episode or video, a line saying so (and how long it is); '' for an article."""
-    if article.format is Format.ARTICLE:
-        return ""
-    length = f", {article.length_label}" if article.length_label else ""
-    if article.format is Format.VIDEO:
-        return f"Format: video{length}; the reader would watch it, judge it by its topic and maker\n"
-    return f"Format: podcast episode{length}; the reader would listen to it, judge it by its topic and guests\n"
+def _score_system() -> str:
+    """The scoring instructions, naming what the reader does with each section's items."""
+    others = ", ".join(f"or {section.activity}" for section in SECTIONS.others)
+    return SCORE_SYSTEM.format(activities=SECTIONS.main.activity + (f" ({others})" if others else ""))
 
 
 def _phrase_list(data: dict, key: str) -> list[str]:
@@ -112,12 +108,14 @@ class Assistant:
     def score_article(self, prefix: str, article: Article, per_article: int = 4000) -> ArticleScore:
         """Score a single article from 0 to 10 for the reader described in `prefix`
         (made by `score_prefix`), showing the LLM at most `per_article` characters of it."""
+        prompt_line = SECTIONS.section_of(article).prompt_line(article)
         user = (
             prefix + "Article to rate:\n"
-            f"Title: {article.title}\nSource: {article.source_label}\n{_format_line(article)}"
+            f"Title: {article.title}\nSource: {article.source_label}\n"
+            + (f"{prompt_line}\n" if prompt_line else "") +
             f"{article.description(per_article)}"
         )
-        data = self._llm.chat_json(SCORE_SYSTEM, user, purpose="score")
+        data = self._llm.chat_json(_score_system(), user, purpose="score")
         if isinstance(data, dict) and isinstance(data.get("ratings"), list) and data["ratings"]:
             data = data["ratings"][0]  # some models keep the old batch shape
         if isinstance(data, list) and data:

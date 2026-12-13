@@ -17,6 +17,8 @@ from indefinite_articles.language_model.errors import LLMError, LLMUnavailable
 from indefinite_articles.language_model.llm import LLM
 from indefinite_articles.mail import mailer
 from indefinite_articles.ranking import embed, ranker
+from indefinite_articles.sections.article_section import ArticleSettings
+from indefinite_articles.sections.podcast_section import PodcastSettings
 from indefinite_articles.service import Service
 from indefinite_articles.storage.article import Article
 from indefinite_articles.storage.database import Database
@@ -26,8 +28,8 @@ def config_with_articles(count: int = 3) -> tuple[Config, Database]:
     config = Config()
     config.email.sender, config.email.to = "bot@example.org", "you@example.com"
     config.fetch_full_articles = False
-    config.articles_per_digest = 2
-    config.exploration = 0
+    config.settings(ArticleSettings).articles_per_digest = 2
+    config.settings(ArticleSettings).exploration = 0
     database = Database(":memory:")
     for index in range(count):
         database.add_article(Entry(f"https://e/{index}", f"Article {index}", "", None), f"S{index}")
@@ -90,15 +92,15 @@ class DaemonFunctionTests(unittest.TestCase):
         self.assertEqual(len(self.database.pool(3)), 1)  # sent articles are not offered again
 
     def test_send_digest_adds_apple_podcasts_links_to_the_picked_episodes(self) -> None:
-        self.config.podcasts_per_digest = 1
+        self.config.settings(PodcastSettings).podcasts_per_digest = 1
         self.database.add_article(Entry("https://e/episode", "Episode", "", None, audio_url="https://cdn.e/1.mp3"),
                                   "Show", feed_url="https://e/feed")
         self.database.connection.commit()
         looked_up: list[str] = []
 
-        def add_links(config: Config, database: Database, episodes: list[Article]) -> dict[int, str]:
-            looked_up.extend(article.title for article in episodes if article.is_podcast)
-            return {article.id: "https://podcasts.apple.com/x?i=1" for article in episodes if article.is_podcast}
+        def add_links(database: Database, episodes: list[Article]) -> dict[int, str]:
+            looked_up.extend(article.title for article in episodes if article.audio_url)
+            return {article.id: "https://podcasts.apple.com/x?i=1" for article in episodes if article.audio_url}
 
         with mock.patch.object(apple_podcasts, "add_links", add_links):
             message = daemon.send_digest(self.config, self.database, dry_run=True)
@@ -128,7 +130,8 @@ class DaemonFunctionTests(unittest.TestCase):
         self.assertIn("  inbox poll: idle, not run yet", text)
         self.assertIn("llm stall limits: none learned yet", text)
         self.assertIn("classifier: not trained yet", text)
-        self.assertEqual(sum(line[:1].isdigit() for line in lines), self.config.articles_per_digest)  # one row per item
+        per_digest = self.config.settings(ArticleSettings).articles_per_digest
+        self.assertEqual(sum(line[:1].isdigit() for line in lines), per_digest)  # one row per item
 
 
 class CommandLineTests(unittest.TestCase):
@@ -234,6 +237,17 @@ class CommandLineTests(unittest.TestCase):
         self.assertIn("First paragraph of the page.\n\nSecond paragraph.", out)
         self.assertIn("Already fetched text.", out)
         self.assertIn("1 like and 1 dislike recorded.", out)
+
+    def test_rate_shows_the_description_of_something_without_a_page(self) -> None:
+        database = self._database()
+        page = "https://www.youtube.com/watch?v=abc"
+        database.add_article(Entry(page, "Film", "What it is about.", None, video_url=page), "Channel")
+        database.connection.commit()
+        answers = iter(["r", "q"])
+        with mock.patch.object(extract, "fetch_page", side_effect=AssertionError("nothing to download")), \
+             mock.patch("builtins.input", lambda prompt: next(answers)):
+            out = self._run("rate")[1]
+        self.assertIn("The feed's description:)\n\nWhat it is about.", out)
 
     def test_rate_says_when_the_full_text_cannot_be_loaded(self) -> None:
         database = self._database()

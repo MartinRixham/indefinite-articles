@@ -8,7 +8,6 @@ from unittest import mock
 from indefinite_articles.config import load as load_config
 from indefinite_articles.fetching import extract
 from indefinite_articles.fetching.entry import Entry
-from indefinite_articles.storage.article import Format
 from indefinite_articles.storage.database import Database
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -129,7 +128,7 @@ class ExtractTests(unittest.TestCase):
         page = self.base + "/a"
         database.add_article(Entry(page, "Film", "About it.", None, video_url=page), "Channel")
         extract.enrich_candidates(config, database)
-        video = database.candidates(3, 10, Format.VIDEO)[0]
+        video = database.candidates(3, 10)[0]
         self.assertEqual((video.content_status, video.content), ("empty", ""))
 
     def test_audio_only_episode_not_downloaded(self) -> None:
@@ -141,7 +140,7 @@ class ExtractTests(unittest.TestCase):
         database.add_article(Entry(audio, "Episode", "Show notes.", None, audio_url=audio), "Pod")
         database.connection.commit()
         self.assertEqual(extract.enrich_candidates(config, database), 0)
-        episode = database.candidates(3, 10, Format.PODCAST)[0]
+        episode = database.candidates(3, 10)[0]
         self.assertEqual((episode.content_status, episode.content), ("empty", ""))
 
     def test_migration_from_old_schema(self):

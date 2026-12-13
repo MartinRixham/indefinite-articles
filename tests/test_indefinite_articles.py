@@ -18,6 +18,7 @@ from indefinite_articles.language_model.errors import LLMError
 from indefinite_articles.language_model.llm import LLM
 from indefinite_articles.mail import mailer, replies, reply_handling
 from indefinite_articles.ranking import ranker
+from indefinite_articles.sections.article_section import ArticleSettings
 from indefinite_articles.service import Service
 from indefinite_articles.storage.article import Article
 from indefinite_articles.storage.database import Database
@@ -121,8 +122,8 @@ class EndToEndTests(unittest.TestCase):
         self.config = load_config(ROOT / "dist" / "indefinite-articles.toml")
         self.config.database = ":memory:"
         self.config.llm.base_url = f"http://127.0.0.1:{self.server.server_port}/v1"
-        self.config.articles_per_digest = 3
-        self.config.exploration = 1
+        self.config.settings(ArticleSettings).articles_per_digest = 3
+        self.config.settings(ArticleSettings).exploration = 1
         self.config.fetch_full_articles = False
         self.database = Database(":memory:")
         self.addCleanup(self.database.close)
