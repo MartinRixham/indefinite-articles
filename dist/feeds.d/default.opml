@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Default feeds for indefinite-articles. Every URL was checked to be working and active on 2026-11-03
      (the Podcasts category on 2026-11-05, feeds added to thinly covered countries, History, Cities & Transport
-     and Podcasts on 2026-11-06, In Other Languages on 2026-12-13; a few low-volume country feeds post less than monthly).
-     Sites whose articles are mostly behind a hard or strict metered paywall are left out.
+     and Podcasts on 2026-11-06, In Other Languages and the journals in Research Papers on 2026-12-13; a few low-volume country feeds post less than monthly).
+     Sites whose articles are mostly behind a hard or strict metered paywall are left out, except journals.
      Delete lines (or whole categories) you never want; add your own feeds here or in another
      .opml/.txt file in this directory. You can also exclude categories in indefinite-articles.toml:
        exclude_categories = ["Sports", "Gaming"]
      section is the part of the digest that a feed's entries go in: "articles" (the default), "podcasts",
-     "videos" or "foreign" (other languages). On a category it applies to all its feeds that don't set their own.
+     "videos", "foreign" (other languages) or "journals" (research papers). On a category it applies to all its feeds that don't set their own.
      maxItems limits how many entries are taken from each fetch of very busy feeds. -->
 <opml version="2.0">
   <head><title>indefinite-articles default feeds</title></head>
@@ -205,10 +205,17 @@
       <outline type="rss" text="The Gradient" title="The Gradient" xmlUrl="https://thegradient.pub/rss/"/>
       <outline type="rss" text="Understanding AI (Timothy B. Lee)" title="Understanding AI (Timothy B. Lee)" xmlUrl="https://www.understandingai.org/feed"/>
     </outline>
-    <outline text="Research Papers" title="Research Papers">
+    <outline text="Research Papers" title="Research Papers" section="journals">
+      <outline type="rss" text="Advanced Materials" title="Advanced Materials" xmlUrl="https://onlinelibrary.wiley.com/feed/15214095/most-recent" maxItems="15"/>
+      <outline type="rss" text="Advances in Mathematics" title="Advances in Mathematics" xmlUrl="https://rss.sciencedirect.com/publication/science/00018708" maxItems="10"/>
+      <outline type="rss" text="Algorithmica" title="Algorithmica" xmlUrl="https://link.springer.com/search.rss?facet-content-type=Article&amp;facet-journal-id=453" maxItems="15"/>
+      <outline type="rss" text="Angewandte Chemie" title="Angewandte Chemie" xmlUrl="https://onlinelibrary.wiley.com/feed/15213773/most-recent" maxItems="15"/>
+      <outline type="rss" text="Annals of Mathematics" title="Annals of Mathematics" xmlUrl="https://annals.math.princeton.edu/feed" maxItems="15"/>
+      <outline type="rss" text="Archive for Rational Mechanics and Analysis" title="Archive for Rational Mechanics and Analysis" xmlUrl="https://link.springer.com/search.rss?facet-content-type=Article&amp;facet-journal-id=205" maxItems="15"/>
       <outline type="rss" text="arXiv astro-ph" title="arXiv astro-ph" xmlUrl="https://rss.arxiv.org/rss/astro-ph" maxItems="10"/>
       <outline type="rss" text="arXiv cond-mat" title="arXiv cond-mat" xmlUrl="https://rss.arxiv.org/rss/cond-mat" maxItems="10"/>
       <outline type="rss" text="arXiv cs.AI" title="arXiv cs.AI" xmlUrl="https://rss.arxiv.org/rss/cs.AI" maxItems="15"/>
+      <outline type="rss" text="arXiv cs.CC (Computational Complexity)" title="arXiv cs.CC (Computational Complexity)" xmlUrl="https://rss.arxiv.org/rss/cs.CC" maxItems="10"/>
       <outline type="rss" text="arXiv cs.CL (Computation &amp; Language)" title="arXiv cs.CL (Computation &amp; Language)" xmlUrl="https://rss.arxiv.org/rss/cs.CL" maxItems="15"/>
       <outline type="rss" text="arXiv cs.CR (Cryptography &amp; Security)" title="arXiv cs.CR (Cryptography &amp; Security)" xmlUrl="https://rss.arxiv.org/rss/cs.CR" maxItems="10"/>
       <outline type="rss" text="arXiv cs.CV (Computer Vision)" title="arXiv cs.CV (Computer Vision)" xmlUrl="https://rss.arxiv.org/rss/cs.CV" maxItems="10"/>
@@ -216,19 +223,191 @@
       <outline type="rss" text="arXiv cs.DS (Data Structures &amp; Algorithms)" title="arXiv cs.DS (Data Structures &amp; Algorithms)" xmlUrl="https://rss.arxiv.org/rss/cs.DS" maxItems="10"/>
       <outline type="rss" text="arXiv cs.HC (Human-Computer Interaction)" title="arXiv cs.HC (Human-Computer Interaction)" xmlUrl="https://rss.arxiv.org/rss/cs.HC" maxItems="10"/>
       <outline type="rss" text="arXiv cs.LG (Machine Learning)" title="arXiv cs.LG (Machine Learning)" xmlUrl="https://rss.arxiv.org/rss/cs.LG" maxItems="15"/>
+      <outline type="rss" text="arXiv cs.LO (Logic in Computer Science)" title="arXiv cs.LO (Logic in Computer Science)" xmlUrl="https://rss.arxiv.org/rss/cs.LO" maxItems="10"/>
       <outline type="rss" text="arXiv cs.PL (Programming Languages)" title="arXiv cs.PL (Programming Languages)" xmlUrl="https://rss.arxiv.org/rss/cs.PL" maxItems="10"/>
       <outline type="rss" text="arXiv cs.RO (Robotics)" title="arXiv cs.RO (Robotics)" xmlUrl="https://rss.arxiv.org/rss/cs.RO" maxItems="10"/>
       <outline type="rss" text="arXiv cs.SE (Software Engineering)" title="arXiv cs.SE (Software Engineering)" xmlUrl="https://rss.arxiv.org/rss/cs.SE" maxItems="10"/>
       <outline type="rss" text="arXiv econ" title="arXiv econ" xmlUrl="https://rss.arxiv.org/rss/econ" maxItems="10"/>
+      <outline type="rss" text="arXiv gr-qc (General Relativity &amp; Quantum Cosmology)" title="arXiv gr-qc (General Relativity &amp; Quantum Cosmology)" xmlUrl="https://rss.arxiv.org/rss/gr-qc" maxItems="10"/>
+      <outline type="rss" text="arXiv hep-ex (High Energy Physics, Experiment)" title="arXiv hep-ex (High Energy Physics, Experiment)" xmlUrl="https://rss.arxiv.org/rss/hep-ex" maxItems="10"/>
+      <outline type="rss" text="arXiv hep-th (High Energy Physics, Theory)" title="arXiv hep-th (High Energy Physics, Theory)" xmlUrl="https://rss.arxiv.org/rss/hep-th" maxItems="10"/>
       <outline type="rss" text="arXiv math (all)" title="arXiv math (all)" xmlUrl="https://rss.arxiv.org/rss/math" maxItems="10"/>
+      <outline type="rss" text="arXiv math-ph (Mathematical Physics)" title="arXiv math-ph (Mathematical Physics)" xmlUrl="https://rss.arxiv.org/rss/math-ph" maxItems="10"/>
+      <outline type="rss" text="arXiv math.AG (Algebraic Geometry)" title="arXiv math.AG (Algebraic Geometry)" xmlUrl="https://rss.arxiv.org/rss/math.AG" maxItems="10"/>
+      <outline type="rss" text="arXiv math.AP (Analysis of PDEs)" title="arXiv math.AP (Analysis of PDEs)" xmlUrl="https://rss.arxiv.org/rss/math.AP" maxItems="10"/>
+      <outline type="rss" text="arXiv math.CO (Combinatorics)" title="arXiv math.CO (Combinatorics)" xmlUrl="https://rss.arxiv.org/rss/math.CO" maxItems="10"/>
+      <outline type="rss" text="arXiv math.DS (Dynamical Systems)" title="arXiv math.DS (Dynamical Systems)" xmlUrl="https://rss.arxiv.org/rss/math.DS" maxItems="10"/>
+      <outline type="rss" text="arXiv math.GT (Geometric Topology)" title="arXiv math.GT (Geometric Topology)" xmlUrl="https://rss.arxiv.org/rss/math.GT" maxItems="10"/>
+      <outline type="rss" text="arXiv math.LO (Logic)" title="arXiv math.LO (Logic)" xmlUrl="https://rss.arxiv.org/rss/math.LO" maxItems="10"/>
+      <outline type="rss" text="arXiv math.NT (Number Theory)" title="arXiv math.NT (Number Theory)" xmlUrl="https://rss.arxiv.org/rss/math.NT" maxItems="10"/>
+      <outline type="rss" text="arXiv math.PR (Probability)" title="arXiv math.PR (Probability)" xmlUrl="https://rss.arxiv.org/rss/math.PR" maxItems="10"/>
       <outline type="rss" text="arXiv physics (general)" title="arXiv physics (general)" xmlUrl="https://rss.arxiv.org/rss/physics.gen-ph" maxItems="5"/>
+      <outline type="rss" text="arXiv physics.bio-ph (Biological Physics)" title="arXiv physics.bio-ph (Biological Physics)" xmlUrl="https://rss.arxiv.org/rss/physics.bio-ph" maxItems="10"/>
+      <outline type="rss" text="arXiv physics.flu-dyn (Fluid Dynamics)" title="arXiv physics.flu-dyn (Fluid Dynamics)" xmlUrl="https://rss.arxiv.org/rss/physics.flu-dyn" maxItems="10"/>
       <outline type="rss" text="arXiv q-bio" title="arXiv q-bio" xmlUrl="https://rss.arxiv.org/rss/q-bio" maxItems="10"/>
       <outline type="rss" text="arXiv quant-ph" title="arXiv quant-ph" xmlUrl="https://rss.arxiv.org/rss/quant-ph" maxItems="10"/>
       <outline type="rss" text="arXiv stat.ML" title="arXiv stat.ML" xmlUrl="https://rss.arxiv.org/rss/stat.ML" maxItems="10"/>
+      <outline type="rss" text="Astronomy &amp; Astrophysics" title="Astronomy &amp; Astrophysics" xmlUrl="https://www.aanda.org/articles/aa/rss/TOCRSS/rss.xml" maxItems="15"/>
+      <outline type="rss" text="Astrophysical Journal Letters" title="Astrophysical Journal Letters" xmlUrl="https://iopscience.iop.org/journal/rss/2041-8205" maxItems="15"/>
+      <outline type="rss" text="Atmospheric Chemistry and Physics" title="Atmospheric Chemistry and Physics" xmlUrl="https://acp.copernicus.org/articles/xml/rss2_0.xml" maxItems="15"/>
+      <outline type="rss" text="Biogeosciences" title="Biogeosciences" xmlUrl="https://bg.copernicus.org/articles/xml/rss2_0.xml" maxItems="15"/>
+      <outline type="rss" text="bioRxiv Evolutionary Biology" title="bioRxiv Evolutionary Biology" xmlUrl="https://connect.biorxiv.org/biorxiv_xml.php?subject=evolutionary_biology" maxItems="15"/>
+      <outline type="rss" text="bioRxiv Neuroscience" title="bioRxiv Neuroscience" xmlUrl="https://connect.biorxiv.org/biorxiv_xml.php?subject=neuroscience" maxItems="15"/>
+      <outline type="rss" text="Bulletin of the London Mathematical Society" title="Bulletin of the London Mathematical Society" xmlUrl="https://onlinelibrary.wiley.com/feed/14692120/most-recent" maxItems="15"/>
+      <outline type="rss" text="Calculus of Variations and PDEs" title="Calculus of Variations and PDEs" xmlUrl="https://link.springer.com/search.rss?facet-content-type=Article&amp;facet-journal-id=526" maxItems="15"/>
+      <outline type="rss" text="Cell" title="Cell" xmlUrl="https://www.cell.com/cell/inpress.rss" maxItems="25"/>
+      <outline type="rss" text="Cell Systems" title="Cell Systems" xmlUrl="https://www.cell.com/cell-systems/inpress.rss" maxItems="15"/>
+      <outline type="rss" text="Chem" title="Chem" xmlUrl="https://www.cell.com/chem/inpress.rss" maxItems="15"/>
+      <outline type="rss" text="Chemical Science" title="Chemical Science" xmlUrl="http://feeds.rsc.org/rss/sc" maxItems="15"/>
+      <outline type="rss" text="Classical and Quantum Gravity" title="Classical and Quantum Gravity" xmlUrl="https://iopscience.iop.org/journal/rss/0264-9381" maxItems="15"/>
+      <outline type="rss" text="Climate of the Past" title="Climate of the Past" xmlUrl="https://cp.copernicus.org/articles/xml/rss2_0.xml" maxItems="15"/>
+      <outline type="rss" text="Combinatorica" title="Combinatorica" xmlUrl="https://link.springer.com/search.rss?facet-content-type=Article&amp;facet-journal-id=493" maxItems="15"/>
+      <outline type="rss" text="Communications Biology" title="Communications Biology" xmlUrl="https://www.nature.com/commsbio.rss" maxItems="15"/>
+      <outline type="rss" text="Communications Chemistry" title="Communications Chemistry" xmlUrl="https://www.nature.com/commschem.rss" maxItems="15"/>
+      <outline type="rss" text="Communications in Mathematical Physics" title="Communications in Mathematical Physics" xmlUrl="https://link.springer.com/search.rss?facet-content-type=Article&amp;facet-journal-id=220" maxItems="15"/>
+      <outline type="rss" text="Communications in Mathematics" title="Communications in Mathematics" xmlUrl="https://cm.episciences.org/feed/rss" maxItems="15"/>
+      <outline type="rss" text="Communications Materials" title="Communications Materials" xmlUrl="https://www.nature.com/commsmat.rss" maxItems="15"/>
+      <outline type="rss" text="Communications on Pure and Applied Mathematics" title="Communications on Pure and Applied Mathematics" xmlUrl="https://onlinelibrary.wiley.com/feed/10970312/most-recent" maxItems="15"/>
+      <outline type="rss" text="Communications Physics" title="Communications Physics" xmlUrl="https://www.nature.com/commsphys.rss" maxItems="15"/>
+      <outline type="rss" text="Current Biology" title="Current Biology" xmlUrl="https://www.cell.com/current-biology/inpress.rss" maxItems="25"/>
+      <outline type="rss" text="Discrete &amp; Computational Geometry" title="Discrete &amp; Computational Geometry" xmlUrl="https://link.springer.com/search.rss?facet-content-type=Article&amp;facet-journal-id=454" maxItems="15"/>
+      <outline type="rss" text="Discrete Analysis" title="Discrete Analysis" xmlUrl="https://discreteanalysisjournal.com/feed" maxItems="15"/>
+      <outline type="rss" text="Discrete Mathematics &amp; Theoretical Computer Science" title="Discrete Mathematics &amp; Theoretical Computer Science" xmlUrl="https://dmtcs.episciences.org/feed/rss" maxItems="15"/>
+      <outline type="rss" text="Earth System Dynamics" title="Earth System Dynamics" xmlUrl="https://esd.copernicus.org/articles/xml/rss2_0.xml" maxItems="15"/>
+      <outline type="rss" text="Ecology Letters" title="Ecology Letters" xmlUrl="https://onlinelibrary.wiley.com/feed/14610248/most-recent" maxItems="15"/>
       <outline type="rss" text="eLife" title="eLife" xmlUrl="https://elifesciences.org/rss/recent.xml" maxItems="15"/>
+      <outline type="rss" text="Energy &amp; Environmental Science" title="Energy &amp; Environmental Science" xmlUrl="http://feeds.rsc.org/rss/ee" maxItems="15"/>
+      <outline type="rss" text="Environmental Research Letters" title="Environmental Research Letters" xmlUrl="https://iopscience.iop.org/journal/rss/1748-9326" maxItems="15"/>
+      <outline type="rss" text="Foundations of Computational Mathematics" title="Foundations of Computational Mathematics" xmlUrl="https://link.springer.com/search.rss?facet-content-type=Article&amp;facet-journal-id=10208" maxItems="15"/>
+      <outline type="rss" text="Geometric and Functional Analysis" title="Geometric and Functional Analysis" xmlUrl="https://link.springer.com/search.rss?facet-content-type=Article&amp;facet-journal-id=39" maxItems="15"/>
+      <outline type="rss" text="Geophysical Research Letters" title="Geophysical Research Letters" xmlUrl="https://onlinelibrary.wiley.com/feed/19448007/most-recent" maxItems="15"/>
+      <outline type="rss" text="Global Change Biology" title="Global Change Biology" xmlUrl="https://onlinelibrary.wiley.com/feed/13652486/most-recent" maxItems="15"/>
+      <outline type="rss" text="Hydrology and Earth System Sciences" title="Hydrology and Earth System Sciences" xmlUrl="https://hess.copernicus.org/articles/xml/rss2_0.xml" maxItems="15"/>
+      <outline type="rss" text="Inventiones Mathematicae" title="Inventiones Mathematicae" xmlUrl="https://link.springer.com/search.rss?facet-content-type=Article&amp;facet-journal-id=222" maxItems="15"/>
+      <outline type="rss" text="JAMA" title="JAMA" xmlUrl="https://jamanetwork.com/rss/site_3/onlineFirst_67.xml" maxItems="25"/>
+      <outline type="rss" text="Joule" title="Joule" xmlUrl="https://www.cell.com/joule/inpress.rss" maxItems="25"/>
+      <outline type="rss" text="Journal of Algebra" title="Journal of Algebra" xmlUrl="https://rss.sciencedirect.com/publication/science/00218693" maxItems="10"/>
+      <outline type="rss" text="Journal of Combinatorial Theory A" title="Journal of Combinatorial Theory A" xmlUrl="https://rss.sciencedirect.com/publication/science/00973165" maxItems="10"/>
+      <outline type="rss" text="Journal of Combinatorial Theory B" title="Journal of Combinatorial Theory B" xmlUrl="https://rss.sciencedirect.com/publication/science/00958956" maxItems="10"/>
+      <outline type="rss" text="Journal of Differential Equations" title="Journal of Differential Equations" xmlUrl="https://rss.sciencedirect.com/publication/science/00220396" maxItems="10"/>
+      <outline type="rss" text="Journal of Ecology" title="Journal of Ecology" xmlUrl="https://onlinelibrary.wiley.com/feed/13652745/most-recent" maxItems="15"/>
+      <outline type="rss" text="Journal of Functional Analysis" title="Journal of Functional Analysis" xmlUrl="https://rss.sciencedirect.com/publication/science/00221236" maxItems="10"/>
+      <outline type="rss" text="Journal of Geometric Analysis" title="Journal of Geometric Analysis" xmlUrl="https://link.springer.com/search.rss?facet-content-type=Article&amp;facet-journal-id=12220" maxItems="15"/>
+      <outline type="rss" text="Journal of Graph Theory" title="Journal of Graph Theory" xmlUrl="https://onlinelibrary.wiley.com/feed/10970118/most-recent" maxItems="15"/>
+      <outline type="rss" text="Journal of High Energy Physics" title="Journal of High Energy Physics" xmlUrl="https://link.springer.com/search.rss?facet-content-type=Article&amp;facet-journal-id=13130" maxItems="15"/>
+      <outline type="rss" text="Journal of Nonlinear Science" title="Journal of Nonlinear Science" xmlUrl="https://link.springer.com/search.rss?facet-content-type=Article&amp;facet-journal-id=332" maxItems="15"/>
+      <outline type="rss" text="Journal of Number Theory" title="Journal of Number Theory" xmlUrl="https://rss.sciencedirect.com/publication/science/0022314X" maxItems="10"/>
+      <outline type="rss" text="Journal of Physics A" title="Journal of Physics A" xmlUrl="https://iopscience.iop.org/journal/rss/1751-8121" maxItems="15"/>
+      <outline type="rss" text="Journal of Political Economy" title="Journal of Political Economy" xmlUrl="https://www.journals.uchicago.edu/action/showFeed?type=etoc&amp;feed=rss&amp;jc=jpe" maxItems="25"/>
+      <outline type="rss" text="Journal of the London Mathematical Society" title="Journal of the London Mathematical Society" xmlUrl="https://onlinelibrary.wiley.com/feed/14697750/most-recent" maxItems="15"/>
+      <outline type="rss" text="Light: Science &amp; Applications" title="Light: Science &amp; Applications" xmlUrl="https://www.nature.com/lsa.rss" maxItems="15"/>
+      <outline type="rss" text="Logical Methods in Computer Science" title="Logical Methods in Computer Science" xmlUrl="https://lmcs.episciences.org/feed/rss" maxItems="15"/>
+      <outline type="rss" text="Mathematical Programming" title="Mathematical Programming" xmlUrl="https://link.springer.com/search.rss?facet-content-type=Article&amp;facet-journal-id=10107" maxItems="15"/>
+      <outline type="rss" text="Mathematische Annalen" title="Mathematische Annalen" xmlUrl="https://link.springer.com/search.rss?facet-content-type=Article&amp;facet-journal-id=208" maxItems="15"/>
+      <outline type="rss" text="Mathematische Zeitschrift" title="Mathematische Zeitschrift" xmlUrl="https://link.springer.com/search.rss?facet-content-type=Article&amp;facet-journal-id=209" maxItems="15"/>
+      <outline type="rss" text="Matter" title="Matter" xmlUrl="https://www.cell.com/matter/inpress.rss" maxItems="15"/>
+      <outline type="rss" text="Molecular Cell" title="Molecular Cell" xmlUrl="https://www.cell.com/molecular-cell/inpress.rss" maxItems="15"/>
+      <outline type="rss" text="Molecular Ecology" title="Molecular Ecology" xmlUrl="https://onlinelibrary.wiley.com/feed/1365294X/most-recent" maxItems="15"/>
+      <outline type="rss" text="Monthly Notices of the Royal Astronomical Society" title="Monthly Notices of the Royal Astronomical Society" xmlUrl="https://academic.oup.com/rss/site_5326/3192.xml" maxItems="15"/>
+      <outline type="rss" text="Nature" title="Nature" xmlUrl="https://www.nature.com/nature.rss" maxItems="75"/>
+      <outline type="rss" text="Nature Aging" title="Nature Aging" xmlUrl="https://www.nature.com/nataging.rss" maxItems="15"/>
+      <outline type="rss" text="Nature Astronomy" title="Nature Astronomy" xmlUrl="https://www.nature.com/natastron.rss" maxItems="25"/>
+      <outline type="rss" text="Nature Biotechnology" title="Nature Biotechnology" xmlUrl="https://www.nature.com/nbt.rss" maxItems="25"/>
+      <outline type="rss" text="Nature Catalysis" title="Nature Catalysis" xmlUrl="https://www.nature.com/natcatal.rss" maxItems="15"/>
+      <outline type="rss" text="Nature Cell Biology" title="Nature Cell Biology" xmlUrl="https://www.nature.com/ncb.rss" maxItems="15"/>
+      <outline type="rss" text="Nature Chemical Biology" title="Nature Chemical Biology" xmlUrl="https://www.nature.com/nchembio.rss" maxItems="15"/>
+      <outline type="rss" text="Nature Chemistry" title="Nature Chemistry" xmlUrl="https://www.nature.com/nchem.rss" maxItems="25"/>
+      <outline type="rss" text="Nature Climate Change" title="Nature Climate Change" xmlUrl="https://www.nature.com/nclimate.rss" maxItems="25"/>
+      <outline type="rss" text="Nature Communications" title="Nature Communications" xmlUrl="https://www.nature.com/ncomms.rss" maxItems="25"/>
+      <outline type="rss" text="Nature Computational Science" title="Nature Computational Science" xmlUrl="https://www.nature.com/natcomputsci.rss" maxItems="15"/>
+      <outline type="rss" text="Nature Ecology &amp; Evolution" title="Nature Ecology &amp; Evolution" xmlUrl="https://www.nature.com/natecolevol.rss" maxItems="25"/>
+      <outline type="rss" text="Nature Electronics" title="Nature Electronics" xmlUrl="https://www.nature.com/natelectron.rss" maxItems="15"/>
+      <outline type="rss" text="Nature Energy" title="Nature Energy" xmlUrl="https://www.nature.com/nenergy.rss" maxItems="25"/>
+      <outline type="rss" text="Nature Genetics" title="Nature Genetics" xmlUrl="https://www.nature.com/ng.rss" maxItems="25"/>
+      <outline type="rss" text="Nature Geoscience" title="Nature Geoscience" xmlUrl="https://www.nature.com/ngeo.rss" maxItems="25"/>
+      <outline type="rss" text="Nature Human Behaviour" title="Nature Human Behaviour" xmlUrl="https://www.nature.com/nathumbehav.rss" maxItems="25"/>
+      <outline type="rss" text="Nature Immunology" title="Nature Immunology" xmlUrl="https://www.nature.com/ni.rss" maxItems="15"/>
+      <outline type="rss" text="Nature Machine Intelligence" title="Nature Machine Intelligence" xmlUrl="https://www.nature.com/natmachintell.rss" maxItems="25"/>
+      <outline type="rss" text="Nature Materials" title="Nature Materials" xmlUrl="https://www.nature.com/nmat.rss" maxItems="25"/>
+      <outline type="rss" text="Nature Medicine" title="Nature Medicine" xmlUrl="https://www.nature.com/nm.rss" maxItems="25"/>
+      <outline type="rss" text="Nature Methods" title="Nature Methods" xmlUrl="https://www.nature.com/nmeth.rss" maxItems="25"/>
+      <outline type="rss" text="Nature Microbiology" title="Nature Microbiology" xmlUrl="https://www.nature.com/nmicrobiol.rss" maxItems="15"/>
+      <outline type="rss" text="Nature Nanotechnology" title="Nature Nanotechnology" xmlUrl="https://www.nature.com/nnano.rss" maxItems="15"/>
+      <outline type="rss" text="Nature Neuroscience" title="Nature Neuroscience" xmlUrl="https://www.nature.com/neuro.rss" maxItems="25"/>
+      <outline type="rss" text="Nature Photonics" title="Nature Photonics" xmlUrl="https://www.nature.com/nphoton.rss" maxItems="15"/>
+      <outline type="rss" text="Nature Physics" title="Nature Physics" xmlUrl="https://www.nature.com/nphys.rss" maxItems="25"/>
+      <outline type="rss" text="Nature Plants" title="Nature Plants" xmlUrl="https://www.nature.com/nplants.rss" maxItems="25"/>
+      <outline type="rss" text="Nature Reviews Chemistry" title="Nature Reviews Chemistry" xmlUrl="https://www.nature.com/natrevchem.rss" maxItems="15"/>
+      <outline type="rss" text="Nature Reviews Earth &amp; Environment" title="Nature Reviews Earth &amp; Environment" xmlUrl="https://www.nature.com/natrevearthenviron.rss" maxItems="15"/>
+      <outline type="rss" text="Nature Reviews Genetics" title="Nature Reviews Genetics" xmlUrl="https://www.nature.com/nrg.rss" maxItems="15"/>
+      <outline type="rss" text="Nature Reviews Materials" title="Nature Reviews Materials" xmlUrl="https://www.nature.com/natrevmats.rss" maxItems="15"/>
+      <outline type="rss" text="Nature Reviews Microbiology" title="Nature Reviews Microbiology" xmlUrl="https://www.nature.com/nrmicro.rss" maxItems="15"/>
+      <outline type="rss" text="Nature Reviews Molecular Cell Biology" title="Nature Reviews Molecular Cell Biology" xmlUrl="https://www.nature.com/nrm.rss" maxItems="15"/>
+      <outline type="rss" text="Nature Reviews Neuroscience" title="Nature Reviews Neuroscience" xmlUrl="https://www.nature.com/nrn.rss" maxItems="15"/>
+      <outline type="rss" text="Nature Reviews Physics" title="Nature Reviews Physics" xmlUrl="https://www.nature.com/natrevphys.rss" maxItems="15"/>
+      <outline type="rss" text="Nature Structural &amp; Molecular Biology" title="Nature Structural &amp; Molecular Biology" xmlUrl="https://www.nature.com/nsmb.rss" maxItems="15"/>
+      <outline type="rss" text="Nature Sustainability" title="Nature Sustainability" xmlUrl="https://www.nature.com/natsustain.rss" maxItems="25"/>
+      <outline type="rss" text="Nature Synthesis" title="Nature Synthesis" xmlUrl="https://www.nature.com/natsynth.rss" maxItems="15"/>
+      <outline type="rss" text="Nature Water" title="Nature Water" xmlUrl="https://www.nature.com/natwater.rss" maxItems="15"/>
       <outline type="rss" text="NBER Working Papers" title="NBER Working Papers" xmlUrl="https://www.nber.org/rss/new.xml" maxItems="15"/>
+      <outline type="rss" text="Neuron" title="Neuron" xmlUrl="https://www.cell.com/neuron/inpress.rss" maxItems="25"/>
+      <outline type="rss" text="New England Journal of Medicine" title="New England Journal of Medicine" xmlUrl="https://www.nejm.org/action/showFeed?jc=nejm&amp;type=etoc&amp;feed=rss" maxItems="25"/>
+      <outline type="rss" text="New Journal of Physics" title="New Journal of Physics" xmlUrl="https://iopscience.iop.org/journal/rss/1367-2630" maxItems="15"/>
+      <outline type="rss" text="Nonlinearity" title="Nonlinearity" xmlUrl="https://iopscience.iop.org/journal/rss/0951-7715" maxItems="15"/>
+      <outline type="rss" text="npj Computational Materials" title="npj Computational Materials" xmlUrl="https://www.nature.com/npjcompumats.rss" maxItems="15"/>
+      <outline type="rss" text="Nucleic Acids Research" title="Nucleic Acids Research" xmlUrl="https://academic.oup.com/rss/site_5127/3091.xml" maxItems="15"/>
+      <outline type="rss" text="Numerische Mathematik" title="Numerische Mathematik" xmlUrl="https://link.springer.com/search.rss?facet-content-type=Article&amp;facet-journal-id=211" maxItems="15"/>
+      <outline type="rss" text="Physical Review A" title="Physical Review A" xmlUrl="https://feeds.aps.org/rss/recent/pra.xml" maxItems="15"/>
+      <outline type="rss" text="Physical Review B" title="Physical Review B" xmlUrl="https://feeds.aps.org/rss/recent/prb.xml" maxItems="15"/>
+      <outline type="rss" text="Physical Review C" title="Physical Review C" xmlUrl="https://feeds.aps.org/rss/recent/prc.xml" maxItems="15"/>
+      <outline type="rss" text="Physical Review D" title="Physical Review D" xmlUrl="https://feeds.aps.org/rss/recent/prd.xml" maxItems="15"/>
+      <outline type="rss" text="Physical Review E" title="Physical Review E" xmlUrl="https://feeds.aps.org/rss/recent/pre.xml" maxItems="15"/>
+      <outline type="rss" text="Physical Review Fluids" title="Physical Review Fluids" xmlUrl="https://feeds.aps.org/rss/recent/prfluids.xml" maxItems="15"/>
+      <outline type="rss" text="Physical Review Letters" title="Physical Review Letters" xmlUrl="https://feeds.aps.org/rss/recent/prl.xml" maxItems="25"/>
+      <outline type="rss" text="Physical Review Materials" title="Physical Review Materials" xmlUrl="https://feeds.aps.org/rss/recent/prmaterials.xml" maxItems="15"/>
+      <outline type="rss" text="Physical Review Research" title="Physical Review Research" xmlUrl="https://feeds.aps.org/rss/recent/prresearch.xml" maxItems="15"/>
+      <outline type="rss" text="Physical Review X" title="Physical Review X" xmlUrl="https://feeds.aps.org/rss/recent/prx.xml" maxItems="25"/>
+      <outline type="rss" text="PLOS Biology" title="PLOS Biology" xmlUrl="https://journals.plos.org/plosbiology/feed/atom" maxItems="25"/>
+      <outline type="rss" text="PLOS Climate" title="PLOS Climate" xmlUrl="https://journals.plos.org/climate/feed/atom" maxItems="15"/>
+      <outline type="rss" text="PLOS Computational Biology" title="PLOS Computational Biology" xmlUrl="https://journals.plos.org/ploscompbiol/feed/atom" maxItems="15"/>
+      <outline type="rss" text="PLOS Genetics" title="PLOS Genetics" xmlUrl="https://journals.plos.org/plosgenetics/feed/atom" maxItems="15"/>
+      <outline type="rss" text="PLOS Medicine" title="PLOS Medicine" xmlUrl="https://journals.plos.org/plosmedicine/feed/atom" maxItems="25"/>
       <outline type="rss" text="PLOS ONE" title="PLOS ONE" xmlUrl="https://journals.plos.org/plosone/feed/atom" maxItems="10"/>
+      <outline type="rss" text="PLOS Pathogens" title="PLOS Pathogens" xmlUrl="https://journals.plos.org/plospathogens/feed/atom" maxItems="15"/>
       <outline type="rss" text="PNAS" title="PNAS" xmlUrl="https://www.pnas.org/action/showFeed?type=etoc&amp;feed=rss&amp;jc=pnas" maxItems="15"/>
+      <outline type="rss" text="Probability Theory and Related Fields" title="Probability Theory and Related Fields" xmlUrl="https://link.springer.com/search.rss?facet-content-type=Article&amp;facet-journal-id=440" maxItems="15"/>
+      <outline type="rss" text="Proceedings of the London Mathematical Society" title="Proceedings of the London Mathematical Society" xmlUrl="https://onlinelibrary.wiley.com/feed/1460244X/most-recent" maxItems="15"/>
+      <outline type="rss" text="PRX Energy" title="PRX Energy" xmlUrl="https://feeds.aps.org/rss/recent/prxenergy.xml" maxItems="15"/>
+      <outline type="rss" text="PRX Life" title="PRX Life" xmlUrl="https://feeds.aps.org/rss/recent/prxlife.xml" maxItems="15"/>
+      <outline type="rss" text="PRX Quantum" title="PRX Quantum" xmlUrl="https://feeds.aps.org/rss/recent/prxquantum.xml" maxItems="15"/>
+      <outline type="rss" text="Psychological Science" title="Psychological Science" xmlUrl="https://journals.sagepub.com/action/showFeed?ui=0&amp;mi=ehikzz&amp;ai=2b4&amp;jc=pssa&amp;type=etoc&amp;feed=rss" maxItems="25"/>
+      <outline type="rss" text="Quantum" title="Quantum" xmlUrl="https://quantum-journal.org/feed/" maxItems="15"/>
+      <outline type="rss" text="Random Structures &amp; Algorithms" title="Random Structures &amp; Algorithms" xmlUrl="https://onlinelibrary.wiley.com/feed/10982418/most-recent" maxItems="15"/>
+      <outline type="rss" text="Reports on Progress in Physics" title="Reports on Progress in Physics" xmlUrl="https://iopscience.iop.org/journal/rss/0034-4885" maxItems="15"/>
+      <outline type="rss" text="Science (journal)" title="Science (journal)" xmlUrl="https://www.science.org/action/showFeed?type=etoc&amp;feed=rss&amp;jc=science" maxItems="45"/>
+      <outline type="rss" text="Science Advances" title="Science Advances" xmlUrl="https://www.science.org/action/showFeed?type=etoc&amp;feed=rss&amp;jc=sciadv" maxItems="25"/>
+      <outline type="rss" text="Science Immunology" title="Science Immunology" xmlUrl="https://www.science.org/action/showFeed?type=etoc&amp;feed=rss&amp;jc=sciimmunol" maxItems="15"/>
+      <outline type="rss" text="Science Robotics" title="Science Robotics" xmlUrl="https://www.science.org/action/showFeed?type=etoc&amp;feed=rss&amp;jc=scirobotics" maxItems="25"/>
+      <outline type="rss" text="Science Signaling" title="Science Signaling" xmlUrl="https://www.science.org/action/showFeed?type=etoc&amp;feed=rss&amp;jc=signaling" maxItems="15"/>
+      <outline type="rss" text="Science Translational Medicine" title="Science Translational Medicine" xmlUrl="https://www.science.org/action/showFeed?type=etoc&amp;feed=rss&amp;jc=stm" maxItems="25"/>
+      <outline type="rss" text="SIAM Journal on Applied Mathematics" title="SIAM Journal on Applied Mathematics" xmlUrl="https://epubs.siam.org/action/showFeed?type=etoc&amp;feed=rss&amp;jc=smjmap" maxItems="15"/>
+      <outline type="rss" text="SIAM Journal on Computing" title="SIAM Journal on Computing" xmlUrl="https://epubs.siam.org/action/showFeed?type=etoc&amp;feed=rss&amp;jc=smjcat" maxItems="15"/>
+      <outline type="rss" text="SIAM Journal on Discrete Mathematics" title="SIAM Journal on Discrete Mathematics" xmlUrl="https://epubs.siam.org/action/showFeed?type=etoc&amp;feed=rss&amp;jc=sjdmec" maxItems="15"/>
+      <outline type="rss" text="SIAM Journal on Matrix Analysis and Applications" title="SIAM Journal on Matrix Analysis and Applications" xmlUrl="https://epubs.siam.org/action/showFeed?type=etoc&amp;feed=rss&amp;jc=sjmael" maxItems="15"/>
+      <outline type="rss" text="SIAM Journal on Numerical Analysis" title="SIAM Journal on Numerical Analysis" xmlUrl="https://epubs.siam.org/action/showFeed?type=etoc&amp;feed=rss&amp;jc=sinum" maxItems="15"/>
+      <outline type="rss" text="SIAM Journal on Optimization" title="SIAM Journal on Optimization" xmlUrl="https://epubs.siam.org/action/showFeed?type=etoc&amp;feed=rss&amp;jc=sjope8" maxItems="15"/>
+      <outline type="rss" text="SIAM Journal on Scientific Computing" title="SIAM Journal on Scientific Computing" xmlUrl="https://epubs.siam.org/action/showFeed?type=etoc&amp;feed=rss&amp;jc=sjoce3" maxItems="15"/>
+      <outline type="rss" text="SIAM Review" title="SIAM Review" xmlUrl="https://epubs.siam.org/action/showFeed?type=etoc&amp;feed=rss&amp;jc=sirev" maxItems="15"/>
+      <outline type="rss" text="The Astronomical Journal" title="The Astronomical Journal" xmlUrl="https://iopscience.iop.org/journal/rss/1538-3881" maxItems="15"/>
+      <outline type="rss" text="The Astrophysical Journal" title="The Astrophysical Journal" xmlUrl="https://iopscience.iop.org/journal/rss/0004-637X" maxItems="15"/>
+      <outline type="rss" text="The Cryosphere" title="The Cryosphere" xmlUrl="https://tc.copernicus.org/articles/xml/rss2_0.xml" maxItems="15"/>
+      <outline type="rss" text="The Lancet" title="The Lancet" xmlUrl="https://www.thelancet.com/rssfeed/lancet_online.xml" maxItems="25"/>
+      <outline type="rss" text="The Planetary Science Journal" title="The Planetary Science Journal" xmlUrl="https://iopscience.iop.org/journal/rss/2632-3338" maxItems="15"/>
+      <outline type="rss" text="TheoretiCS" title="TheoretiCS" xmlUrl="https://theoretics.episciences.org/feed/rss" maxItems="15"/>
+      <outline type="rss" text="Trends in Cognitive Sciences" title="Trends in Cognitive Sciences" xmlUrl="https://www.cell.com/trends/cognitive-sciences/inpress.rss" maxItems="25"/>
+      <outline type="rss" text="Trends in Ecology &amp; Evolution" title="Trends in Ecology &amp; Evolution" xmlUrl="https://www.cell.com/trends/ecology-evolution/inpress.rss" maxItems="15"/>
+      <outline type="rss" text="Trends in Genetics" title="Trends in Genetics" xmlUrl="https://www.cell.com/trends/genetics/inpress.rss" maxItems="15"/>
+      <outline type="rss" text="Épijournal de Géométrie Algébrique" title="Épijournal de Géométrie Algébrique" xmlUrl="https://epiga.episciences.org/feed/rss" maxItems="15"/>
     </outline>
     <outline text="Science" title="Science">
       <outline type="rss" text="Ars Technica: Science" title="Ars Technica: Science" xmlUrl="https://feeds.arstechnica.com/arstechnica/science"/>

@@ -1,7 +1,8 @@
 # Indefinite Articles
 
 A small Fedora service that emails you a daily list of articles, podcast episodes and videos,
-and of articles in other languages with a Google Translate link.
+of articles in other languages with a Google Translate link, and of research papers with a link
+to a free copy where there is one.
 It picks them with a **local LLM** and learns what you like from **your replies to the email**.
 
 How it works:
@@ -19,7 +20,8 @@ How it works:
 4. At `digest_time` it emails you the top articles. Two "something different" picks are
    added so it keeps finding out what else you might like. Below them come the top
    podcast episodes (`podcasts_per_digest`, default 3), videos (`videos_per_digest`,
-   default 3) and articles in other languages (`foreign_per_digest`, default 3), numbered on from the articles so you rate them the same way.
+   default 3), articles in other languages (`foreign_per_digest`, default 3) and research papers
+   (`journals_per_digest`, default 3), numbered on from the articles so you rate them the same way.
 5. Every 5 minutes it checks the mailbox over IMAP for your replies. It records your likes,
    dislikes and comments, and can reply to confirm what it understood. The next ranking
    round then has the LLM rewrite your reader profile before it embeds and scores
@@ -185,7 +187,7 @@ WantedBy=default.target
 All feeds come from files in `/etc/indefinite-articles/feeds.d/`:
 
 * `default.opml` ships with about 500 feeds. Every one was checked to be working and
-  active. They cover tech, programming, Linux, security, AI, research papers (arXiv),
+  active. They cover tech, programming, Linux, security, AI, research papers,
   science, space, medicine, climate, economics, business, world news, politics, long-form
   essays, history, philosophy, books, design, cities, food, sports, gaming and more.
   It is a config file, so your edits survive upgrades.
@@ -206,16 +208,27 @@ All feeds come from files in `/etc/indefinite-articles/feeds.d/`:
   title and description. YouTube Shorts are skipped. Set `videos_per_digest = 0` for
   no videos.
 * The `In Other Languages` category has about 30 news, science and technology feeds that aren't
-  in English. Articles in other languages get their own section at the end of the digest, each
+  in English. Articles in other languages get their own section of the digest, each
   with a **Google Translate link** that opens the page in English. They have their own
   shortlist (`max_foreign_candidates`), and the LLM judges them by their topic. Google
   only learns of an article when you open its link. Set `foreign_per_digest = 0` for no such articles.
+* The `Research Papers` category has arXiv and about 160 journals, mostly in the sciences and
+  mathematics (Nature, Science, Cell, Physical Review, Annals of Mathematics, Inventiones and others).
+  News, editorials, letters and corrections in journals' feeds are skipped where the publisher labels them. Papers get their own section at the end of the digest and
+  their own shortlist (`max_journal_candidates`). Many journals are paywalled, so the LLM often
+  judges a paper by its abstract. Set `journals_per_digest = 0` for no papers.
+* Each journal paper in the digest gets a **free copy link** when its publisher or authors have
+  made one public (on the journal's site, a preprint server or a university repository). The papers
+  picked for the digest are looked up in [OpenAlex](https://openalex.org) as it is sent, which tells
+  OpenAlex which papers you are sent (nothing else is sent). A paper without a known free copy gets
+  a Google Scholar search link instead, since copies often appear later. Set
+  `open_access_links = false` to turn the lookup off.
 * The feeds file says which section of the digest a feed's entries go in: `section="podcasts"`,
-  `"videos"`, `"foreign"` (other languages) or `"articles"` (the default), on a feed's
+  `"videos"`, `"foreign"` (other languages), `"journals"` (research papers) or `"articles"` (the default), on a feed's
   `<outline>` or on its category's. All entries of a feed go in the same section, so a feed that
   mixes kinds goes where most of its entries belong. If you keep your own edited
   `default.opml` through an upgrade, copy these attributes from `default.opml.rpmnew`;
-  without them podcasts and videos are listed as articles.
+  without them podcasts, videos and papers are listed as articles.
 * To add your own, put any OPML export from another feed reader in that directory, or a
   `.txt` file with one feed URL per line (`# Category` lines set the category;
   these feeds are all articles). In an OPML export from a podcast app, add `section="podcasts"` to

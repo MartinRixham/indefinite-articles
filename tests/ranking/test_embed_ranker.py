@@ -289,7 +289,7 @@ class RankerTests(unittest.TestCase):
         self.assertFalse(any(pick.article.audio_url for pick in chosen))
 
     def test_videos_have_their_own_shortlist_and_quota(self) -> None:
-        podcasts, videos, _ = SECTIONS.others
+        podcasts, videos, *_ = SECTIONS.others
         for index in range(5):
             self._add_episode(f"https://pod/{index}", f"P{index}")
             page = f"https://www.youtube.com/watch?v={index}"

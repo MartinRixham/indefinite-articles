@@ -1,4 +1,5 @@
-"""The sections of the digest: articles, podcast episodes, videos, foreign-language articles.
+"""The sections of the digest: articles, podcast episodes, videos, foreign-language articles,
+research papers.
 
 Each is a `section.Section`. The rest of the program only goes through `SECTIONS`, so a new
 kind of section needs a class and an entry here.
@@ -6,9 +7,10 @@ kind of section needs a class and an entry here.
 
 from .article_section import ArticleSection
 from .foreign_section import ForeignSection
+from .journal_section import JournalSection
 from .podcast_section import PodcastSection
 from .sections import Sections
 from .video_section import VideoSection
 
 # In digest order. The feeds file says which section each feed's entries go in.
-SECTIONS = Sections(ArticleSection(), PodcastSection(), VideoSection(), ForeignSection())
+SECTIONS = Sections(ArticleSection(), PodcastSection(), VideoSection(), ForeignSection(), JournalSection())

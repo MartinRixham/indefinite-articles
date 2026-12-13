@@ -4,6 +4,7 @@ import email.utils
 import html
 import html.entities
 import re
+import urllib.parse
 import xml.etree.ElementTree as ElementTree
 from datetime import datetime
 
@@ -92,7 +93,8 @@ class ParsedFeed:
                 summary = _summarise(_text(entry, "summary"), _text(entry, "content"), media_description)
                 entries.append(Entry(url, title, summary, _parse_date(date), audio_url,
                                      _parse_duration(_text(entry, "duration")) if audio_url or video_url else None,
-                                     video_url))
+                                     video_url, _parse_doi(url, _text(entry, "doi"), _text(entry, "identifier")),
+                                     _kinds(_text(entry, "type"), _text(entry, "section"))))
         return cls(TextExtractor.extract(_text(root, "title")), entries)
 
     @classmethod
@@ -120,7 +122,8 @@ class ParsedFeed:
                 summary = _summarise(_text(item, "description"), _text(item, "encoded"), _text(item, "summary"))
                 entries.append(Entry(url, title, summary, _parse_date(date), audio_url,
                                      _parse_duration(_text(item, "duration")) if audio_url or video_url else None,
-                                     video_url))
+                                     video_url, _parse_doi(url, _text(item, "doi"), _text(item, "identifier")),
+                                     _kinds(_text(item, "type"), _text(item, "section"))))
         return cls(TextExtractor.extract(feed_title), entries)
 
     @classmethod
@@ -144,7 +147,9 @@ class ParsedFeed:
                                      audio_url,
                                      _parse_duration(_tag_text(block, "itunes:duration"))
                                      if audio_url or video_url else None,
-                                     video_url))
+                                     video_url,
+                                     _parse_doi(url, _tag_text(block, "prism:doi"), _tag_text(block, "dc:identifier")),
+                                     _kinds(_tag_text(block, "dc:type"), _tag_text(block, "prism:section"))))
         channel_title = re.search(r"<title(?:\s[^>]*)?>(.*?)</title>", text, re.S | re.I)
         return cls(TextExtractor.extract(channel_title.group(1)) if channel_title else "", entries)
 
@@ -211,6 +216,23 @@ def _parse_duration(text: str) -> float | None:
     except ValueError:
         return None
     return seconds if seconds > 0 else None
+
+
+def _parse_doi(url: str, *identifiers: str) -> str:
+    """The first DOI among an entry's identifiers (`prism:doi`, `dc:identifier`), without any "doi:"
+    or resolver address before it. Otherwise the DOI in its `url`, as Springer's and PLOS's have; '' if
+    there is none."""
+    for identifier in identifiers:
+        match = re.fullmatch(r"(?:doi:\s*|https?://(?:dx\.)?doi\.org/)?(10\.\d{4,9}/\S+)", identifier.strip(), re.I)
+        if match:
+            return match.group(1)
+    match = re.search(r"(?:/article/|[?&]id=)(10\.\d{4,9}/[^?#&\s]+)", urllib.parse.unquote(url))
+    return match.group(1) if match else ""
+
+
+def _kinds(*labels: str) -> tuple[str, ...]:
+    """An entry's labels (`dc:type`, `prism:section`) without the empty ones."""
+    return tuple(label.strip() for label in labels if label.strip())
 
 
 def _parse_date(text: str) -> float | None:

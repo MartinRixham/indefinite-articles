@@ -16,8 +16,10 @@ articles_per_digest = 10
 podcasts_per_digest = 3          # episodes from podcast feeds, listed after the articles;
                                  # 0 for none (or exclude_categories = ["Podcasts"])
 videos_per_digest = 3            # videos (YouTube, Vimeo...), listed after the episodes; 0 for none
-foreign_per_digest = 3           # articles in other languages, listed last, each with a Google
+foreign_per_digest = 3           # articles in other languages, listed after the videos, each with a Google
                                  # Translate link; 0 for none
+journals_per_digest = 3          # research papers (journals and arXiv), listed last, with a link to a
+                                 # free copy if there is one; 0 for none
 # exclude_categories = ["Sports", "Gaming", "Food & Cooking"]   # skip whole categories
 
 [profile]
@@ -64,5 +66,5 @@ folder = "INBOX"
 # name = "My favourite blog"
 # url = "https://example.com/feed.xml"
 # category = "Programming"
-# section = "articles"             # or "podcasts", "videos" or "foreign" (other languages)
+# section = "articles"             # or "podcasts", "videos", "foreign" (other languages) or "journals"
 # max_items = 40

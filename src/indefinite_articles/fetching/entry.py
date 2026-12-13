@@ -14,6 +14,8 @@ class Entry:
     audio_url: str = ""          # the audio enclosure, if any
     duration: float | None = None  # of the audio or video in seconds, when the feed gives it
     video_url: str = ""          # the video enclosure, if any
+    doi: str = ""                # of a paper in a journal's feed, e.g. "10.1038/s41586-021-03819-2"
+    kinds: tuple[str, ...] = ()  # what a journal's feed calls it, e.g. "Research Article" or "Editorial"
 
     @property
     def title_key(self) -> str:

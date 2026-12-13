@@ -67,7 +67,9 @@ CREATE TABLE IF NOT EXISTS articles (
     feed_url TEXT NOT NULL DEFAULT '',
     apple_url TEXT,
     video_url TEXT,
-    section TEXT NOT NULL DEFAULT 'articles'
+    section TEXT NOT NULL DEFAULT 'articles',
+    doi TEXT,
+    open_access_url TEXT
 );
 CREATE INDEX IF NOT EXISTS articles_title_key ON articles(title_key);
 CREATE INDEX IF NOT EXISTS articles_fetched ON articles(fetched_at);
@@ -144,7 +146,8 @@ _ADDED_COLUMNS = {
     "articles": (("content", "TEXT"), ("content_status", "TEXT"), ("category", "TEXT NOT NULL DEFAULT ''"),
                  ("prefilter", "REAL"), ("prefilter_version", "INTEGER"), ("audio_url", "TEXT"),
                  ("duration", "REAL"), ("feed_url", "TEXT NOT NULL DEFAULT ''"), ("apple_url", "TEXT"),
-                 ("video_url", "TEXT"), ("section", "TEXT NOT NULL DEFAULT 'articles'")),
+                 ("video_url", "TEXT"), ("section", "TEXT NOT NULL DEFAULT 'articles'"),
+                 ("doi", "TEXT"), ("open_access_url", "TEXT")),
     "feeds": (("apple_id", "TEXT"), ("apple_checked_at", "REAL")),
 }
 
@@ -241,11 +244,11 @@ class Database:
             return False
         self.connection.execute(
             "INSERT INTO articles(url, title, title_key, summary, source, published, fetched_at,"
-            " category, audio_url, duration, feed_url, video_url, section)"
-            " VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            " category, audio_url, duration, feed_url, video_url, section, doi)"
+            " VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (entry.url, entry.title, entry.title_key, entry.summary, source, entry.published,
              time.time(), category, entry.audio_url or None, entry.duration, feed_url, entry.video_url or None,
-             section),
+             section, entry.doi or None),
         )
         return True
 
@@ -388,6 +391,9 @@ class Database:
 
     def set_apple_url(self, article_id: int, url: str) -> None:
         self.connection.execute("UPDATE articles SET apple_url=? WHERE id=?", (url, article_id))
+
+    def set_open_access_url(self, article_id: int, url: str) -> None:
+        self.connection.execute("UPDATE articles SET open_access_url=? WHERE id=?", (url, article_id))
 
     def articles_per_source(self, days: int) -> dict[str, int]:
         cutoff = time.time() - days * 86400
