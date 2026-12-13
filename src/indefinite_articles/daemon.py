@@ -85,7 +85,7 @@ def _backlog(config: Config, database: Database) -> str:
     unscored = sum(article.score is None for article in short)
     stale = sum(article.has_stale_score(profile_id) for article in short)
     no_text = sum(article.awaiting_full_text for article in short) if config.fetch_full_articles else 0
-    unembedded = len(database.unembedded(config.max_article_age_days, 50000)) if config.llm.embedding_model else 0
+    unembedded = database.count_unembedded(config.max_article_age_days) if config.llm.embedding_model else 0
     return (f"backlog: shortlist {len(short)}, {unscored} never scored, {stale} scored against"
             f" an older profile, {no_text} awaiting full text; {unembedded} articles not embedded")
 

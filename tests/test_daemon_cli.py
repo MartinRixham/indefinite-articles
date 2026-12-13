@@ -306,6 +306,12 @@ class CommandLineTests(unittest.TestCase):
         self.assertRegex(out, r"articles\s+0")
         self.assertRegex(out, r"last_digest\s+never")
 
+    def test_status_counts_unembedded_articles(self) -> None:
+        database = self._database()
+        database.add_article(Entry("https://e/1", "Article 1", "", None), "Feed A")
+        database.connection.commit()
+        self.assertRegex(self._run("status")[1], r"embedded\s+0\nunembedded\s+1\n")
+
     def test_feeds(self):
         database = self._database()
         database.feed_failed("https://feed/b", "HTTPError: 404", 3600)

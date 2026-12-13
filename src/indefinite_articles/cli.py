@@ -361,6 +361,8 @@ def _command_status(config: Config, args: argparse.Namespace):
     with Database(config.database) as database:
         for key, value in database.statistics().items():
             print(f"{key:18} {value}")
+            if key == "embedded" and config.llm.embedding_model:
+                print(f"{'unembedded':18} {database.count_unembedded(config.max_article_age_days)}")
         for plural, count in SECTIONS.counts(database).items():
             print(f"{plural.replace(' ', '_'):18} {count}")
         print(f"{'last_digest':18} {database.get_state('last_digest_date', 'never')}")

@@ -104,6 +104,7 @@ class DatabaseTests(unittest.TestCase):
         ids = [row.id for row in self.database.unembedded(3, 100)]
         self.assertEqual(sorted(ids), sorted([fresh, rated]))
         self.assertEqual(len(self.database.unembedded(3, 1)), 1)
+        self.assertEqual(self.database.count_unembedded(3), 2)
 
     def test_rated_and_training_vectors(self):
         liked, disliked, noted = (self._article(f"https://{name}") for name in ("liked", "disliked", "noted"))

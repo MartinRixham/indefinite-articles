@@ -160,6 +160,14 @@ _DROPPED_COLUMNS = {
 }
 
 
+# SQL FROM and WHERE clauses for the articles still to be embedded; its parameter is the oldest
+# timestamp wanted. Rated articles count whatever their age, as the classifier learns from them.
+_FROM_UNEMBEDDED = (
+    "FROM articles a LEFT JOIN embeddings e ON e.article_id = a.id WHERE e.article_id IS NULL AND ("
+    " (a.sent_digest_id IS NULL AND COALESCE(a.published, a.fetched_at) >= ?)"
+    " OR a.id IN (SELECT article_id FROM feedback WHERE rating != 0))"
+)
+
 # SQL condition on `articles`: no feedback has been recorded for the article.
 _UNRATED = "id NOT IN (SELECT article_id FROM feedback)"
 
@@ -289,15 +297,16 @@ class Database:
     # -- embeddings ----------------------------------------------------------
     def unembedded(self, max_age_days: int, limit: int) -> list[Article]:
         """Recent unsent articles, and any rated article, that have no embedding yet."""
-        cutoff = time.time() - max_age_days * 86400
         return self._articles(
-            "SELECT a.* FROM articles a "
-            "LEFT JOIN embeddings e ON e.article_id = a.id WHERE e.article_id IS NULL AND ("
-            " (a.sent_digest_id IS NULL AND COALESCE(a.published, a.fetched_at) >= ?)"
-            " OR a.id IN (SELECT article_id FROM feedback WHERE rating != 0)) "
-            "ORDER BY a.id DESC LIMIT ?",
-            (cutoff, limit),
+            f"SELECT a.* {_FROM_UNEMBEDDED} ORDER BY a.id DESC LIMIT ?",
+            (time.time() - max_age_days * 86400, limit),
         )
+
+    def count_unembedded(self, max_age_days: int) -> int:
+        """How many articles `unembedded` would return without a limit."""
+        return self.connection.execute(
+            f"SELECT COUNT(*) {_FROM_UNEMBEDDED}", (time.time() - max_age_days * 86400,)
+        ).fetchone()[0]
 
     def set_embedding(self, article_id: int, vector: bytes) -> None:
         self.connection.execute(
