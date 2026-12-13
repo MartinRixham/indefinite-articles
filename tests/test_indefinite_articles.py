@@ -14,8 +14,9 @@ from indefinite_articles import daemon
 from indefinite_articles.config import Config, TimeOfDay, load as load_config
 from indefinite_articles.fetching import extract, feeds
 from indefinite_articles.fetching.parsed_feed import ParsedFeed
-from indefinite_articles.language_model.llm import LLM, LLMError
-from indefinite_articles.mail import inbox, mailer, replies
+from indefinite_articles.language_model.errors import LLMError
+from indefinite_articles.language_model.llm import LLM
+from indefinite_articles.mail import mailer, replies, reply_handling
 from indefinite_articles.ranking import ranker
 from indefinite_articles.service import Service
 from indefinite_articles.storage.article import Article
@@ -167,7 +168,7 @@ class EndToEndTests(unittest.TestCase):
         # A digest that we sent ourselves must never be read back as feedback.
         message.replace_header("From", "you@example.com")
         self.assertEqual(
-            inbox.handle_message(
+            reply_handling.handle_message(
                 self.config,
                 self.database,
                 self.llm,
@@ -183,7 +184,7 @@ class EndToEndTests(unittest.TestCase):
         reply["Message-ID"] = "<reply1@example.com>"
         reply["In-Reply-To"] = message["Message-ID"]
         reply.set_content("+1\n2 the gossip one was dull\n\nOn Tue someone wrote:\n> " + body)
-        result = inbox.handle_message(self.config, self.database, self.llm, reply, reply["Message-ID"])
+        result = reply_handling.handle_message(self.config, self.database, self.llm, reply, reply["Message-ID"])
         self.assertEqual(result.status, "ok")
         feedback = {row["title"]: row["rating"] for row in self.database.connection.execute(
             "SELECT a.title, f.rating FROM feedback f JOIN articles a ON a.id=f.article_id")}
@@ -194,7 +195,7 @@ class EndToEndTests(unittest.TestCase):
         # Unknown sender is ignored.
         reply.replace_header("From", "stranger@evil.example")
         self.assertEqual(
-            inbox.handle_message(
+            reply_handling.handle_message(
                 self.config,
                 self.database,
                 self.llm,
@@ -236,15 +237,16 @@ class EndToEndTests(unittest.TestCase):
             # Crash after the ratings are staged but before the comment and marker are saved.
             with mock.patch.object(Database, "add_general_comment", side_effect=OSError("power cut")):
                 with self.assertRaises(OSError):
-                    inbox.handle_message(self.config, database, self.llm, reply, reply_id)
+                    reply_handling.handle_message(self.config, database, self.llm, reply, reply_id)
             database.close()
 
             database = Database(path)  # "reboot"
             self.assertEqual(row_count(database, "feedback"), 0)
             self.assertEqual(row_count(database, "processed_messages"), 0)
             # The reply is still unprocessed, so the next poll handles it, exactly once.
-            self.assertEqual(inbox.handle_message(self.config, database, self.llm, reply, reply_id).status, "ok")
-            self.assertEqual(inbox.handle_message(self.config, database, self.llm, reply, reply_id).status,
+            self.assertEqual(reply_handling.handle_message(self.config, database, self.llm, reply, reply_id).status,
+                             "ok")
+            self.assertEqual(reply_handling.handle_message(self.config, database, self.llm, reply, reply_id).status,
                              "already-processed")
             database.close()
 
@@ -260,7 +262,7 @@ class EndToEndTests(unittest.TestCase):
             database, reply = self._digest_and_reply(f"{directory}/r.db")
             with mock.patch.object(Database, "add_general_comment", side_effect=ValueError):
                 with self.assertRaises(ValueError):
-                    inbox.handle_message(self.config, database, self.llm, reply, "<a@x>")
+                    reply_handling.handle_message(self.config, database, self.llm, reply, "<a@x>")
             # An unrelated later commit must not persist the failed message's ratings.
             database.mark_message("<other@x>")
             self.assertEqual(database.connection.execute("SELECT COUNT(*) FROM feedback").fetchone()[0], 0)
@@ -319,11 +321,11 @@ class EndToEndTests(unittest.TestCase):
 
     def test_no_stall_limit_until_something_succeeded(self):
         self._fake_speed(delay=0.5)
-        with mock.patch("indefinite_articles.language_model.llm.MIN_STALL", 0.1):
+        with mock.patch("indefinite_articles.language_model.wait_limits.MIN_STALL", 0.1):
             self.assertEqual(self.llm.ping(), "OK")  # no history: waits as long as it takes
 
     def test_first_token_limit_is_learned_per_purpose(self):
-        with mock.patch("indefinite_articles.language_model.llm.MIN_STALL", 0.1):
+        with mock.patch("indefinite_articles.language_model.wait_limits.MIN_STALL", 0.1):
             self.llm.chat("maintain a concise profile", "x", purpose="profile")  # learn: fast
             self._fake_speed(delay=0.5)  # a long scoring prompt takes far longer to read
             reply = self.llm.chat("maintain a concise profile", "x", purpose="score")
@@ -332,32 +334,32 @@ class EndToEndTests(unittest.TestCase):
             self.assertGreaterEqual(self.llm.slowest_waits()["first score"], 0.5)
 
     def test_slow_but_progressing_is_not_cut_off(self):
-        with mock.patch("indefinite_articles.language_model.llm.MIN_STALL", 0.3):
+        with mock.patch("indefinite_articles.language_model.wait_limits.MIN_STALL", 0.3):
             self.llm.chat("maintain a concise profile", "x")  # learn: fast
             self._fake_speed(gap=0.1)  # 15 tokens: 1.5s in all, but never 0.3s silent
             self.assertIn("Dislikes gossip", self.llm.chat("maintain a concise profile", "x"))
 
     def test_stalled_stream_is_cut_off_and_limit_doubles(self):
-        from indefinite_articles.language_model.llm import LLMUnavailable
-        with mock.patch("indefinite_articles.language_model.llm.MIN_STALL", 0.3):
+        from indefinite_articles.language_model.errors import LLMUnavailable
+        with mock.patch("indefinite_articles.language_model.wait_limits.MIN_STALL", 0.3):
             self.llm.chat("maintain a concise profile", "x")  # learn: fast
             self._fake_speed(hang_after=3)
             started = time.monotonic()
             with self.assertRaisesRegex(LLMUnavailable, "stopped responding"), \
-                 self.assertLogs("indefinite_articles.language_model.llm", "WARNING") as logs:
+                 self.assertLogs("indefinite_articles.language_model.wait_limits", "WARNING") as logs:
                 self.llm.chat("maintain a concise profile", "x")
             self.assertLess(time.monotonic() - started, 2)
             self.assertIn("next time waiting up to 0.6s", logs.output[0])  # the 0.3s limit doubled
             started = time.monotonic()
             with self.assertRaises(LLMUnavailable), \
-                 self.assertLogs("indefinite_articles.language_model.llm", "WARNING") as logs:
+                 self.assertLogs("indefinite_articles.language_model.wait_limits", "WARNING") as logs:
                 self.llm.chat("maintain a concise profile", "x")
             self.assertGreaterEqual(time.monotonic() - started, 0.6)  # it did wait the doubled limit
             self.assertIn("next time waiting up to 1.2s", logs.output[0])
 
     def test_stalled_scoring_stops_the_round(self):
         self._load_articles(score=False)
-        with mock.patch("indefinite_articles.language_model.llm.MIN_STALL", 0.3):
+        with mock.patch("indefinite_articles.language_model.wait_limits.MIN_STALL", 0.3):
             self.llm.chat("s", "Are you there?", purpose="score")  # learn: scoring is fast
             self._fake_speed(delay=3)  # never sends the first token in time
             before = len(FakeLLM.requests)
@@ -367,7 +369,7 @@ class EndToEndTests(unittest.TestCase):
     def test_llm_deadline(self):
         llm = LLM(self.config.llm, deadline=lambda: 2e9)
         self.assertEqual(llm.ping().strip(), self.llm.ping().strip())
-        llm.deadline = lambda: 0
+        llm.waits.deadline = lambda: 0
         with self.assertRaisesRegex(LLMError, "next digest"):
             llm.ping()
         self.assertGreater(self.config.next_digest_time(), time.time())

@@ -2,7 +2,7 @@
 
 Each request runs `claude -p` once, signed in with the user's Claude subscription, so it
 counts towards that plan's usage limits rather than being billed per token. Claude has no
-embedding models: embeddings still go to the local server, as in `LLM`.
+embedding models: `LLM` still sends embeddings to the local server.
 """
 
 import json
@@ -12,9 +12,10 @@ import subprocess
 import time
 from collections.abc import Callable
 
-from ..config import LLMConfig
+from ..llm_config import LLMConfig
 from .claude_code_program import ClaudeCodeProgram
-from .llm import LLM, LLMError, LLMUnavailable
+from .errors import LLMError, LLMUnavailable
+from .wait_limits import WaitLimits
 
 log = logging.getLogger(__name__)
 
@@ -25,17 +26,18 @@ _BILLED_CREDENTIALS = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")
 _REQUEST_STATUSES = (400, 413)
 
 
-class ClaudeCodeLLM(LLM):
-    """An `LLM` whose chat requests go to Claude Code and whose embeddings stay local."""
+class ClaudeCode:
+    """A `ChatClient` that has Claude Code answer the chat requests of an `LLM`."""
 
     def __init__(self, config: LLMConfig, deadline: Callable[[], float] | None = None):
-        super().__init__(config, deadline)
+        """`deadline` is as for `LLM`."""
+        self.config = config
+        self.waits = WaitLimits(deadline)
         self._program = ClaudeCodeProgram(config.claude_directory)
 
-    def chat(self, system: str, user: str, json_mode: bool = False, purpose: str = "chat",
-             thinking: bool = False) -> str:
+    def chat(self, system: str, user: str, purpose: str, thinking: bool) -> str:
         """Claude's answer. `thinking` requests (the rare profile rewrites) go to
-        `claude_profile_model`. `json_mode` changes nothing: the prompts ask for JSON."""
+        `claude_profile_model`."""
         program = self._command()
         command = [
             program, "--print", "--output-format", "json",
@@ -48,7 +50,7 @@ class ClaudeCodeLLM(LLM):
             "--setting-sources", "", "--no-session-persistence",
         ]
         kind = f"claude {purpose}"
-        limit = self._limit(kind)
+        limit = self.waits.limit(kind)
         started = time.monotonic()
         try:
             # The prompt goes to stdin: it can be too long for an argument, and
@@ -56,11 +58,11 @@ class ClaudeCodeLLM(LLM):
             finished = subprocess.run(command, input=user, capture_output=True, encoding="utf-8", errors="replace",
                                       env=self._environment(), cwd="/", timeout=limit.seconds)
         except subprocess.TimeoutExpired:
-            raise self._stalled(kind, limit) from None
+            raise self.waits.stalled(kind, limit) from None
         except OSError as error:
             raise LLMUnavailable(f"cannot run Claude Code ({program}): {error}") from None
         text = _answer(finished)
-        self._observe(kind, time.monotonic() - started)
+        self.waits.observe(kind, time.monotonic() - started)
         return text
 
     def _command(self) -> str:
@@ -69,11 +71,14 @@ class ClaudeCodeLLM(LLM):
             return self.config.claude_command
         return str(self._program.ensure() if self.config.pull_models else self._program.path)
 
-    def pull_missing_models(self) -> None:
-        """Also fetches or updates our own copy of Claude Code."""
+    def slowest_waits(self) -> dict[str, float]:
+        """The longest time taken so far by each kind of request, in seconds (a copy)."""
+        return self.waits.slowest()
+
+    def update(self) -> None:
+        """Fetch or update our own copy of Claude Code, if that is the one in use."""
         if not self.config.claude_command:
             self._program.update()
-        super().pull_missing_models()
 
     def _environment(self) -> dict[str, str]:
         environment = {name: value for name, value in os.environ.items() if name not in _BILLED_CREDENTIALS}
@@ -81,12 +86,6 @@ class ClaudeCodeLLM(LLM):
         if self.config.claude_token:
             environment["CLAUDE_CODE_OAUTH_TOKEN"] = self.config.claude_token
         return environment
-
-    def local_models(self) -> list[str]:
-        return [self.config.embedding_model] if self.config.embedding_model else []
-
-    def on_cpu_only(self) -> bool:
-        return False  # the chat model doesn't run here
 
 
 def _answer(finished: subprocess.CompletedProcess[str]) -> str:

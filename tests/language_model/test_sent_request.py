@@ -1,7 +1,7 @@
 import unittest
 from unittest import mock
 
-from indefinite_articles.language_model.llm import WaitLimit
+from indefinite_articles.language_model.wait_limits import WaitLimit
 from indefinite_articles.language_model.sent_request import SentRequest
 
 

@@ -8,20 +8,17 @@ import xml.etree.ElementTree as ElementTree
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from email.message import EmailMessage
-from email.utils import formatdate, getaddresses, make_msgid
 from pathlib import Path
 
+from .config_section import ConfigError, copy_settings
+from .email_config import EmailConfig
 from .fetching.feed import Feed
+from .llm_config import LLMConfig
 
 DEFAULT_CONFIG_PATH = "/etc/indefinite-articles/indefinite-articles.toml"
 DEFAULTS_FILE_NAME = "defaults.toml"  # optional, next to the config file; the config file overrides it
 
 log = logging.getLogger(__name__)
-
-
-class ConfigError(Exception):
-    pass
 
 
 @dataclass(frozen=True)
@@ -37,118 +34,6 @@ class TimeOfDay:
         """The next occurrence of this time of day, strictly after `now`."""
         at = now.replace(hour=self.hour, minute=self.minute, second=0, microsecond=0)
         return at if at > now else at + timedelta(days=1)
-
-
-@dataclass
-class LLMConfig:
-    provider: str = "local"  # what answers chat requests: local (base_url) | claude-code
-    base_url: str = "http://127.0.0.1:11434/v1"
-    model: str = "qwen3:14b"
-    api_key: str = ""
-    embedding_model: str = "qwen3-embedding:0.6b"
-    embedding_prefix: str = "Instruct: Identify the topic of the given news article\nQuery: "
-    embedding_batch: int = 64
-    max_prompt_chars: int = 24000
-    temperature: float = 0.2
-    require_gpu: bool = True  # refuse to run if Ollama loads the model on CPU only
-    pull_models: bool = True  # have Ollama download missing models when the service starts
-    claude_model: str = "claude-haiku-5-5"
-    claude_profile_model: str = "claude-opus-5-5"  # rewrites the reader profile
-    claude_command: str = ""  # empty: a copy the service downloads to claude_directory
-    claude_directory: str = "claude-code"  # set by load(): next to the database
-    claude_token: str = ""  # from `claude setup-token`; empty: Claude Code's own sign-in
-
-    @property
-    def uses_claude_code(self) -> bool:
-        return self.provider == "claude-code"
-
-    @property
-    def chat_label(self) -> str:
-        """Which model answers chat requests, and where, for logs and reports."""
-        if self.uses_claude_code:
-            return f"{self.claude_model} through Claude Code"
-        return f"{self.model} at {self.base_url}"
-
-    @classmethod
-    def from_section(cls, section: dict, base: Path) -> "LLMConfig":
-        llm = cls()
-        _copy_settings(llm, section, ("base_url", "model", "api_key", "max_prompt_chars", "temperature",
-                                      "embedding_model", "embedding_prefix", "embedding_batch", "require_gpu",
-                                      "pull_models", "provider", "claude_model", "claude_profile_model",
-                                      "claude_command"))
-        if llm.provider not in ("local", "claude-code"):
-            raise ConfigError(f"llm.provider must be local or claude-code, got {llm.provider!r}")
-        llm.claude_token = _secret(section, "claude_token", base)
-        if section.get("api_key_file"):
-            llm.api_key = _secret(section, "api_key", base)
-        llm.base_url = llm.base_url.rstrip("/")
-        return llm
-
-
-@dataclass
-class ServerConfig:
-    host: str = ""
-    port: int = 0
-    security: str = "ssl"  # ssl | starttls | none
-    username: str = ""
-    password: str = ""
-
-    @classmethod
-    def from_section(cls, section: dict, default_port: int, base: Path) -> "ServerConfig":
-        security = section.get("security", "ssl" if default_port in (465, 993) else "starttls")
-        if security not in ("ssl", "starttls", "none"):
-            raise ConfigError(f"security must be ssl, starttls or none (got {security!r})")
-        return cls(
-            host=section.get("host", ""),
-            port=int(section.get("port", default_port)),
-            security=security,
-            username=section.get("username", ""),
-            password=_secret(section, "password", base),
-        )
-
-
-@dataclass
-class EmailConfig:
-    to: str = ""
-    sender: str = ""
-    smtp: ServerConfig = field(default_factory=ServerConfig)
-    imap: ServerConfig = field(default_factory=ServerConfig)
-    imap_folder: str = "INBOX"
-    processed_folder: str = ""
-    allowed_senders: list[str] = field(default_factory=list)
-    send_acknowledgement: bool = True
-    debug_info: bool = True  # append pipeline/scoring diagnostics to each digest
-
-    @classmethod
-    def from_section(cls, section: dict, base: Path) -> "EmailConfig":
-        imap = section.get("imap", {})
-        to = section.get("to", "")
-        return cls(
-            to=to,
-            sender=section.get("from", ""),
-            smtp=ServerConfig.from_section(section.get("smtp", {}), 587, base),
-            imap=ServerConfig.from_section(imap, 993, base),
-            imap_folder=imap.get("folder", "INBOX"),
-            processed_folder=imap.get("processed_folder", ""),
-            allowed_senders=[sender.lower() for sender in section.get("allowed_senders", [])]
-                            or ([to.lower()] if to else []),
-            send_acknowledgement=bool(section.get("send_acknowledgement", True)),
-            debug_info=bool(section.get("debug_info", True)),
-        )
-
-    def new_message(self, kind: str) -> EmailMessage:
-        """An empty message from `sender` to `to`, with Date and Message-ID set."""
-        domain = self.sender.rsplit("@", 1)[-1].strip(">") if "@" in self.sender else "localhost"
-        message = EmailMessage()
-        message["From"] = self.sender
-        message["To"] = self.to
-        message["Date"] = formatdate(localtime=True)
-        message["Message-ID"] = make_msgid(kind, domain=domain)
-        return message
-
-    def is_allowed_sender(self, message: EmailMessage) -> bool:
-        addresses = [address.lower() for _, address in getaddresses(message.get_all("From", []))]
-        return any(address in self.allowed_senders for address in addresses)
 
 
 @dataclass
@@ -223,23 +108,6 @@ class Config:
         return problems
 
 
-def _copy_settings(target: object, section: dict, keys: Iterable[str]) -> None:
-    """Copy the given keys from a TOML section, converted to the type of the default."""
-    for key in keys:
-        if key in section:
-            setattr(target, key, type(getattr(target, key))(section[key]))
-
-
-def _secret(section: dict, key: str, base: Path) -> str:
-    """Read `key` directly, or from `key_file` (relative paths resolve next to the config)."""
-    if section.get(f"{key}_file"):
-        secret_path = Path(section[f"{key}_file"])
-        if not secret_path.is_absolute():
-            secret_path = base / secret_path
-        return secret_path.read_text().strip()
-    return str(section.get(key, ""))
-
-
 def _read_toml(path: Path) -> dict:
     try:
         return tomllib.loads(path.read_text())
@@ -275,7 +143,7 @@ def load(path: str | os.PathLike | None = None) -> Config:
 
     general = raw.get("general", {})
     config = Config()
-    _copy_settings(config, general, (
+    copy_settings(config, general, (
         "database", "digest_time", "articles_per_digest", "podcasts_per_digest", "exploration",
         "podcast_exploration", "max_per_source", "diversity", "same_source_penalty",
         "max_article_age_days", "max_candidates",
@@ -365,4 +233,3 @@ def _load_feed_dir(path: Path) -> list[Feed]:
         except (OSError, ElementTree.ParseError, UnicodeDecodeError) as error:
             raise ConfigError(f"{file_path}: {error}") from None
     return feeds
-

@@ -7,7 +7,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest import mock
 
 from indefinite_articles.config import Config
-from indefinite_articles.fetching import apple_podcasts
+from indefinite_articles.fetching import apple_client, apple_podcasts
+from indefinite_articles.fetching.apple_show import AppleEpisode, AppleShow, audio_key_of, episode_title_key
 from indefinite_articles.fetching.entry import Entry
 from indefinite_articles.fetching.feeds import CacheValidators
 from indefinite_articles.storage.article import Article
@@ -63,9 +64,9 @@ class AddLinksTests(unittest.TestCase):
         cls.server = ThreadingHTTPServer(("127.0.0.1", 0), FakeApple)
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
         base = f"http://127.0.0.1:{cls.server.server_address[1]}"
-        cls.patches = [mock.patch.object(apple_podcasts, "SEARCH_URL", base + "/search"),
-                       mock.patch.object(apple_podcasts, "LOOKUP_URL", base + "/lookup"),
-                       mock.patch.object(apple_podcasts, "REQUEST_INTERVAL", 0)]
+        cls.patches = [mock.patch.object(apple_client, "SEARCH_URL", base + "/search"),
+                       mock.patch.object(apple_client, "LOOKUP_URL", base + "/lookup"),
+                       mock.patch.object(apple_client, "REQUEST_INTERVAL", 0)]
         for patch in cls.patches:
             patch.start()
 
@@ -227,7 +228,7 @@ class AddLinksTests(unittest.TestCase):
 
 class HelperTests(unittest.TestCase):
     def test_episode_link_drops_tracking_parameter(self) -> None:
-        self.assertEqual(apple_podcasts._episode_link("https://podcasts.apple.com/us/podcast/x/id1?i=99&uo=4"),
+        self.assertEqual(apple_client._episode_link("https://podcasts.apple.com/us/podcast/x/id1?i=99&uo=4"),
                          "https://podcasts.apple.com/us/podcast/x/id1?i=99")
 
     def test_normal_feed_url(self) -> None:
@@ -240,20 +241,20 @@ class HelperTests(unittest.TestCase):
         for title in ("538: Hedgehog of Antennas", "#538 - Hedgehog of Antennas", "Ep. 538 | Hedgehog of Antennas",
                       "Episode 538. Hedgehog of Antennas", "Hedgehog of Antennas"):
             with self.subTest(title=title):
-                self.assertEqual(apple_podcasts._episode_title_key(title), "hedgehogofantennas")
-        self.assertEqual(apple_podcasts._episode_title_key("1984 and Orwell"), "1984andorwell")
+                self.assertEqual(episode_title_key(title), "hedgehogofantennas")
+        self.assertEqual(episode_title_key("1984 and Orwell"), "1984andorwell")
 
     def test_audio_key(self) -> None:
-        self.assertEqual(apple_podcasts._audio_key("https://traffic.libsyn.com/show/ep1.mp3"),
-                         apple_podcasts._audio_key("https://traffic.libsyn.com/secure/show/EP1.mp3?dest-id=9"))
-        self.assertEqual(apple_podcasts._audio_key("https://dts.podtrac.com/redirect.mp3/cdn.example.com/show/ep1.mp3"),
+        self.assertEqual(audio_key_of("https://traffic.libsyn.com/show/ep1.mp3"),
+                         audio_key_of("https://traffic.libsyn.com/secure/show/EP1.mp3?dest-id=9"))
+        self.assertEqual(audio_key_of("https://dts.podtrac.com/redirect.mp3/cdn.example.com/show/ep1.mp3"),
                          "show/ep1.mp3")
-        self.assertNotEqual(apple_podcasts._audio_key("https://x/1.mp3"),
-                            apple_podcasts._audio_key("https://cdn.example.com/1.mp3"))
-        self.assertEqual(apple_podcasts._audio_key(""), "")
+        self.assertNotEqual(audio_key_of("https://x/1.mp3"),
+                            audio_key_of("https://cdn.example.com/1.mp3"))
+        self.assertEqual(audio_key_of(""), "")
 
     def test_link_for_ignores_empty_audio_and_titles(self) -> None:
-        show = apple_podcasts.AppleShow("1", [apple_podcasts.AppleEpisode("", "", "https://apple/1")])
+        show = AppleShow("1", [AppleEpisode("", "", "https://apple/1")])
         self.assertEqual(show.link_for(Article(1, "https://e/1", "?!")), "")
 
 

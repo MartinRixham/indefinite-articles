@@ -12,7 +12,7 @@ from unittest import mock
 from indefinite_articles import daemon
 from indefinite_articles.config import Config
 from indefinite_articles.fetching import extract, feeds
-from indefinite_articles.language_model.llm import LLMError
+from indefinite_articles.language_model.errors import LLMError
 from indefinite_articles.mail import inbox
 from indefinite_articles.ranking import ranker
 from indefinite_articles.service import Service

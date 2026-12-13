@@ -7,8 +7,9 @@ from unittest import mock
 
 from fake_llm import FakeLLM
 
-from indefinite_articles.config import LLMConfig
-from indefinite_articles.language_model.llm import LLM, LLMError, LLMUnavailable
+from indefinite_articles.llm_config import LLMConfig
+from indefinite_articles.language_model.errors import LLMError, LLMUnavailable
+from indefinite_articles.language_model.llm import LLM
 
 
 class Server(BaseHTTPRequestHandler):

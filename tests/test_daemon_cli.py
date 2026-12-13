@@ -13,7 +13,8 @@ from indefinite_articles.fetching import apple_podcasts, extract, feeds
 from indefinite_articles.fetching.entry import Entry
 from indefinite_articles.fetching.extract import ArticleContent
 from indefinite_articles.fetching.feed import Feed
-from indefinite_articles.language_model.llm import LLM, LLMError, LLMUnavailable
+from indefinite_articles.language_model.errors import LLMError, LLMUnavailable
+from indefinite_articles.language_model.llm import LLM
 from indefinite_articles.mail import mailer
 from indefinite_articles.ranking import embed, ranker
 from indefinite_articles.service import Service

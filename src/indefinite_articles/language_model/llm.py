@@ -8,27 +8,18 @@ import http.client
 import json
 import logging
 import re
-import threading
 import time
 import urllib.parse
 import urllib.request
 from collections.abc import Callable
-from dataclasses import dataclass
-from typing import Any
+from typing import Any, Protocol
 
-from ..config import LLMConfig
+from ..llm_config import LLMConfig
+from .errors import LLMError, LLMUnavailable
 from .sent_request import SentRequest
+from .wait_limits import WaitLimits
 
 log = logging.getLogger(__name__)
-
-# Progress-based timeouts. A request is only abandoned when the server goes quiet
-# for much longer than it ever has before: STALL_FACTOR times the longest silence
-# seen so far for that kind of wait, and never less than MIN_STALL seconds. Until a
-# request of that kind has succeeded there is no stall limit at all, only the
-# deadline (if any). Each time the limit cuts a request off it doubles, so a server
-# that is merely slower than before is waited for properly on a later attempt.
-STALL_FACTOR = 4
-MIN_STALL = 60.0
 
 PULL_PROGRESS_SECONDS = 30.0  # how often to log the progress of a model download
 
@@ -36,72 +27,35 @@ PULL_PROGRESS_SECONDS = 30.0  # how often to log the progress of a model downloa
 _THINK_BLOCK = re.compile(r"<think>.*?</think>\s*", re.DOTALL)
 
 
-def stall_limit(slowest: float) -> float:
-    """Seconds without data after which a wait is abandoned, given the longest silence seen."""
-    return max(MIN_STALL, STALL_FACTOR * slowest)
+class ChatClient(Protocol):
+    """Answers chat requests in place of the local server; see `LLM`."""
 
+    def chat(self, system: str, user: str, purpose: str, thinking: bool) -> str:
+        """The model's answer; the arguments are as for `LLM.chat`."""
+        ...
 
-class LLMError(Exception):
-    pass
+    def slowest_waits(self) -> dict[str, float]:
+        """As `LLM.slowest_waits`, for this client's own requests."""
+        ...
 
-
-class LLMUnavailable(LLMError):
-    """The server can't be reached, stopped making progress, or ran out of time.
-
-    Callers working through a list should stop and try again later rather than
-    move on to the next item."""
-
-
-@dataclass
-class WaitLimit:
-    """Seconds to wait for the next data (None: no limit), and whether that is the
-    stall limit rather than the deadline."""
-    seconds: float | None
-    by_stall: bool
+    def update(self) -> None:
+        """Fetch or update whatever the client needs to run. Called at start-up."""
+        ...
 
 
 class LLM:
-    def __init__(self, config: LLMConfig, deadline: Callable[[], float] | None = None):
+    def __init__(self, config: LLMConfig, deadline: Callable[[], float] | None = None,
+                 chat_client: ChatClient | None = None):
         """`deadline`, if given, returns the epoch time by which every request must
-        finish (the service passes the next digest time)."""
+        finish (the service passes the next digest time). Chat requests are delegated to
+        `chat_client` if there is one; embeddings always go to the local server."""
         self.config = config
-        self.deadline = deadline
-        self._lock = threading.Lock()
-        self._slowest: dict[str, float] = {}  # longest silence seen, per kind of wait
-
-    # -- timeouts ------------------------------------------------------------------
-    def _limit(self, kind: str) -> WaitLimit:
-        with self._lock:
-            slowest = self._slowest.get(kind)
-        stall = None if slowest is None else stall_limit(slowest)
-        left = None
-        if self.deadline is not None:
-            left = self.deadline() - time.time()
-            if left <= 0:
-                raise LLMUnavailable("no time left before the next digest")
-        if stall is not None and (left is None or stall < left):
-            return WaitLimit(stall, True)
-        return WaitLimit(left, False)
+        self.waits = WaitLimits(deadline)
+        self.chat_client = chat_client
 
     def slowest_waits(self) -> dict[str, float]:
         """The longest silence seen so far for each kind of wait, in seconds (a copy)."""
-        with self._lock:
-            return dict(self._slowest)
-
-    def _observe(self, kind: str, seconds: float):
-        with self._lock:
-            if seconds > self._slowest.get(kind, 0.0):
-                self._slowest[kind] = seconds
-
-    def _stalled(self, kind: str, limit: WaitLimit) -> LLMUnavailable:
-        if not limit.by_stall:
-            return LLMUnavailable("LLM request stopped: the next digest is due")
-        waited = limit.seconds or 0
-        with self._lock:  # next time, wait twice as long as the limit that just fired
-            self._slowest[kind] = max(self._slowest.get(kind, 0.0), 2 * waited / STALL_FACTOR)
-        log.warning("LLM sent nothing for %.1fs (%s); next time waiting up to %.1fs",
-                    waited, kind, 2 * waited)
-        return LLMUnavailable(f"LLM stopped responding ({kind}, {waited:.0f}s without data)")
+        return self.waits.slowest() | (self.chat_client.slowest_waits() if self.chat_client else {})
 
     # -- transport -----------------------------------------------------------------
     def _send(self, path: str, body: dict, kind: str, native: bool = False) -> SentRequest:
@@ -112,7 +66,7 @@ class LLM:
             raise LLMError(f"base_url has no host: {self.config.base_url!r}")
         base_path = parts.path.removesuffix("/v1") if native else parts.path
         cls = http.client.HTTPSConnection if parts.scheme == "https" else http.client.HTTPConnection
-        limit = self._limit(kind)
+        limit = self.waits.limit(kind)
         connection = cls(parts.hostname, parts.port, timeout=limit.seconds)
         headers = {"Content-Type": "application/json"}
         if self.config.api_key:
@@ -124,7 +78,7 @@ class LLM:
             response = connection.getresponse()
         except TimeoutError:
             connection.close()
-            raise self._stalled(kind, limit) from None
+            raise self.waits.stalled(kind, limit) from None
         except OSError as error:
             connection.close()
             raise LLMUnavailable(f"cannot reach LLM at {self.config.base_url}: {error}") from None
@@ -141,14 +95,14 @@ class LLM:
         try:
             data = json.loads(sent.response.read())
         except TimeoutError:
-            raise self._stalled(kind, sent.limit) from None
+            raise self.waits.stalled(kind, sent.limit) from None
         except OSError as error:
             raise LLMUnavailable(f"connection to LLM lost: {error}") from None
         except ValueError:
             raise LLMError("LLM returned invalid JSON") from None
         finally:
             sent.close()
-        self._observe(kind, time.monotonic() - started)
+        self.waits.observe(kind, time.monotonic() - started)
         return data
 
     def _stream(self, path: str, body: dict, purpose: str) -> str:
@@ -167,7 +121,7 @@ class LLM:
         try:
             if "text/event-stream" not in (response.getheader("Content-Type") or ""):
                 data = json.loads(response.read())  # server ignored "stream"
-                self._observe(kind, time.monotonic() - started)
+                self.waits.observe(kind, time.monotonic() - started)
                 return _message_text(data)
             parts, last = [], started
             while True:
@@ -178,10 +132,10 @@ class LLM:
                 if not line.startswith(b"data:"):
                     continue  # blank separators and ": keep-alive" comments
                 now = time.monotonic()
-                self._observe(kind, now - last)
+                self.waits.observe(kind, now - last)
                 last = now
                 kind = "gap"
-                limit = self._limit(kind)
+                limit = self.waits.limit(kind)
                 sent.stream_socket.settimeout(limit.seconds)
                 payload = line[5:].strip()
                 if payload == b"[DONE]":
@@ -195,7 +149,7 @@ class LLM:
                     pass  # e.g. a final usage-only event
             return "".join(parts)
         except TimeoutError:
-            raise self._stalled(kind, limit) from None
+            raise self.waits.stalled(kind, limit) from None
         except OSError as error:
             raise LLMUnavailable(f"connection to LLM lost: {error}") from None
         except ValueError:
@@ -228,7 +182,10 @@ class LLM:
         """The model's answer. `purpose` names the kind of request, so that its
         first-token timeout is learned from requests with prompts of similar size.
         `thinking` lets a reasoning model (qwen3 and the like) think before answering;
-        only the answer is returned."""
+        only the answer is returned. `json_mode` has the local server enforce JSON; a
+        `chat_client` relies on the prompt asking for it."""
+        if self.chat_client:
+            return self.chat_client.chat(system, user, purpose, thinking)
         body: dict[str, Any] = {
             "model": self.config.model,
             "messages": [
@@ -271,11 +228,13 @@ class LLM:
     def _ollama_models(self, path: str) -> list[dict]:
         """The "models" list from one of Ollama's own GET endpoints (/api/ps, /api/tags)."""
         url = self.config.base_url.removesuffix("/v1") + path
-        with urllib.request.urlopen(url, timeout=self._limit("status").seconds) as response:
+        with urllib.request.urlopen(url, timeout=self.waits.limit("status").seconds) as response:
             return json.load(response)["models"]
 
     def on_cpu_only(self) -> bool:
         """True if Ollama has the chat model loaded with nothing in GPU memory."""
+        if self.chat_client:
+            return False  # the chat model doesn't run here
         try:
             models = self._ollama_models("/api/ps")
         except Exception:  # not Ollama (e.g. llama.cpp) or unreachable: can't tell
@@ -285,7 +244,8 @@ class LLM:
 
     def local_models(self) -> list[str]:
         """The configured models that the local server runs."""
-        return list(dict.fromkeys(name for name in (self.config.model, self.config.embedding_model) if name))
+        chat_model = "" if self.chat_client else self.config.model
+        return list(dict.fromkeys(name for name in (chat_model, self.config.embedding_model) if name))
 
     def missing_models(self) -> list[str] | None:
         """The models from `local_models` that Ollama hasn't downloaded,
@@ -298,7 +258,10 @@ class LLM:
 
     def pull_missing_models(self) -> None:
         """Have Ollama download any configured model it doesn't have yet. Does nothing
-        when the server isn't Ollama. Raises LLMError if a download fails."""
+        when the server isn't Ollama. Also updates the `chat_client`, if there is one.
+        Raises LLMError if a download fails."""
+        if self.chat_client:
+            self.chat_client.update()
         for name in self.missing_models() or []:
             self.pull(name)
 
@@ -316,9 +279,9 @@ class LLM:
                 if not line:
                     raise LLMUnavailable(f"Ollama closed the connection while downloading {name}")
                 now = time.monotonic()
-                self._observe(kind, now - last)
+                self.waits.observe(kind, now - last)
                 last = now
-                limit = self._limit(kind)
+                limit = self.waits.limit(kind)
                 sent.stream_socket.settimeout(limit.seconds)
                 if not line.strip():
                     continue
@@ -338,7 +301,7 @@ class LLM:
                     log.info("downloading %s: %s", name, status)
                 last_status = status
         except TimeoutError:
-            raise self._stalled(kind, limit) from None
+            raise self.waits.stalled(kind, limit) from None
         except OSError as error:
             raise LLMUnavailable(f"connection to Ollama lost while downloading {name}: {error}") from None
         except ValueError:

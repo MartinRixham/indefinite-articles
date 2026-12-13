@@ -2,7 +2,7 @@ import unittest
 from datetime import date
 
 from indefinite_articles.config import Config
-from indefinite_articles.mail import inbox, mailer
+from indefinite_articles.mail import mailer, reply_handling
 from indefinite_articles.mail.digest import TEMPLATES, TOKEN_PREFIX, Digest
 from indefinite_articles.ranking.ranker import DigestPick
 from indefinite_articles.storage.article import Article
@@ -29,7 +29,7 @@ class DigestDefaultsTests(unittest.TestCase):
         tokens = {Digest([]).token for _ in range(20)}
         self.assertEqual(len(tokens), 20)
         self.assertTrue(all(len(token) == 8 and int(token, 16) >= 0 for token in tokens))
-        self.assertTrue(all(inbox.TOKEN_RE.fullmatch(TOKEN_PREFIX + token) for token in tokens))
+        self.assertTrue(all(reply_handling.TOKEN_RE.fullmatch(TOKEN_PREFIX + token) for token in tokens))
 
     def test_day_is_today(self) -> None:
         self.assertEqual(Digest([]).day, date.today())

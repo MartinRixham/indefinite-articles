@@ -7,10 +7,12 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from indefinite_articles.config import ConfigError, LLMConfig
-from indefinite_articles.language_model.claude_code import ClaudeCodeLLM
+from indefinite_articles.config_section import ConfigError
+from indefinite_articles.llm_config import LLMConfig
+from indefinite_articles.language_model.claude_code import ClaudeCode
 from indefinite_articles.language_model.claude_code_program import ClaudeCodeProgram
-from indefinite_articles.language_model.llm import LLM, LLMError, LLMUnavailable
+from indefinite_articles.language_model.errors import LLMError, LLMUnavailable
+from indefinite_articles.language_model.llm import LLM
 from indefinite_articles.language_model.provider import create_llm
 
 # Stands in for `claude`: records how it was called, then prints the prepared output.
@@ -51,8 +53,8 @@ class ClaudeCodeTests(unittest.TestCase):
         return arguments[arguments.index(name) + 1]
 
     def test_provider_selects_the_client(self) -> None:
-        self.assertIsInstance(self.llm, ClaudeCodeLLM)
-        self.assertIs(type(create_llm(LLMConfig())), LLM)
+        self.assertIsInstance(self.llm.chat_client, ClaudeCode)
+        self.assertIsNone(create_llm(LLMConfig()).chat_client)
 
     def test_chat(self) -> None:
         self._reply({"is_error": False, "stop_reason": "end_turn", "result": '```json\n{"score": 7}\n```'})

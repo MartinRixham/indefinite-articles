@@ -11,8 +11,10 @@ from indefinite_articles.config import Config
 from indefinite_articles.fetching.entry import Entry
 from indefinite_articles.fetching.extract import ArticleContent
 from indefinite_articles.language_model.assistant import MAX_PROFILE_CHARS
-from indefinite_articles.language_model.llm import LLM, LLMError, LLMUnavailable
+from indefinite_articles.language_model.errors import LLMError, LLMUnavailable
+from indefinite_articles.language_model.llm import LLM
 from indefinite_articles.ranking import embed, ranker
+from indefinite_articles.ranking.overlap import Overlap
 from indefinite_articles.ranking.classifier import Classifier
 from indefinite_articles.storage.article import EMBEDDING_SUMMARY_CHARACTERS, Article
 from indefinite_articles.storage.database import Database
@@ -390,7 +392,7 @@ class RankerTests(unittest.TestCase):
                    "top": [1.0, 0.0, 0.0], "unembedded": None}
         articles = {name: Article(id=index, url=f"https://e/{name}", title=name, summary="", published=0.0,
                                   source=name) for index, name in enumerate(vectors)}
-        overlap = ranker._Overlap({articles[name].id: embed.pack(vector)
+        overlap = Overlap({articles[name].id: embed.pack(vector)
                                    for name, vector in vectors.items() if vector is not None})
         chosen = [ranker.DigestPick(articles["top"], False)]
         sample = [articles[name] for name in ("unembedded", "near", "far", "farther")]

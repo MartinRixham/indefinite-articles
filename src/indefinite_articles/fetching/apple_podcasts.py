@@ -17,85 +17,25 @@ feed's episode number ("538: Hedgehog of Antennas" against "Hedgehog of Antennas
 URLs are compared by their last two path segments and titles without a leading episode number.
 """
 
-import json
 import logging
-import re
 import sqlite3
 import threading
 import time
-import urllib.error
 import urllib.parse
-import urllib.request
 from collections.abc import Iterable
-from dataclasses import dataclass
 
 from ..config import Config
-from ..storage.article import Article, title_key
+from ..storage.article import Article
 from ..storage.database import Database
-from .feeds import USER_AGENT
+from .apple_client import AppleClient, AppleRefused
+from .apple_show import AppleShow
 
 log = logging.getLogger(__name__)
 
-SEARCH_URL = "https://itunes.apple.com/search"
-LOOKUP_URL = "https://itunes.apple.com/lookup"
-REQUEST_INTERVAL = 3.5          # seconds between requests; Apple allows about 20 a minute
 RECHECK_SECONDS = 7 * 86400     # before looking again for a feed Apple didn't have
 NAME_MATCHES_TRIED = 2          # similarly named shows checked for shared episodes
 VALIDATION_EPISODES = 20        # of the feed's stored episodes, looked for in a same-name show
-MAX_RESPONSE_BYTES = 5 * 1024 * 1024
-TIMEOUT = 20
 TIME_BUDGET = 60                # seconds of lookups before the digest goes out without the rest
-
-
-# A leading episode number: "538: ", "#12 - ", "Ep. 7 | ", "Episode 41. ".
-EPISODE_NUMBER = re.compile(r"^\s*(?:(?:episode|ep)\.?\s*)?#?\d+\s*[:.|\-\u2013\u2014]\s*", re.IGNORECASE)
-
-
-def _episode_title_key(title: str) -> str:
-    """The title's `title_key` without a leading episode number."""
-    return title_key(EPISODE_NUMBER.sub("", title, count=1))
-
-
-def _audio_key(url: str) -> str:
-    """An audio URL's last two path segments, lowercased, ignoring its host, other path and query;
-    with the host when the path is shorter, since a lone file name like `1.mp3` says little."""
-    parts = urllib.parse.urlsplit(url.strip().lower())
-    segments = [segment for segment in parts.path.split("/") if segment]
-    if not segments:
-        return ""
-    if len(segments) < 2:
-        segments.insert(0, parts.netloc.removeprefix("www."))
-    return "/".join(segments[-2:])
-
-
-class AppleRefused(Exception):
-    """Apple turned a request down (rate limit or block): stop asking for now."""
-
-
-@dataclass(frozen=True)
-class AppleEpisode:
-    title_key: str      # `_episode_title_key` of the title
-    audio_key: str      # `_audio_key` of the audio URL
-    link: str
-
-
-@dataclass
-class AppleShow:
-    """A show on Apple Podcasts and its newest episodes."""
-    collection_id: str
-    episodes: list[AppleEpisode]
-
-    def link_for(self, article: Article) -> str:
-        """The Apple Podcasts link of the article's episode, or '' if Apple doesn't list it."""
-        key = _episode_title_key(article.title)
-        audio = _audio_key(article.audio_url or "")
-        for episode in self.episodes:
-            if (audio and episode.audio_key == audio) or (key and episode.title_key == key):
-                return episode.link
-        return ""
-
-    def shares_episodes_with(self, articles: Iterable[Article]) -> bool:
-        return any(self.link_for(article) for article in articles)
 
 
 def _normal_feed_url(url: str) -> str:
@@ -105,58 +45,7 @@ def _normal_feed_url(url: str) -> str:
     return parts.netloc.removeprefix("www.") + parts.path.rstrip("/") + query
 
 
-def _episode_link(track_view_url: str) -> str:
-    """Apple's episode page URL without its `uo` tracking parameter."""
-    parts = urllib.parse.urlsplit(track_view_url)
-    query = urllib.parse.urlencode([(key, value) for key, value in urllib.parse.parse_qsl(parts.query)
-                                    if key != "uo"])
-    return urllib.parse.urlunsplit((parts.scheme, parts.netloc, parts.path, query, ""))
-
-
-class _Client:
-    """Requests to the iTunes Search API, spaced out to stay within Apple's rate limit."""
-
-    def __init__(self, stop: threading.Event | None):
-        self._stop = stop
-        self._last_request = -REQUEST_INTERVAL
-
-    def get(self, url: str, parameters: dict[str, str]) -> list[dict]:
-        """The `results` of a request; raises `AppleRefused` on HTTP 403 or 429."""
-        wait = self._last_request + REQUEST_INTERVAL - time.monotonic()
-        if wait > 0:
-            if self._stop is not None:
-                self._stop.wait(wait)
-            else:
-                time.sleep(wait)
-        request = urllib.request.Request(f"{url}?{urllib.parse.urlencode(parameters)}",
-                                         headers={"User-Agent": USER_AGENT})
-        try:
-            with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
-                data = response.read(MAX_RESPONSE_BYTES)
-        except urllib.error.HTTPError as error:
-            error.close()
-            if error.code in (403, 429):
-                raise AppleRefused(f"HTTP {error.code}") from None
-            raise
-        finally:
-            self._last_request = time.monotonic()
-        answer = json.loads(data)
-        results = answer.get("results") if isinstance(answer, dict) else None
-        return results if isinstance(results, list) else []
-
-    def show(self, collection_id: str) -> AppleShow:
-        # Without `sort=recent` Apple can answer from a stale cache that lacks the last day's episodes.
-        results = self.get(LOOKUP_URL, {"id": collection_id, "media": "podcast", "entity": "podcastEpisode",
-                                        "limit": "200", "sort": "recent"})
-        episodes = [AppleEpisode(_episode_title_key(str(result.get("trackName") or "")),
-                                 _audio_key(str(result.get("episodeUrl") or "")),
-                                 _episode_link(str(result["trackViewUrl"])))
-                    for result in results
-                    if result.get("kind") == "podcast-episode" and result.get("trackViewUrl")]
-        return AppleShow(collection_id, episodes)
-
-
-def _find_show(client: _Client, database: Database, feed_url: str, state: sqlite3.Row,
+def _find_show(client: AppleClient, database: Database, feed_url: str, state: sqlite3.Row,
                fallback_title: str) -> AppleShow | None:
     """The feed's show on Apple Podcasts, searched for by title; records the result in `feeds`."""
     title = state["title"] or fallback_title
@@ -165,7 +54,7 @@ def _find_show(client: _Client, database: Database, feed_url: str, state: sqlite
         terms.append(fallback_title)
     results: list[dict] = []
     for term in terms:
-        found = client.get(SEARCH_URL, {"media": "podcast", "entity": "podcast", "limit": "10", "term": term})
+        found = client.search(term)
         for result in found:
             if result.get("collectionId") and _normal_feed_url(str(result.get("feedUrl") or "")) == \
                     _normal_feed_url(feed_url):
@@ -199,7 +88,7 @@ def _find_show(client: _Client, database: Database, feed_url: str, state: sqlite
     return None
 
 
-def _show_for(client: _Client, database: Database, feed_url: str, state: sqlite3.Row | None,
+def _show_for(client: AppleClient, database: Database, feed_url: str, state: sqlite3.Row | None,
               fallback_title: str) -> AppleShow | None:
     if state is None:
         return None  # the feed's fetch was never recorded: nothing to search with
@@ -226,7 +115,7 @@ def add_links(config: Config, database: Database, episodes: Iterable[Article],
             by_feed.setdefault(article.feed_url, []).append(article)
     if not by_feed:
         return {}
-    client = _Client(stop)
+    client = AppleClient(stop)
     states = database.feed_states()
     started = time.monotonic()
     found: dict[int, str] = {}

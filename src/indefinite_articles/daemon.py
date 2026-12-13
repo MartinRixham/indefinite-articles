@@ -10,7 +10,9 @@ from email.message import EmailMessage
 from . import __version__
 from .config import Config
 from .fetching import apple_podcasts, extract, feeds
-from .language_model.llm import LLM, LLMError, stall_limit
+from .language_model.errors import LLMError
+from .language_model.llm import LLM
+from .language_model.wait_limits import stall_limit
 from .mail import mailer
 from .mail.digest import Digest
 from .ranking import embed, ranker

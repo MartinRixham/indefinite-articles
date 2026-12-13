@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest import mock
 
 from indefinite_articles.language_model.claude_code_program import ClaudeCodeProgram
-from indefinite_articles.language_model.llm import LLMUnavailable
+from indefinite_articles.language_model.errors import LLMUnavailable
 
 
 class ClaudeCodeProgramTests(unittest.TestCase):

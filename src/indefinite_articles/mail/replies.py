@@ -8,7 +8,8 @@ from email.message import EmailMessage
 
 from ..fetching.text_extractor import TextExtractor
 from ..language_model.assistant import Assistant
-from ..language_model.llm import LLM, LLMError, LLMUnavailable
+from ..language_model.errors import LLMError, LLMUnavailable
+from ..language_model.llm import LLM
 from ..storage.article import Article
 from .interpretation import Interpretation, Rating
 

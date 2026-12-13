@@ -21,7 +21,8 @@ import numpy as np
 
 from ..config import Config
 from ..language_model.assistant import MAX_PHRASES, Assistant
-from ..language_model.llm import LLM, LLMError
+from ..language_model.errors import LLMError
+from ..language_model.llm import LLM
 from ..storage.database import Database
 from .classifier import Classifier
 from .profile_phrases import ProfilePhrases

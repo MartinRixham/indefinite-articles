@@ -12,7 +12,8 @@ from dataclasses import dataclass
 from ..mail.interpretation import Interpretation, Rating
 from ..storage.article import Article
 from ..storage.database import PendingFeedback
-from .llm import LLM, LLMError
+from .errors import LLMError
+from .llm import LLM
 
 MAX_PHRASES = 12  # per side, from the reader profile
 PROFILE_WORDS = 500

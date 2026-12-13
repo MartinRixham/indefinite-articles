@@ -14,7 +14,7 @@ import threading
 import urllib.request
 from pathlib import Path
 
-from .llm import LLMUnavailable
+from .errors import LLMUnavailable
 
 log = logging.getLogger(__name__)
 

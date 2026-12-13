@@ -8,8 +8,10 @@ from email.message import EmailMessage
 from pathlib import Path
 from unittest import mock
 
-from indefinite_articles.config import (Config, ConfigError, EmailConfig, LLMConfig, ServerConfig, TimeOfDay,
-                                        load)
+from indefinite_articles.config import Config, TimeOfDay, load
+from indefinite_articles.config_section import ConfigError
+from indefinite_articles.email_config import EmailConfig, ServerConfig
+from indefinite_articles.llm_config import LLMConfig
 from indefinite_articles.fetching.feed import Feed
 
 

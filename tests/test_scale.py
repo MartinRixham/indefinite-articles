@@ -11,7 +11,8 @@ from indefinite_articles.fetching import feeds
 from indefinite_articles.fetching.entry import Entry
 from indefinite_articles.fetching.feed import Feed
 from indefinite_articles.fetching.parsed_feed import ParsedFeed
-from indefinite_articles.language_model.llm import LLM, LLMError
+from indefinite_articles.language_model.errors import LLMError
+from indefinite_articles.language_model.llm import LLM
 from indefinite_articles.ranking import embed, ranker
 from indefinite_articles.storage.article import Article
 from indefinite_articles.storage.database import Database

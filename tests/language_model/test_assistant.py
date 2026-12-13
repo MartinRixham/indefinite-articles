@@ -9,7 +9,8 @@ from fake_llm import FakeLLM
 from indefinite_articles.config import Config
 from indefinite_articles.fetching.entry import Entry
 from indefinite_articles.language_model.assistant import MAX_PHRASES, ArticleScore, Assistant
-from indefinite_articles.language_model.llm import LLM, LLMError, LLMUnavailable
+from indefinite_articles.language_model.errors import LLMError, LLMUnavailable
+from indefinite_articles.language_model.llm import LLM
 from indefinite_articles.mail.interpretation import Interpretation, Rating
 from indefinite_articles.storage.article import Article
 from indefinite_articles.storage.database import Database, PendingFeedback

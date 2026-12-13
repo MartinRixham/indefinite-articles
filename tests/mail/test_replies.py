@@ -2,7 +2,8 @@ import unittest
 from email.message import EmailMessage
 from unittest import mock
 
-from indefinite_articles.language_model.llm import LLM, LLMError, LLMUnavailable
+from indefinite_articles.language_model.errors import LLMError, LLMUnavailable
+from indefinite_articles.language_model.llm import LLM
 from indefinite_articles.mail import replies
 from indefinite_articles.storage.article import Article
 

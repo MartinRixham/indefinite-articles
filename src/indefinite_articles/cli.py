@@ -10,12 +10,13 @@ import textwrap
 from collections.abc import Callable, Iterable, Sequence
 
 from . import __version__
-from .config import DEFAULT_CONFIG_PATH, Config, ConfigError, load as load_config
+from .config import DEFAULT_CONFIG_PATH, Config, load as load_config
+from .config_section import ConfigError
 from .fetching import extract, feeds
 from .fetching.parsed_feed import ParsedFeed
-from .language_model.llm import LLMError
+from .language_model.errors import LLMError
 from .language_model.provider import create_llm
-from .mail import inbox, mailer
+from .mail import inbox, mailer, reply_handling
 from .ranking import ranker
 from .ranking.rating_queue import rating_queue
 from .storage.article import Article
@@ -144,8 +145,8 @@ def _command_feedback(config: Config, args: argparse.Namespace):
         message = email.message_from_bytes(raw, policy=email.policy.default)
         import hashlib
         # Same exactly-once bookkeeping as IMAP polling, so a later poll won't count it again.
-        reply_id = inbox.message_id(message, "file-" + hashlib.sha256(raw).hexdigest()[:16])
-        result = inbox.handle_message(config, database, llm, message, reply_id)
+        reply_id = reply_handling.message_id(message, "file-" + hashlib.sha256(raw).hexdigest()[:16])
+        result = reply_handling.handle_message(config, database, llm, message, reply_id)
         print(result.status)
         for line in result.summary:
             print(" ", line)

@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 from .config import Config
 from .daemon import rank, send_digest
 from .fetching import feeds
-from .language_model.llm import LLMError
+from .language_model.errors import LLMError
 from .language_model.provider import create_llm
 from .mail import inbox
 from .ranking import ranker

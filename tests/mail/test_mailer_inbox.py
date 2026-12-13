@@ -6,8 +6,9 @@ from unittest import mock
 
 from indefinite_articles.config import Config
 from indefinite_articles.fetching.entry import Entry
-from indefinite_articles.language_model.llm import LLM, LLMUnavailable
-from indefinite_articles.mail import inbox, mailer
+from indefinite_articles.language_model.errors import LLMUnavailable
+from indefinite_articles.language_model.llm import LLM
+from indefinite_articles.mail import inbox, mailer, reply_handling
 from indefinite_articles.ranking.ranker import DigestPick
 from indefinite_articles.storage.article import Article
 from indefinite_articles.storage.database import Database, SourceStatistics
@@ -164,8 +165,8 @@ class InboxTests(unittest.TestCase):
                                                       DigestPick(Article(2, "https://e/2", "Article 2"), True)])
 
     def test_message_id(self):
-        self.assertEqual(inbox.message_id(reply("x", Message_ID=" <a@x> "), "fallback"), "<a@x>")
-        self.assertEqual(inbox.message_id(reply("x"), "fallback"), "fallback")
+        self.assertEqual(reply_handling.message_id(reply("x", Message_ID=" <a@x> "), "fallback"), "<a@x>")
+        self.assertEqual(reply_handling.message_id(reply("x"), "fallback"), "fallback")
 
     def test_finds_digest_by_subject_body_or_references(self):
         for index, message in enumerate((reply("+1", subject="Re: list [rec:abcd1234]"),
@@ -173,10 +174,10 @@ class InboxTests(unittest.TestCase):
                                          reply("+1", In_Reply_To="<digest@example.org>"),
                                          reply("+1", References="<older@x> <digest@example.org>"))):
             with self.subTest(message=message["Subject"]):
-                result = inbox.handle_message(self.config, self.database, None, message, f"<found{index}@x>")
-                self.assertEqual(result, inbox.ReplyResult("ok", ["👍 liked #1: Article 1"]))
-        self.assertEqual(inbox.handle_message(self.config, self.database, None, reply("+1"), "<lost@x>"),
-                         inbox.ReplyResult("ignored:no-digest"))
+                result = reply_handling.handle_message(self.config, self.database, None, message, f"<found{index}@x>")
+                self.assertEqual(result, reply_handling.ReplyResult("ok", ["👍 liked #1: Article 1"]))
+        self.assertEqual(reply_handling.handle_message(self.config, self.database, None, reply("+1"), "<lost@x>"),
+                         reply_handling.ReplyResult("ignored:no-digest"))
 
     def test_handle_message_statuses(self):
         cases = {
@@ -187,12 +188,12 @@ class InboxTests(unittest.TestCase):
         }
         for expected, message in cases.items():
             with self.subTest(expected=expected):
-                self.assertEqual(inbox.handle_message(self.config, self.database, None, message, f"<{expected}@x>"),
-                                 inbox.ReplyResult(expected))
+                result = reply_handling.handle_message(self.config, self.database, None, message, f"<{expected}@x>")
+                self.assertEqual(result, reply_handling.ReplyResult(expected))
 
     def test_handle_message_records_feedback(self):
         message = reply("+1\n2 meh, too long\nmore like the first", subject="Re: [rec:abcd1234]")
-        result = inbox.handle_message(self.config, self.database, None, message, "<r1@x>")
+        result = reply_handling.handle_message(self.config, self.database, None, message, "<r1@x>")
         self.assertEqual(result.status, "ok")
         self.assertEqual(result.summary, ["👍 liked #1: Article 1", '👎 disliked #2: Article 2 — "too long"',
                                    '💬 general: "more like the first"'])
@@ -238,7 +239,7 @@ class InboxTests(unittest.TestCase):
         self.config.email.allowed_senders = ["you@example.com", "also@example.com"]
         imap = FakeIMAP({"1": bytes(reply("+1", subject="Re: [rec:abcd1234]", Message_ID="<r1@x>")),
                          "2": bytes(reply("+2", subject="Re: [rec:abcd1234]", Message_ID="<r2@x>"))})
-        original = inbox.handle_message
+        original = reply_handling.handle_message
 
         def fail_first(config: Config, database: Database, llm: LLM | None, message: EmailMessage,
                        reply_id: str):
@@ -247,9 +248,9 @@ class InboxTests(unittest.TestCase):
             return original(config, database, llm, message, reply_id)
 
         with mock.patch.object(inbox, "connect", return_value=imap), \
-             mock.patch.object(inbox, "handle_message", fail_first), \
+             mock.patch.object(reply_handling, "handle_message", fail_first), \
              mock.patch.object(mailer, "send", side_effect=OSError("smtp down")), \
-             self.assertLogs("indefinite_articles.mail.inbox") as logs:
+             self.assertLogs("indefinite_articles.mail") as logs:
             self.assertEqual(inbox.poll(self.config, self.database, None), 1)
         self.assertEqual(len(imap.searches), 4)  # per allowed sender and folder, uids deduplicated
         self.assertEqual(imap.flags["1"], set())
@@ -270,7 +271,7 @@ class InboxTests(unittest.TestCase):
         sent: list[EmailMessage] = []
         with mock.patch.object(inbox, "connect", return_value=imap), \
              mock.patch.object(mailer, "send", lambda config, message: sent.append(message)), \
-             self.assertLogs("indefinite_articles.mail.inbox", "WARNING") as logs:
+             self.assertLogs("indefinite_articles.mail", "WARNING") as logs:
             self.assertEqual(inbox.poll(self.config, self.database, llm), 1)
         llm.chat_json.assert_called_once()  # reply 2 didn't try the LLM again
         self.assertEqual(sum("left until the LLM is available" in line for line in logs.output), 2)
@@ -289,7 +290,7 @@ class InboxTests(unittest.TestCase):
         self.assertTrue(self.database.message_processed("<r2@x>"))
 
     def test_poll_stops_waiting_for_the_llm_after_some_days(self) -> None:
-        long_ago = formatdate(time.time() - (inbox.LLM_WAIT_DAYS + 1) * 86400)
+        long_ago = formatdate(time.time() - (reply_handling.LLM_WAIT_DAYS + 1) * 86400)
         imap = FakeIMAP({"1": bytes(reply("+1\nmore like this", subject="Re: [rec:abcd1234]",
                                           Message_ID="<r1@x>", Date=long_ago))})
         llm = mock.Mock(spec=LLM)
@@ -298,7 +299,7 @@ class InboxTests(unittest.TestCase):
         sent: list[EmailMessage] = []
         with mock.patch.object(inbox, "connect", return_value=imap), \
              mock.patch.object(mailer, "send", lambda config, message: sent.append(message)), \
-             self.assertLogs("indefinite_articles.mail.inbox", "WARNING") as logs:
+             self.assertLogs("indefinite_articles.mail", "WARNING") as logs:
             self.assertEqual(inbox.poll(self.config, self.database, llm), 1)
         self.assertTrue(any("using only its structured ratings" in line for line in logs.output))
         self.assertTrue(self.database.message_processed("<r1@x>"))
@@ -307,7 +308,7 @@ class InboxTests(unittest.TestCase):
 
     def test_poll_logs_how_many_messages_it_found(self) -> None:
         imap = FakeIMAP({"10": bytes(reply("+1", subject="Re: [rec:abcd1234]", Message_ID="<r1@x>"))})
-        with self.assertLogs("indefinite_articles.mail.inbox", "INFO") as logs:
+        with self.assertLogs("indefinite_articles.mail", "INFO") as logs:
             self._poll(imap, [])
             self._poll(imap, [])  # the reply is now read
         found = [line for line in logs.output if "inbox poll:" in line and "INBOX" in line]

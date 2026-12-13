@@ -11,14 +11,13 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import date
 
-import numpy as np
-
 from ..config import Config
 from ..language_model.assistant import MAX_PROFILE_CHARS, ArticleScore, Assistant
-from ..language_model.llm import LLM, LLMError, LLMUnavailable
+from ..language_model.errors import LLMError, LLMUnavailable
+from ..language_model.llm import LLM
 from ..storage.article import Article
 from ..storage.database import Database, SourceStatistics
-from .vectors import unpack
+from .overlap import Overlap
 
 log = logging.getLogger(__name__)
 
@@ -318,7 +317,7 @@ def select(config: Config, database: Database, randomizer: random.Random | None 
     def diversity_among(group: list[Article]) -> _Diversity:
         # Each group is centred on its own mean: episodes share a "podcast" direction that
         # the mostly-article mean of all candidates would leave in, making them all look alike.
-        overlap = _Overlap({article.id: vectors[article.id] for article in group if article.id in vectors})
+        overlap = Overlap({article.id: vectors[article.id] for article in group if article.id in vectors})
         return _Diversity(final_scores, overlap, config.diversity, config.same_source_penalty, penalties)
 
     chosen = _choose(articles, config.articles_per_digest, config.exploration, config.max_per_source,
@@ -329,45 +328,6 @@ def select(config: Config, database: Database, randomizer: random.Random | None 
     return chosen
 
 
-class _Overlap:
-    """How much candidates overlap in subject, from their embeddings.
-
-    Embeddings of news articles all point in roughly the same direction, so the cosine
-    similarity is taken after subtracting the mean vector of the candidates given
-    (articles and podcast episodes each get their own): unrelated articles then come
-    out near 0, and two reports of the same story near 1.
-    """
-
-    def __init__(self, vectors: dict[int, bytes]):
-        # Ignore vectors from a different model (e.g. after changing embedding_model).
-        dimension = Counter(len(vector) for vector in vectors.values()).most_common(1)
-        ids = [article_id for article_id, vector in vectors.items() if dimension and len(vector) == dimension[0][0]]
-        self._rows = {article_id: row for row, article_id in enumerate(ids)}
-        if len(ids) < 2:
-            self._matrix = np.zeros((len(ids), 1), dtype=np.float32)
-            return
-        matrix = unpack([vectors[article_id] for article_id in ids])
-        matrix = matrix - matrix.mean(axis=0)
-        norms = np.linalg.norm(matrix, axis=1, keepdims=True)
-        self._matrix = matrix / np.where(norms > 0, norms, 1.0)
-
-    def closest(self, article: Article, others: Iterable[Article]) -> float:
-        """The similarity of `article` to the most similar of `others`, 0..1 (0 if there are
-        none, or no embedding to compare)."""
-        return max(0.0, self.nearest(article, others) or 0.0)
-
-    def nearest(self, article: Article, others: Iterable[Article]) -> float | None:
-        """The cosine similarity, -1..1, of `article` to the most similar of `others`; -1 if
-        none of them has an embedding, None if `article` has none."""
-        row = self._rows.get(article.id)
-        if row is None:
-            return None
-        other_rows = [self._rows[other.id] for other in others if other.id in self._rows]
-        if not other_rows:
-            return -1.0
-        return float((self._matrix[other_rows] @ self._matrix[row]).max())
-
-
 @dataclass
 class _Diversity:
     """What the top picks of a digest are chosen by: each article's final ranking score,
@@ -375,7 +335,7 @@ class _Diversity:
     less `same_source` points for each article already picked from its source.
     The points taken off each pick are recorded in `penalties`."""
     scores: dict[int, float]
-    overlap: _Overlap
+    overlap: Overlap
     weight: float
     same_source: float
     penalties: dict[int, float]
@@ -388,7 +348,7 @@ class _Diversity:
 
 
 def _add_exploratory(chosen: list[DigestPick], sample: list[Article], limit: int, max_per_source: int,
-                     overlap: _Overlap) -> None:
+                     overlap: Overlap) -> None:
     """Append exploratory picks from `sample` to `chosen` until it has `limit`: each time
     the one least like anything already picked, so that the picks spread out over the
     subjects the digest doesn't cover. Articles without an embedding come last, in the
