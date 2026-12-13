@@ -25,6 +25,10 @@ class TitleKeyTests(unittest.TestCase):
     def test_empty_without_letters_or_digits(self) -> None:
         self.assertEqual(title_key("?!"), "")
 
+    def test_title_key_keeps_letters_of_every_script(self) -> None:
+        self.assertEqual(title_key("Выборы 2026"), "выборы2026")
+        self.assertNotEqual(title_key("Выборы 2026"), title_key("選挙 2026"))
+
 
 class DefaultsTests(unittest.TestCase):
     def test_new_article_has_no_text_score_or_prefilter(self) -> None:

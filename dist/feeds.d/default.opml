@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Default feeds for indefinite-articles. Every URL was checked to be working and active on 2026-11-03
      (the Podcasts category on 2026-11-05, feeds added to thinly covered countries, History, Cities & Transport
-     and Podcasts on 2026-11-06; a few low-volume country feeds post less than monthly).
+     and Podcasts on 2026-11-06, In Other Languages on 2026-12-13; a few low-volume country feeds post less than monthly).
      Sites whose articles are mostly behind a hard or strict metered paywall are left out.
      Delete lines (or whole categories) you never want; add your own feeds here or in another
      .opml/.txt file in this directory. You can also exclude categories in indefinite-articles.toml:
@@ -1806,6 +1806,40 @@
       <outline type="rss" text="World Science Festival" title="World Science Festival" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCShHFwKyhcDo3g7hr4f1R8A"/>
       <outline type="rss" text="Y Combinator" title="Y Combinator" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCcefcZRL2oaA_uBNeo5UOWg"/>
       <outline type="rss" text="Zig SHOWTIME" title="Zig SHOWTIME" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC2EQzAewrC10KCDFSS4j-zA"/>
+    </outline>
+    <outline text="In Other Languages" title="In Other Languages">
+      <outline type="rss" text="Agência Brasil" title="Agência Brasil" xmlUrl="https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml"/>
+      <outline type="rss" text="Basta!" title="Basta!" xmlUrl="https://www.bastamag.net/spip.php?page=backend"/>
+      <outline type="rss" text="BBC Arabic" title="BBC Arabic" xmlUrl="https://feeds.bbci.co.uk/arabic/rss.xml" maxItems="25"/>
+      <outline type="rss" text="BBC Hindi" title="BBC Hindi" xmlUrl="https://feeds.bbci.co.uk/hindi/rss.xml" maxItems="25"/>
+      <outline type="rss" text="BBC Mundo" title="BBC Mundo" xmlUrl="https://feeds.bbci.co.uk/mundo/rss.xml" maxItems="25"/>
+      <outline type="rss" text="bianet" title="bianet" xmlUrl="https://bianet.org/rss/bianet" maxItems="25"/>
+      <outline type="rss" text="CIPER" title="CIPER" xmlUrl="https://ciperchile.cl/feed/"/>
+      <outline type="rss" text="Correctiv (German)" title="Correctiv (German)" xmlUrl="https://correctiv.org/feed/" maxItems="25"/>
+      <outline type="rss" text="elDiario.es" title="elDiario.es" xmlUrl="https://www.eldiario.es/rss/" maxItems="25"/>
+      <outline type="rss" text="GIGAZINE" title="GIGAZINE" xmlUrl="https://gigazine.net/news/rss_2.0/" maxItems="25"/>
+      <outline type="rss" text="heise online" title="heise online" xmlUrl="https://www.heise.de/rss/heise-atom.xml" maxItems="25"/>
+      <outline type="rss" text="iROZHLAS" title="iROZHLAS" xmlUrl="https://www.irozhlas.cz/rss/irozhlas"/>
+      <outline type="rss" text="Meduza" title="Meduza" xmlUrl="https://meduza.io/rss/all" maxItems="25"/>
+      <outline type="rss" text="netzpolitik.org" title="netzpolitik.org" xmlUrl="https://netzpolitik.org/feed/"/>
+      <outline type="rss" text="NOS Nieuws" title="NOS Nieuws" xmlUrl="https://feeds.nos.nl/nosnieuwsalgemeen"/>
+      <outline type="rss" text="Novaya Gazeta Europe (Russian)" title="Novaya Gazeta Europe (Russian)" xmlUrl="https://novayagazeta.eu/feed/rss" maxItems="25"/>
+      <outline type="rss" text="NRK" title="NRK" xmlUrl="https://www.nrk.no/toppsaker.rss" maxItems="25"/>
+      <outline type="rss" text="OKO.press" title="OKO.press" xmlUrl="https://oko.press/feed" maxItems="25"/>
+      <outline type="rss" text="Reporterre" title="Reporterre" xmlUrl="https://reporterre.net/spip.php?page=backend" maxItems="25"/>
+      <outline type="rss" text="RFI (French)" title="RFI (French)" xmlUrl="https://www.rfi.fr/fr/rss"/>
+      <outline type="rss" text="Spektrum.de" title="Spektrum.de" xmlUrl="https://www.spektrum.de/alias/rss/spektrum-de-rss-feed/996406"/>
+      <outline type="rss" text="SVT Nyheter" title="SVT Nyheter" xmlUrl="https://www.svt.se/nyheter/rss.xml" maxItems="25"/>
+      <outline type="rss" text="Telex" title="Telex" xmlUrl="https://telex.hu/rss" maxItems="25"/>
+      <outline type="rss" text="The Conversation (Brazil)" title="The Conversation (Brazil)" xmlUrl="https://theconversation.com/br/articles.atom" maxItems="25"/>
+      <outline type="rss" text="The Conversation (France)" title="The Conversation (France)" xmlUrl="https://theconversation.com/fr/articles.atom" maxItems="25"/>
+      <outline type="rss" text="The Conversation (Indonesia)" title="The Conversation (Indonesia)" xmlUrl="https://theconversation.com/id/articles.atom" maxItems="25"/>
+      <outline type="rss" text="The Conversation (Spain)" title="The Conversation (Spain)" xmlUrl="https://theconversation.com/es/articles.atom" maxItems="25"/>
+      <outline type="rss" text="The Reporter (Taiwan)" title="The Reporter (Taiwan)" xmlUrl="https://www.twreporter.org/a/rss2.xml"/>
+      <outline type="rss" text="Tweakers" title="Tweakers" xmlUrl="https://tweakers.net/feeds/mixed.xml" maxItems="25"/>
+      <outline type="rss" text="Ukrainska Pravda (Ukrainian)" title="Ukrainska Pravda (Ukrainian)" xmlUrl="https://www.pravda.com.ua/rss/"/>
+      <outline type="rss" text="Valigia Blu" title="Valigia Blu" xmlUrl="https://www.valigiablu.it/feed/"/>
+      <outline type="rss" text="Yle Uutiset" title="Yle Uutiset" xmlUrl="https://yle.fi/rss/uutiset/paauutiset"/>
     </outline>
   </body>
 </opml>

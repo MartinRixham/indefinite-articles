@@ -66,7 +66,8 @@ CREATE TABLE IF NOT EXISTS articles (
     duration REAL,
     feed_url TEXT NOT NULL DEFAULT '',
     apple_url TEXT,
-    video_url TEXT
+    video_url TEXT,
+    foreign_language INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS articles_title_key ON articles(title_key);
 CREATE INDEX IF NOT EXISTS articles_fetched ON articles(fetched_at);
@@ -143,7 +144,7 @@ _ADDED_COLUMNS = {
     "articles": (("content", "TEXT"), ("content_status", "TEXT"), ("category", "TEXT NOT NULL DEFAULT ''"),
                  ("prefilter", "REAL"), ("prefilter_version", "INTEGER"), ("audio_url", "TEXT"),
                  ("duration", "REAL"), ("feed_url", "TEXT NOT NULL DEFAULT ''"), ("apple_url", "TEXT"),
-                 ("video_url", "TEXT")),
+                 ("video_url", "TEXT"), ("foreign_language", "INTEGER NOT NULL DEFAULT 0")),
     "feeds": (("apple_id", "TEXT"), ("apple_checked_at", "REAL")),
 }
 
@@ -234,9 +235,11 @@ class Database:
             return False
         self.connection.execute(
             "INSERT INTO articles(url, title, title_key, summary, source, published, fetched_at,"
-            " category, audio_url, duration, feed_url, video_url) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            " category, audio_url, duration, feed_url, video_url, foreign_language)"
+            " VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (entry.url, entry.title, entry.title_key, entry.summary, source, entry.published,
-             time.time(), category, entry.audio_url or None, entry.duration, feed_url, entry.video_url or None),
+             time.time(), category, entry.audio_url or None, entry.duration, feed_url, entry.video_url or None,
+             int(entry.foreign_language)),
         )
         return True
 

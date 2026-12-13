@@ -171,7 +171,8 @@ class ExtractTests(unittest.TestCase):
                 database.mark_message("<reply@x>")
                 remaining = {table: {row["name"] for row in database.connection.execute(f"PRAGMA table_info({table})")}
                              for table in ("digests", "digest_items", "processed_messages")}
-            self.assertTrue({"content", "content_status", "audio_url", "duration", "feed_url", "apple_url", "video_url"} <= columns)
+            self.assertTrue({"content", "content_status", "audio_url", "duration", "feed_url", "apple_url", "video_url",
+                             "foreign_language"} <= columns)
             self.assertTrue({"apple_id", "apple_checked_at"} <= feed_columns)
             self.assertEqual(remaining, {"digests": {"id", "token", "message_id"},
                                          "digest_items": {"digest_id", "position", "article_id"},

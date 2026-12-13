@@ -66,20 +66,23 @@ class SectionsTests(unittest.TestCase):
         self.addCleanup(self.database.close)
 
     def test_section_of_agrees_with_the_sql_condition(self) -> None:
-        main, podcasts, videos = SECTIONS
+        main, podcasts, videos, foreign = SECTIONS
         for index, (audio_url, video_url) in enumerate((("", ""), (AUDIO, ""), ("", VIDEO), (AUDIO, VIDEO))):
             self.database.add_article(Entry(f"https://e/{index}", f"Title {index}", "", None, audio_url=audio_url,
                                             video_url=video_url), "Source")
+        self.database.add_article(Entry("https://e/4", "Title 4", "", None, foreign_language=True), "Source")
         articles = sorted(self.database.pool(3), key=lambda article: article.id)
-        self.assertEqual([SECTIONS.section_of(article) for article in articles], [main, podcasts, videos, podcasts])
+        self.assertEqual([SECTIONS.section_of(article) for article in articles],
+                         [main, podcasts, videos, podcasts, foreign])
         for section, group in SECTIONS.split_articles(articles):
             with self.subTest(section=section.plural):
                 matching = self.database.candidates(3, 10, SECTIONS.condition(section))
                 self.assertEqual({article.id for article in matching}, {article.id for article in group})
-        self.assertEqual(SECTIONS.counts(self.database), {"podcast episodes": 2, "videos": 1})
+        self.assertEqual(SECTIONS.counts(self.database),
+                         {"podcast episodes": 2, "videos": 1, "foreign-language articles": 1})
 
     def test_links_and_page(self) -> None:
-        _, podcasts, videos = SECTIONS
+        _, podcasts, videos, _ = SECTIONS
         for section, article, expected, has_page in (
             (podcasts, Article(1, PAGE, "Title", audio_url=AUDIO, apple_url="https://apple"),
              [AUDIO, "https://apple"], True),
@@ -138,7 +141,8 @@ class NewSectionTests(unittest.TestCase):
         llm.chat_json.return_value = {"score": 5, "reason": "r"}
         Assistant(llm).score_article("", Article(1, PAGE, "Title", source="Journal", category="Papers"))
         system, user = llm.chat_json.call_args.args
-        self.assertIn("want to read an article (or listen to a podcast episode, or watch a video, or study a paper),",
+        self.assertIn("want to read an article (or listen to a podcast episode, or watch a video, "
+                      "or read a translated foreign-language article, or study a paper),",
                       system)
         self.assertIn("Source: Journal (Papers)\nFormat: paper\n", user)
 

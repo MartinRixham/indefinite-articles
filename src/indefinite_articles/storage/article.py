@@ -12,7 +12,7 @@ TITLE_KEY_CHARACTERS = 120
 
 def title_key(title: str) -> str:
     """Normalised title used to de-duplicate the same story from different feeds."""
-    return re.sub(r"[^a-z0-9]+", "", title.lower())[:TITLE_KEY_CHARACTERS]
+    return re.sub(r"[\W_]+", "", title.lower())[:TITLE_KEY_CHARACTERS]
 
 
 def _shorten(text: str, limit: int) -> str:
@@ -27,7 +27,8 @@ class Article:
 
     `audio_url` (and `duration`, in seconds, when the feed gives it) are set for podcast
     episodes, and `apple_url` once the episode has been found on Apple Podcasts. `video_url`
-    (and `duration`) are set for videos: the video's page, or its file. `feed_url` is the feed
+    (and `duration`) are set for videos: the video's page, or its file.
+    `foreign_language` is 1 for articles that aren't in English. `feed_url` is the feed
     the article came from ('' for articles stored before it was recorded). `content` and
     `content_status` are set once the full page text has been fetched (or has failed); `score`, `reason` and `score_profile_id` once the LLM has scored
     it against a reader profile; `prefilter` once the embedding pre-filter has run.
@@ -51,6 +52,7 @@ class Article:
     feed_url: str = ""
     apple_url: str | None = None
     video_url: str | None = None
+    foreign_language: int = 0
 
     @classmethod
     def from_row(cls, row: sqlite3.Row) -> "Article":

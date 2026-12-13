@@ -1,6 +1,7 @@
 # Indefinite Articles
 
-A small Fedora service that emails you a daily list of articles, podcast episodes and videos.
+A small Fedora service that emails you a daily list of articles, podcast episodes and videos,
+and of articles in other languages with a Google Translate link.
 It picks them with a **local LLM** and learns what you like from **your replies to the email**.
 
 How it works:
@@ -17,8 +18,8 @@ How it works:
    *reader profile* plus your latest likes and dislikes.
 4. At `digest_time` it emails you the top articles. Two "something different" picks are
    added so it keeps finding out what else you might like. Below them come the top
-   podcast episodes (`podcasts_per_digest`, default 3) and videos (`videos_per_digest`,
-   default 3), numbered on from the articles so you rate them the same way.
+   podcast episodes (`podcasts_per_digest`, default 3), videos (`videos_per_digest`,
+   default 3) and articles in other languages (`foreign_per_digest`, default 3), numbered on from the articles so you rate them the same way.
 5. Every 5 minutes it checks the mailbox over IMAP for your replies. It records your likes,
    dislikes and comments, and can reply to confirm what it understood. The next ranking
    round then has the LLM rewrite your reader profile before it embeds and scores
@@ -209,6 +210,13 @@ All feeds come from files in `/etc/indefinite-articles/feeds.d/`:
   have their own shortlist (`max_video_candidates`), and the LLM judges them by their
   title and description. YouTube Shorts are skipped. Set `videos_per_digest = 0` for
   no videos.
+* The `In Other Languages` category has about 30 news, science and technology feeds that aren't
+  in English. Articles in other languages get their own section at the end of the digest, each
+  with a **Google Translate link** that opens the page in English. They are recognised by
+  their text, so any feed can supply them, also one that mixes languages. They have their own
+  shortlist (`max_foreign_candidates`), and the LLM judges them by their topic. Google
+  only learns of an article when you open its link. Podcast episodes and videos in other
+  languages stay in their own sections. Set `foreign_per_digest = 0` for no such articles.
 * To add your own, put any OPML export from another feed reader in that directory, or a
   `.txt` file with one feed URL per line (`# Category` lines set the category).
 * To skip whole categories, set

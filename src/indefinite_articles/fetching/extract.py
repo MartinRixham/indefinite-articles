@@ -57,7 +57,7 @@ def _main_text(blocks: Sequence[tuple[str, int, bool]]) -> str:
     """Prefer <article>, then <main>; keep reasonably long blocks (real paragraphs)."""
     best = max((level for _, level, _ in blocks), default=0)
     return "\n".join(text for text, level, _ in blocks if level == best and (
-        len(text) >= 60 or text.endswith((".", "?", "!", ":"))))
+        len(text) >= 60 or text.endswith((".", "?", "!", ":", "。", "？", "！"))))
 
 
 def _check_host(host: str, allow_private: bool):
