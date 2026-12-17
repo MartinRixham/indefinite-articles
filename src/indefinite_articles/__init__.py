@@ -1,3 +1,3 @@
 """Daily article recommendations trained by email replies."""
 
-__version__ = "0.5.4"
+__version__ = "0.5.5"
