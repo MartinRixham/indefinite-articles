@@ -15,6 +15,7 @@ from indefinite_articles.fetching.extract import ArticleContent
 from indefinite_articles.fetching.feed import Feed
 from indefinite_articles.language_model.errors import LLMError, LLMUnavailable
 from indefinite_articles.language_model.llm import LLM
+from indefinite_articles.language_model.provider import create_llm
 from indefinite_articles.mail import mailer
 from indefinite_articles.ranking import embed, ranker
 from indefinite_articles.sections.article_section import ArticleSettings
@@ -119,7 +120,7 @@ class DaemonFunctionTests(unittest.TestCase):
         self.config.feeds = [Feed("https://feed/a"), Feed("https://feed/b")]
         self.database.feed_ok("https://feed/a", "A", feeds.CacheValidators())
         ranker.ensure_profile(self.config, self.database)
-        status = {"jobs": {"ranking": {"running_since": 1.0}, "inbox poll": {}}, "llm": LLM(self.config.llm)}
+        status = {"jobs": {"ranking": {"running_since": 1.0}, "inbox poll": {}}, "llm": create_llm(self.config.llm)}
         message = daemon.send_digest(self.config, self.database, dry_run=True, status=status)
         assert message is not None
         text = mailer.part_text(message).split("-- debug --\n", 1)[1]

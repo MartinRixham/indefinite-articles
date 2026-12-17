@@ -13,7 +13,9 @@ from indefinite_articles.language_model.claude_code import ClaudeCode
 from indefinite_articles.language_model.claude_code_program import ClaudeCodeProgram
 from indefinite_articles.language_model.errors import LLMError, LLMUnavailable
 from indefinite_articles.language_model.llm import LLM
-from indefinite_articles.language_model.provider import create_llm
+from indefinite_articles.language_model.openai_chat import OpenAIChat
+from indefinite_articles.language_model.provider import PROVIDERS, chat_label, create_llm
+from indefinite_articles.llm_config import PROVIDER_NAMES
 
 # Stands in for `claude`: records how it was called, then prints the prepared output.
 STAND_IN = """#!{python}
@@ -54,7 +56,10 @@ class ClaudeCodeTests(unittest.TestCase):
 
     def test_provider_selects_the_client(self) -> None:
         self.assertIsInstance(self.llm.chat_client, ClaudeCode)
-        self.assertIsNone(create_llm(LLMConfig()).chat_client)
+        self.assertIsInstance(create_llm(LLMConfig()).chat_client, OpenAIChat)
+
+    def test_every_provider_name_is_implemented(self) -> None:
+        self.assertEqual(set(PROVIDERS), set(PROVIDER_NAMES))
 
     def test_chat(self) -> None:
         self._reply({"is_error": False, "stop_reason": "end_turn", "result": '```json\n{"score": 7}\n```'})
@@ -140,8 +145,9 @@ class ClaudeCodeTests(unittest.TestCase):
         (self.directory / "claude-token").write_text("secret\n")
         config = LLMConfig.from_section({"provider": "claude-code", "claude_token_file": "claude-token"},
                                         self.directory)
-        self.assertTrue(config.uses_claude_code)
+        self.assertEqual(config.provider, "claude-code")
         self.assertEqual(config.claude_token, "secret")
-        self.assertEqual(config.chat_label, "claude-haiku-5-5 through Claude Code")
+        self.assertEqual(chat_label(config), "claude-haiku-5-5 through Claude Code")
+        self.assertEqual(chat_label(LLMConfig()), "qwen3:14b at http://127.0.0.1:11434/v1")
         with self.assertRaises(ConfigError):
             LLMConfig.from_section({"provider": "claude"}, self.directory)

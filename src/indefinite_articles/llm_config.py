@@ -5,6 +5,9 @@ from pathlib import Path
 
 from .config_section import ConfigError, copy_settings, secret
 
+# The values of `provider`; `language_model.provider.PROVIDERS` implements each.
+PROVIDER_NAMES = ("local", "claude-code")
+
 
 @dataclass
 class LLMConfig:
@@ -25,17 +28,6 @@ class LLMConfig:
     claude_directory: str = "claude-code"  # set by load(): next to the database
     claude_token: str = ""  # from `claude setup-token`; empty: Claude Code's own sign-in
 
-    @property
-    def uses_claude_code(self) -> bool:
-        return self.provider == "claude-code"
-
-    @property
-    def chat_label(self) -> str:
-        """Which model answers chat requests, and where, for logs and reports."""
-        if self.uses_claude_code:
-            return f"{self.claude_model} through Claude Code"
-        return f"{self.model} at {self.base_url}"
-
     @classmethod
     def from_section(cls, section: dict, base: Path) -> "LLMConfig":
         llm = cls()
@@ -43,8 +35,8 @@ class LLMConfig:
                                       "embedding_model", "embedding_prefix", "embedding_batch", "require_gpu",
                                       "pull_models", "provider", "claude_model", "claude_profile_model",
                                       "claude_command"))
-        if llm.provider not in ("local", "claude-code"):
-            raise ConfigError(f"llm.provider must be local or claude-code, got {llm.provider!r}")
+        if llm.provider not in PROVIDER_NAMES:
+            raise ConfigError(f"llm.provider must be one of {', '.join(PROVIDER_NAMES)}, got {llm.provider!r}")
         llm.claude_token = secret(section, "claude_token", base)
         if section.get("api_key_file"):
             llm.api_key = secret(section, "api_key", base)

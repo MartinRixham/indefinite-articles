@@ -10,6 +10,7 @@ from datetime import date, timedelta
 from ..config import Config
 from ..language_model.errors import LLMUnavailable
 from ..language_model.llm import LLM
+from ..language_model.wait_limits import WaitLimits
 from ..storage.database import Database
 from . import mailer
 from .reply_handling import handle_when_possible, message_id
@@ -27,11 +28,12 @@ class _UnavailableChat:
     need it then wait for the next poll without another slow attempt, and replies
     that don't are still handled."""
 
-    def chat(self, system: str, user: str, purpose: str, thinking: bool) -> str:
-        raise LLMUnavailable("the LLM was unavailable earlier in this poll")
+    @property
+    def local_model(self) -> str:
+        return ""
 
-    def slowest_waits(self) -> dict[str, float]:
-        return {}
+    def chat(self, system: str, user: str, json_mode: bool, purpose: str, thinking: bool) -> str:
+        raise LLMUnavailable("the LLM was unavailable earlier in this poll")
 
     def update(self) -> None:
         pass
@@ -70,7 +72,7 @@ class InboxPoll:
                 result = handle_when_possible(config, self.database, self.llm, message, reply_id)
             except LLMUnavailable:
                 if self.llm is not None:
-                    self.llm = LLM(self.llm.config, chat_client=_UnavailableChat())
+                    self.llm = LLM(self.llm.config, WaitLimits(), _UnavailableChat())
                 continue
             except Exception:
                 log.exception("failed to process message %s", reply_id)

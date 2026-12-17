@@ -10,7 +10,6 @@ import logging
 import os
 import subprocess
 import time
-from collections.abc import Callable
 
 from ..llm_config import LLMConfig
 from .claude_code_program import ClaudeCodeProgram
@@ -29,15 +28,19 @@ _REQUEST_STATUSES = (400, 413)
 class ClaudeCode:
     """A `ChatClient` that has Claude Code answer the chat requests of an `LLM`."""
 
-    def __init__(self, config: LLMConfig, deadline: Callable[[], float] | None = None):
-        """`deadline` is as for `LLM`."""
+    def __init__(self, config: LLMConfig, waits: WaitLimits):
+        """`waits` times the requests (as "claude <purpose>")."""
         self.config = config
-        self.waits = WaitLimits(deadline)
+        self.waits = waits
         self._program = ClaudeCodeProgram(config.claude_directory)
 
-    def chat(self, system: str, user: str, purpose: str, thinking: bool) -> str:
+    @property
+    def local_model(self) -> str:
+        return ""
+
+    def chat(self, system: str, user: str, json_mode: bool, purpose: str, thinking: bool) -> str:
         """Claude's answer. `thinking` requests (the rare profile rewrites) go to
-        `claude_profile_model`."""
+        `claude_profile_model`. `json_mode` is left to the prompt, which asks for JSON."""
         program = self._command()
         command = [
             program, "--print", "--output-format", "json",
@@ -70,10 +73,6 @@ class ClaudeCode:
         if self.config.claude_command:
             return self.config.claude_command
         return str(self._program.ensure() if self.config.pull_models else self._program.path)
-
-    def slowest_waits(self) -> dict[str, float]:
-        """The longest time taken so far by each kind of request, in seconds (a copy)."""
-        return self.waits.slowest()
 
     def update(self) -> None:
         """Fetch or update our own copy of Claude Code, if that is the one in use."""

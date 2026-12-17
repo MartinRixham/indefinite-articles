@@ -1,161 +1,42 @@
-"""Minimal client for an OpenAI-compatible chat completions endpoint.
+"""The client the pipeline uses for chat requests and embeddings.
 
-Works with Ollama (http://127.0.0.1:11434/v1) and llama.cpp's llama-server
-(http://127.0.0.1:8080/v1), both of which are packaged in Fedora.
+Chat requests go to the chat client of the configured provider (see `provider.py`).
+Embeddings go to the local OpenAI-compatible server at `base_url`: Ollama
+(http://127.0.0.1:11434/v1) or llama.cpp's llama-server (http://127.0.0.1:8080/v1), both
+of which are packaged in Fedora.
 """
 
-import http.client
 import json
 import logging
 import re
 import time
-import urllib.parse
 import urllib.request
-from collections.abc import Callable
-from typing import Any, Protocol
+from typing import Any
 
 from ..llm_config import LLMConfig
+from .chat_client import ChatClient
+from .endpoint import Endpoint
 from .errors import LLMError, LLMUnavailable
-from .sent_request import SentRequest
 from .wait_limits import WaitLimits
 
 log = logging.getLogger(__name__)
 
 PULL_PROGRESS_SECONDS = 30.0  # how often to log the progress of a model download
 
-# A reasoning model's thoughts, when the server leaves them in the answer text.
-_THINK_BLOCK = re.compile(r"<think>.*?</think>\s*", re.DOTALL)
-
-
-class ChatClient(Protocol):
-    """Answers chat requests in place of the local server; see `LLM`."""
-
-    def chat(self, system: str, user: str, purpose: str, thinking: bool) -> str:
-        """The model's answer; the arguments are as for `LLM.chat`."""
-        ...
-
-    def slowest_waits(self) -> dict[str, float]:
-        """As `LLM.slowest_waits`, for this client's own requests."""
-        ...
-
-    def update(self) -> None:
-        """Fetch or update whatever the client needs to run. Called at start-up."""
-        ...
-
 
 class LLM:
-    def __init__(self, config: LLMConfig, deadline: Callable[[], float] | None = None,
-                 chat_client: ChatClient | None = None):
-        """`deadline`, if given, returns the epoch time by which every request must
-        finish (the service passes the next digest time). Chat requests are delegated to
-        `chat_client` if there is one; embeddings always go to the local server."""
+    def __init__(self, config: LLMConfig, waits: WaitLimits, chat_client: ChatClient):
+        """Chat requests go to `chat_client`, embeddings and Ollama's own requests to the
+        local server at `base_url`; both are timed with `waits`. Use `provider.create_llm`
+        to build one."""
         self.config = config
-        self.waits = WaitLimits(deadline)
+        self.waits = waits
         self.chat_client = chat_client
+        self.endpoint = Endpoint(config.base_url, config.api_key, waits)
 
     def slowest_waits(self) -> dict[str, float]:
         """The longest silence seen so far for each kind of wait, in seconds (a copy)."""
-        return self.waits.slowest() | (self.chat_client.slowest_waits() if self.chat_client else {})
-
-    # -- transport -----------------------------------------------------------------
-    def _send(self, path: str, body: dict, kind: str, native: bool = False) -> SentRequest:
-        """POST `body` and wait for the response headers. `native` requests go to
-        Ollama's own API, at the server root rather than under /v1."""
-        parts = urllib.parse.urlsplit(self.config.base_url)
-        if not parts.hostname:
-            raise LLMError(f"base_url has no host: {self.config.base_url!r}")
-        base_path = parts.path.removesuffix("/v1") if native else parts.path
-        cls = http.client.HTTPSConnection if parts.scheme == "https" else http.client.HTTPConnection
-        limit = self.waits.limit(kind)
-        connection = cls(parts.hostname, parts.port, timeout=limit.seconds)
-        headers = {"Content-Type": "application/json"}
-        if self.config.api_key:
-            headers["Authorization"] = f"Bearer {self.config.api_key}"
-        try:
-            connection.request("POST", base_path + path, body=json.dumps(body).encode(), headers=headers)
-            # Our own reference: http.client drops connection.sock when the server will close.
-            stream_socket = connection.sock
-            response = connection.getresponse()
-        except TimeoutError:
-            connection.close()
-            raise self.waits.stalled(kind, limit) from None
-        except OSError as error:
-            connection.close()
-            raise LLMUnavailable(f"cannot reach LLM at {self.config.base_url}: {error}") from None
-        if response.status >= 400:
-            detail = response.read(500).decode(errors="replace")
-            connection.close()
-            raise LLMError(f"LLM HTTP {response.status}: {detail}")
-        return SentRequest(connection, stream_socket, response, limit)
-
-    def _post(self, path: str, body: dict, kind: str) -> dict:
-        """POST and read a whole JSON response (no progress to watch until it's done)."""
-        started = time.monotonic()
-        sent = self._send(path, body, kind)
-        try:
-            data = json.loads(sent.response.read())
-        except TimeoutError:
-            raise self.waits.stalled(kind, sent.limit) from None
-        except OSError as error:
-            raise LLMUnavailable(f"connection to LLM lost: {error}") from None
-        except ValueError:
-            raise LLMError("LLM returned invalid JSON") from None
-        finally:
-            sent.close()
-        self.waits.observe(kind, time.monotonic() - started)
-        return data
-
-    def _stream(self, path: str, body: dict, purpose: str) -> str:
-        """POST a streaming chat request and return the generated text.
-
-        The wait for the first token (prompt processing, maybe loading the model) and
-        the gaps between tokens are timed separately, as "first <purpose>" and "gap".
-        The first-token wait is learned per purpose because it grows with the prompt:
-        a long scoring prompt can take many times longer than a short one, so a limit
-        learned from short prompts would cut it off. The gap between tokens doesn't
-        depend on the prompt, so it is shared."""
-        started = time.monotonic()
-        kind = f"first {purpose}"
-        sent = self._send(path, {**body, "stream": True}, kind)
-        response, limit = sent.response, sent.limit
-        try:
-            if "text/event-stream" not in (response.getheader("Content-Type") or ""):
-                data = json.loads(response.read())  # server ignored "stream"
-                self.waits.observe(kind, time.monotonic() - started)
-                return _message_text(data)
-            parts, last = [], started
-            while True:
-                line = response.readline()
-                if not line:  # closed before [DONE]: don't pass on a cut-off answer
-                    raise LLMUnavailable("LLM closed the connection mid-answer")
-                line = line.strip()
-                if not line.startswith(b"data:"):
-                    continue  # blank separators and ": keep-alive" comments
-                now = time.monotonic()
-                self.waits.observe(kind, now - last)
-                last = now
-                kind = "gap"
-                limit = self.waits.limit(kind)
-                sent.stream_socket.settimeout(limit.seconds)
-                payload = line[5:].strip()
-                if payload == b"[DONE]":
-                    break
-                event = json.loads(payload)
-                if "error" in event:
-                    raise LLMError(f"LLM error: {str(event['error'])[:300]}")
-                try:
-                    parts.append(event["choices"][0]["delta"].get("content") or "")
-                except (KeyError, IndexError, TypeError, AttributeError):
-                    pass  # e.g. a final usage-only event
-            return "".join(parts)
-        except TimeoutError:
-            raise self.waits.stalled(kind, limit) from None
-        except OSError as error:
-            raise LLMUnavailable(f"connection to LLM lost: {error}") from None
-        except ValueError:
-            raise LLMError("LLM returned invalid JSON") from None
-        finally:
-            sent.close()
+        return self.waits.slowest()
 
     def embed(self, texts: list[str], purpose: str = "texts") -> list[list[float]]:
         """Embedding vectors for `texts`, using the configured embedding model.
@@ -164,7 +45,7 @@ class LLM:
         requests: a batch of articles takes far longer than a few short phrases."""
         if not self.config.embedding_model:
             raise LLMError("no embedding_model configured")
-        data = self._post("/embeddings", {
+        data = self.endpoint.post("/embeddings", {
             "model": self.config.embedding_model,
             "input": [self.config.embedding_prefix + text for text in texts],
         }, f"embed {purpose}")
@@ -182,37 +63,9 @@ class LLM:
         """The model's answer. `purpose` names the kind of request, so that its
         first-token timeout is learned from requests with prompts of similar size.
         `thinking` lets a reasoning model (qwen3 and the like) think before answering;
-        only the answer is returned. `json_mode` has the local server enforce JSON; a
-        `chat_client` relies on the prompt asking for it."""
-        if self.chat_client:
-            return self.chat_client.chat(system, user, purpose, thinking)
-        body: dict[str, Any] = {
-            "model": self.config.model,
-            "messages": [
-                {"role": "system", "content": system},
-                {"role": "user", "content": user},
-            ],
-            "temperature": self.config.temperature,
-        }
-        if thinking:
-            # Ollama: no reasoning_effort leaves thinking at the model's default, which is
-            # on for reasoning models, and asking for it outright fails on models without
-            # it. llama.cpp: enable_thinking. The thoughts stream separately from the
-            # answer and still count as progress for the stall timeout.
-            body["chat_template_kwargs"] = {"enable_thinking": True}
-        else:
-            # No thinking: it makes every request many times slower and uses up context,
-            # for little gain at rating articles. The first field is for Ollama, the
-            # second for llama.cpp; other models ignore both.
-            body["reasoning_effort"] = "none"
-            body["chat_template_kwargs"] = {"enable_thinking": False}
-        if json_mode:
-            body["response_format"] = {"type": "json_object"}
-        text = self._stream("/chat/completions", body, purpose)
-        if thinking:
-            # A server that doesn't separate the thoughts leaves them in the answer.
-            text = _THINK_BLOCK.sub("", text)
-        return text
+        only the answer is returned. `json_mode` asks for JSON; a chat client that can't
+        enforce it relies on the prompt asking for it."""
+        return self.chat_client.chat(system, user, json_mode, purpose, thinking)
 
     def chat_json(self, system: str, user: str, purpose: str = "chat") -> Any:
         text = self.chat(system, user, json_mode=True, purpose=purpose)
@@ -233,19 +86,19 @@ class LLM:
 
     def on_cpu_only(self) -> bool:
         """True if Ollama has the chat model loaded with nothing in GPU memory."""
-        if self.chat_client:
+        if not self.chat_client.local_model:
             return False  # the chat model doesn't run here
         try:
             models = self._ollama_models("/api/ps")
         except Exception:  # not Ollama (e.g. llama.cpp) or unreachable: can't tell
             return False
-        names = {self.config.model, self.config.model + ":latest"}
+        names = {self.chat_client.local_model, self.chat_client.local_model + ":latest"}
         return any(model.get("name") in names and not model.get("size_vram") for model in models)
 
     def local_models(self) -> list[str]:
         """The configured models that the local server runs."""
-        chat_model = "" if self.chat_client else self.config.model
-        return list(dict.fromkeys(name for name in (chat_model, self.config.embedding_model) if name))
+        names = (self.chat_client.local_model, self.config.embedding_model)
+        return list(dict.fromkeys(name for name in names if name))
 
     def missing_models(self) -> list[str] | None:
         """The models from `local_models` that Ollama hasn't downloaded,
@@ -258,10 +111,9 @@ class LLM:
 
     def pull_missing_models(self) -> None:
         """Have Ollama download any configured model it doesn't have yet. Does nothing
-        when the server isn't Ollama. Also updates the `chat_client`, if there is one.
+        when the server isn't Ollama. Also updates the `chat_client`.
         Raises LLMError if a download fails."""
-        if self.chat_client:
-            self.chat_client.update()
+        self.chat_client.update()
         for name in self.missing_models() or []:
             self.pull(name)
 
@@ -270,7 +122,7 @@ class LLM:
         log.info("Ollama doesn't have %s; downloading it", name)
         kind = "pull"
         started = time.monotonic()
-        sent = self._send("/api/pull", {"model": name}, kind, native=True)
+        sent = self.endpoint.send("/api/pull", {"model": name}, kind, native=True)
         limit = sent.limit
         last, last_logged, last_status = started, started, ""
         try:
@@ -308,13 +160,6 @@ class LLM:
             raise LLMError("Ollama returned invalid JSON") from None
         finally:
             sent.close()
-
-
-def _message_text(data: dict) -> str:
-    try:
-        return data["choices"][0]["message"]["content"] or ""
-    except (KeyError, IndexError, TypeError):
-        raise LLMError(f"unexpected LLM response: {str(data)[:300]}") from None
 
 
 def _extract_json(text: str):

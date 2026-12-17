@@ -15,7 +15,7 @@ from .config_section import ConfigError
 from .fetching import extract, feeds
 from .fetching.parsed_feed import ParsedFeed
 from .language_model.errors import LLMError
-from .language_model.provider import create_llm
+from .language_model.provider import chat_label, create_llm
 from .mail import inbox, mailer, reply_handling
 from .ranking import ranker
 from .ranking.rating_queue import rating_queue
@@ -48,7 +48,7 @@ def _command_run(config: Config, args: argparse.Namespace):
         except LLMError as error:
             logging.error("cannot start: %s", error)
             return 1  # systemd retries; Ollama resumes the download
-    if config.llm.require_gpu and not config.llm.uses_claude_code:
+    if config.llm.require_gpu and llm.chat_client.local_model:
         try:
             llm.ping()  # makes Ollama load the model
         except LLMError as error:
@@ -56,7 +56,7 @@ def _command_run(config: Config, args: argparse.Namespace):
             return 1  # systemd retries
         if llm.on_cpu_only():
             logging.error("cannot start: %s is running on the CPU (no compatible GPU);"
-                          " set require_gpu = false in [llm] to allow this", config.llm.model)
+                          " set require_gpu = false in [llm] to allow this", llm.chat_client.local_model)
             return 78  # RestartPreventExitStatus in the unit file
     Service(config).run()
     return 0
@@ -374,7 +374,7 @@ def _command_check(config: Config, args: argparse.Namespace):
     for problem in config.problems():
         print(f"[warn] config: {problem}")
     try:
-        print(f"[ok]   LLM {config.llm.chat_label}: {create_llm(config.llm).ping().strip()[:40]!r}")
+        print(f"[ok]   LLM {chat_label(config.llm)}: {create_llm(config.llm).ping().strip()[:40]!r}")
     except LLMError as error:
         ok = False
         print(f"[FAIL] LLM: {error}")

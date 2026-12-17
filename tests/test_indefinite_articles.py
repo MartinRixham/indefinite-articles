@@ -16,6 +16,7 @@ from indefinite_articles.fetching import extract, feeds
 from indefinite_articles.fetching.parsed_feed import ParsedFeed
 from indefinite_articles.language_model.errors import LLMError
 from indefinite_articles.language_model.llm import LLM
+from indefinite_articles.language_model.provider import create_llm
 from indefinite_articles.mail import mailer, replies, reply_handling
 from indefinite_articles.ranking import ranker
 from indefinite_articles.sections.article_section import ArticleSettings
@@ -127,7 +128,7 @@ class EndToEndTests(unittest.TestCase):
         self.config.fetch_full_articles = False
         self.database = Database(":memory:")
         self.addCleanup(self.database.close)
-        self.llm = LLM(self.config.llm)
+        self.llm = create_llm(self.config.llm)
 
     def _load_articles(self, score: bool = True):
         for data in (RSS, ATOM):
@@ -286,11 +287,12 @@ class EndToEndTests(unittest.TestCase):
         self.assertNotIn("-- debug --", mailer.part_text(message))
 
     def test_on_cpu_only(self):
-        self.llm.config.model = "qwen3:14b"  # the one FakeLLM says is loaded
-        self.assertFalse(self.llm.on_cpu_only())
+        self.config.llm.model = "qwen3:14b"  # the one FakeLLM says is loaded
+        llm = create_llm(self.config.llm)
+        self.assertFalse(llm.on_cpu_only())
         FakeLLM.size_vram = 0
         try:
-            self.assertTrue(self.llm.on_cpu_only())
+            self.assertTrue(llm.on_cpu_only())
         finally:
             FakeLLM.size_vram = 1
 
@@ -368,7 +370,7 @@ class EndToEndTests(unittest.TestCase):
             self.assertEqual(len(FakeLLM.requests) - before, 1)  # gave up after the first article
 
     def test_llm_deadline(self):
-        llm = LLM(self.config.llm, deadline=lambda: 2e9)
+        llm = create_llm(self.config.llm, deadline=lambda: 2e9)
         self.assertEqual(llm.ping().strip(), self.llm.ping().strip())
         llm.waits.deadline = lambda: 0
         with self.assertRaisesRegex(LLMError, "next digest"):

@@ -10,7 +10,7 @@ from indefinite_articles.config import Config
 from indefinite_articles.fetching.entry import Entry
 from indefinite_articles.language_model.assistant import MAX_PHRASES, ArticleScore, Assistant
 from indefinite_articles.language_model.errors import LLMError, LLMUnavailable
-from indefinite_articles.language_model.llm import LLM
+from indefinite_articles.language_model.provider import create_llm
 from indefinite_articles.mail.interpretation import Interpretation, Rating
 from indefinite_articles.storage.article import Article
 from indefinite_articles.storage.database import Database, PendingFeedback
@@ -33,7 +33,7 @@ class AssistantTests(unittest.TestCase):
     def setUp(self) -> None:
         config = Config()
         config.llm.base_url = f"http://127.0.0.1:{self.server.server_port}/v1"
-        self.assistant = Assistant(LLM(config.llm))
+        self.assistant = Assistant(create_llm(config.llm))
         FakeLLM.requests = []
 
     def _answering(self, answer: str) -> contextlib.AbstractContextManager[object]:
@@ -163,7 +163,7 @@ class AssistantTests(unittest.TestCase):
     def test_unavailable_llm(self) -> None:
         config = Config()
         config.llm.base_url = "http://127.0.0.1:9/v1"  # nothing listens on the discard port
-        assistant = Assistant(LLM(config.llm))
+        assistant = Assistant(create_llm(config.llm))
         with self.assertRaises(LLMUnavailable):
             assistant.score_article("", ITEMS[0])
 

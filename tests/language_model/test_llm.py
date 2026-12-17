@@ -9,7 +9,7 @@ from fake_llm import FakeLLM
 
 from indefinite_articles.llm_config import LLMConfig
 from indefinite_articles.language_model.errors import LLMError, LLMUnavailable
-from indefinite_articles.language_model.llm import LLM
+from indefinite_articles.language_model.provider import create_llm
 
 
 class Server(BaseHTTPRequestHandler):
@@ -65,7 +65,7 @@ class LLMTests(unittest.TestCase):
         Server.requests.clear()
         self.config = LLMConfig(base_url=f"http://127.0.0.1:{self.server.server_port}/v1", model="test-model",
                                 embedding_prefix="search: ")
-        self.llm = LLM(self.config)
+        self.llm = create_llm(self.config)
 
     def _reply(self, body: bytes, status: int = 200, content_type: str = "application/json"):
         Server.reply = (status, content_type, body)
@@ -98,7 +98,7 @@ class LLMTests(unittest.TestCase):
     def test_api_key_sent(self):
         self.config.api_key = "secret"
         self._stream(events(delta("OK")))
-        self.llm.ping()
+        create_llm(self.config).ping()
         self.assertEqual(Server.requests[-1][1]["Authorization"], "Bearer secret")
 
     def test_server_ignoring_stream(self):
@@ -145,7 +145,7 @@ class LLMTests(unittest.TestCase):
         with socket.socket() as unused:
             unused.bind(("127.0.0.1", 0))
             port = unused.getsockname()[1]
-        llm = LLM(LLMConfig(base_url=f"http://127.0.0.1:{port}/v1"))
+        llm = create_llm(LLMConfig(base_url=f"http://127.0.0.1:{port}/v1"))
         with self.assertRaisesRegex(LLMUnavailable, "cannot reach"):
             llm.ping()
         self.assertFalse(llm.on_cpu_only())  # can't tell, so don't refuse to start
@@ -197,14 +197,14 @@ class LLMTests(unittest.TestCase):
         self.assertEqual(Server.requests, [])  # nothing was POSTed
 
     def test_deadline_passed(self):
-        llm = LLM(self.config, deadline=lambda: 0)
+        llm = create_llm(self.config, deadline=lambda: 0)
         with self.assertRaisesRegex(LLMUnavailable, "next digest"):
             llm.embed(["x"])
         self.assertEqual(Server.requests, [])
 
     def test_deadline_cuts_a_slow_request(self):
         import time
-        llm = LLM(self.config, deadline=lambda: time.time() + 0.2)
+        llm = create_llm(self.config, deadline=lambda: time.time() + 0.2)
         original = Server._answer
         finished = threading.Event()
 
@@ -242,7 +242,7 @@ class PullTests(unittest.TestCase):
         cls.server.server_close()
 
     def setUp(self) -> None:
-        self.llm = LLM(LLMConfig(base_url=f"http://127.0.0.1:{self.server.server_port}/v1",
+        self.llm = create_llm(LLMConfig(base_url=f"http://127.0.0.1:{self.server.server_port}/v1",
                                  model="qwen3:14b", embedding_model="qwen3-embedding:0.6b"))
         for name, value in (("installed", ["qwen3:14b", "qwen3-embedding:0.6b"]), ("pulled", []),
                             ("pull_error", None)):

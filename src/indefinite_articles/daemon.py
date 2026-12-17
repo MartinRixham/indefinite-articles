@@ -11,6 +11,7 @@ from .config import Config
 from .fetching import extract, feeds
 from .language_model.errors import LLMError
 from .language_model.llm import LLM
+from .language_model.provider import chat_label
 from .language_model.wait_limits import stall_limit
 from .mail import mailer
 from .mail.digest import Digest
@@ -137,7 +138,7 @@ def _debug_report(config: Config, database: Database, items: list[ranker.DigestP
     timings = info.get("timings", {})
     lines = [
         f"version {__version__}, built {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
-        f"llm: {config.llm.chat_label}",
+        f"llm: {chat_label(config.llm)}",
         f"embeddings: {config.llm.embedding_model or 'disabled'}, {statistics['embedded']} stored",
         f"feeds: {len(config.feeds)} configured, {statistics['feeds_failing']} failing, {never} never fetched,"
         f" last success {_ago(last_ok)}",
