@@ -1,9 +1,11 @@
 import random
 import unittest
 
+from fake_llm import fake_embedding
 from indefinite_articles.config import Config
 from indefinite_articles.fetching.entry import Entry
-from indefinite_articles.ranking.rating_queue import rating_queue
+from indefinite_articles.ranking.rating_queue import rating_queue, search_queue
+from indefinite_articles.ranking.vectors import pack
 from indefinite_articles.storage.database import Database
 
 
@@ -50,3 +52,35 @@ class RatingQueueTests(unittest.TestCase):
         self._article("uncategorized")
         articles = list(rating_queue(self.config, self.database, random.Random(1), categories=["science"]))
         self.assertEqual({article.id for article in articles}, science)
+
+    def _embedded(self, title: str, category: str = "") -> int:
+        article_id = self._article(title, category=category)
+        self.database.set_embedding(article_id, pack(fake_embedding(title)))
+        self.database.connection.commit()
+        return article_id
+
+    def test_search_shows_the_closest_articles_first(self) -> None:
+        rust = self._embedded("rust borrow checker explained")
+        compiler = self._embedded("rust compiler release")
+        self._embedded("gardening in winter")
+        self._article("not embedded yet")
+        query = pack(fake_embedding("rust borrow checker"))
+        titles = [article.title for article in search_queue(self.config, self.database, query)]
+        self.assertEqual(titles[:2], ["rust borrow checker explained", "rust compiler release"])
+        self.assertEqual(len(titles), 3)
+        self.assertEqual([article.id for article in search_queue(self.config, self.database, query)][:2],
+                         [rust, compiler])
+
+    def test_search_leaves_out_rated_articles_and_other_categories(self) -> None:
+        rated = self._embedded("rust borrow checker")
+        self.database.add_feedback(rated, 1, "")
+        self._embedded("rust in science", category="Science")
+        self._embedded("rust in politics", category="Politics")
+        self.database.connection.commit()
+        query = pack(fake_embedding("rust"))
+        titles = [article.title for article in search_queue(self.config, self.database, query, ["science"])]
+        self.assertEqual(titles, ["rust in science"])
+
+    def test_search_ignores_vectors_of_another_size(self) -> None:
+        self._embedded("rust")
+        self.assertEqual(list(search_queue(self.config, self.database, pack([1.0, 0.0]))), [])

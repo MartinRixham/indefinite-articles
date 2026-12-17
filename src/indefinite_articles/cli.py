@@ -18,7 +18,8 @@ from .language_model.errors import LLMError
 from .language_model.provider import chat_label, create_llm
 from .mail import inbox, mailer, reply_handling
 from .ranking import ranker
-from .ranking.rating_queue import rating_queue
+from .ranking.rating_queue import rating_queue, search_queue
+from .ranking.vectors import pack
 from .sections import SECTIONS
 from .storage.article import Article
 from .storage.database import Database, SourceStatistics
@@ -270,9 +271,21 @@ def _command_rate(config: Config, args: argparse.Namespace):
             print(f"Unknown categor{'ies' if len(unknown) > 1 else 'y'}: {', '.join(unknown)}."
                   f" Known categories: {', '.join(known) or '(none)'}.", file=sys.stderr)
             return 2
+    query = None
+    if args.search:
+        if not config.llm.embedding_model:
+            print("--search needs an embedding_model in the config.", file=sys.stderr)
+            return 2
+        try:
+            query = pack(create_llm(config.llm).embed([args.search], purpose="search")[0])
+        except LLMError as error:
+            print(f"Couldn't embed the search text: {error}", file=sys.stderr)
+            return 1
     with Database(config.database) as database:
-        likes, dislikes = _rate_session(database, rating_queue(config, database, categories=args.category or ()),
-                                         input, args.count,
+        categories = args.category or ()
+        articles = (rating_queue(config, database, categories=categories) if query is None
+                    else search_queue(config, database, query, categories))
+        likes, dislikes = _rate_session(database, articles, input, args.count,
                                          lambda article: _show_full_text(config, article))
         print(f"\n{likes} like{'s' * (likes != 1)} and {dislikes} dislike{'s' * (dislikes != 1)} recorded.")
         if likes or dislikes:
@@ -449,6 +462,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("-n", "--count", type=int, default=0, metavar="N", help="stop after N articles")
     parser.add_argument("--category", action="append", metavar="NAME",
                         help="only articles from feeds in this category (repeatable; see feeds --categories)")
+    parser.add_argument("-s", "--search", metavar="TEXT",
+                        help="show the articles closest in meaning to TEXT first, instead of a random order")
     parser.set_defaults(handler=_command_rate)
     parser = subparsers.add_parser("profile", help="show, edit or replace the reader profile")
     parser.add_argument("--history", action="store_true")

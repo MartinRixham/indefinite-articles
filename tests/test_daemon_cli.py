@@ -7,6 +7,7 @@ from email.message import EmailMessage
 from pathlib import Path
 from unittest import mock
 
+from fake_llm import fake_embedding
 from indefinite_articles import cli, daemon
 from indefinite_articles.config import Config
 from indefinite_articles.fetching import apple_podcasts, extract, feeds
@@ -18,6 +19,7 @@ from indefinite_articles.language_model.llm import LLM
 from indefinite_articles.language_model.provider import create_llm
 from indefinite_articles.mail import mailer
 from indefinite_articles.ranking import embed, ranker
+from indefinite_articles.ranking.vectors import pack
 from indefinite_articles.sections.article_section import ArticleSettings
 from indefinite_articles.sections.podcast_section import PodcastSettings
 from indefinite_articles.service import Service
@@ -213,6 +215,35 @@ class CommandLineTests(unittest.TestCase):
         code, _, error = self._run("rate", "--category", "Gardening")
         self.assertEqual(code, 2)
         self.assertIn("Unknown category: Gardening. Known categories: Tech.", error)
+
+    def test_rate_search_shows_the_closest_articles_first(self) -> None:
+        database = self._database()
+        for title in ("Gardening in winter", "Rust borrow checker", "Rust release notes"):
+            database.add_article(Entry(f"https://e/{title}", title, "", None), "S")
+            article_id = database.connection.execute("SELECT id FROM articles WHERE title=?", (title,)).fetchone()[0]
+            database.set_embedding(article_id, pack(fake_embedding(title)))
+        database.connection.commit()
+        llm = mock.Mock(spec=LLM)
+        llm.embed.return_value = [fake_embedding("Rust borrow checker")]
+        answers = iter(["+", "q"])
+        with mock.patch.object(cli, "create_llm", return_value=llm), \
+             mock.patch("builtins.input", lambda prompt: next(answers)):
+            code, out, _ = self._run("rate", "--search", "Rust borrow checker")
+        self.assertEqual(code, 0)
+        llm.embed.assert_called_once_with(["Rust borrow checker"], purpose="search")
+        self.assertIn("Rust borrow checker", out)
+        self.assertNotIn("Gardening", out)
+        rated = database.connection.execute(
+            "SELECT a.title FROM feedback f JOIN articles a ON a.id = f.article_id").fetchall()
+        self.assertEqual([row[0] for row in rated], ["Rust borrow checker"])
+
+    def test_rate_search_fails_cleanly_when_embedding_fails(self) -> None:
+        llm = mock.Mock(spec=LLM)
+        llm.embed.side_effect = LLMUnavailable("connection refused")
+        with mock.patch.object(cli, "create_llm", return_value=llm):
+            code, _, error = self._run("rate", "--search", "Rust")
+        self.assertEqual(code, 1)
+        self.assertIn("Couldn't embed the search text: connection refused", error)
 
     def test_rate_reads_the_full_text_then_asks_again(self) -> None:
         database = self._database()
