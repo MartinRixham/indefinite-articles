@@ -1,5 +1,5 @@
 Name:           indefinite-articles
-Version:        0.5.5
+Version:        0.5.6
 Release:        1%{?dist}
 Summary:        Daily article recommendations by email, trained on your replies with a local LLM
 
@@ -72,6 +72,11 @@ install -dm 0750 %{buildroot}%{_sharedstatedir}/indefinite-articles
 %dir %attr(0750,indefinite-articles,indefinite-articles) %{_sharedstatedir}/indefinite-articles
 
 %changelog
+* Thu Dec 17 2026 Martin Rixham <martin.rixham@gmail.com> - 0.5.6
+- indefinite-articles rate --search TEXT: rate articles in order of similarity
+  to TEXT
+- Remove about 75 default feeds that cover only local news
+
 * Thu Dec 17 2026 Martin Rixham <martin.rixham@gmail.com> - 0.5.5
 - Pluggable inference providers: chat requests go through a provider's chat
   client, embeddings still to the local server
