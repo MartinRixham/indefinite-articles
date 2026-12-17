@@ -1,5 +1,5 @@
 Name:           indefinite-articles
-Version:        0.5.3
+Version:        0.5.4
 Release:        1%{?dist}
 Summary:        Daily article recommendations by email, trained on your replies with a local LLM
 
@@ -72,6 +72,10 @@ install -dm 0750 %{buildroot}%{_sharedstatedir}/indefinite-articles
 %dir %attr(0750,indefinite-articles,indefinite-articles) %{_sharedstatedir}/indefinite-articles
 
 %changelog
+* Thu Dec 17 2026 Martin Rixham <martin.rixham@gmail.com> - 0.5.4
+- About 770 more default feeds: English-language sources from more countries and
+  more foreign-language sources
+
 * Sun Dec 13 2026 Martin Rixham <martin.rixham@gmail.com> - 0.5.3
 - Live streams, recordings of them and videos under 10 minutes are left out of the
   digest (live_videos, min_video_minutes)
