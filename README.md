@@ -291,6 +291,7 @@ Run these as the service user so they can use its database: `sudo -u indefinite-
 | `indefinite-articles profile [--history] [--edit] [--set TEXT]` | show, review, edit (in `$VISUAL`/`$EDITOR`) or replace the learned profile |
 | `indefinite-articles status` | database statistics |
 | `indefinite-articles feeds [--broken] [--categories]` | feed health: articles per week, your likes, errors |
+| `indefinite-articles volume` | average number of new articles to embed fetched in each hour of the day, over the last 30 days (leaves out those already older than `max_article_age_days`) |
 | `indefinite-articles extract URL` | show the article text the LLM would see for a page |
 
 ## Notes

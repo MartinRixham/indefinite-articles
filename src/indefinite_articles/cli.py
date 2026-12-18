@@ -382,6 +382,22 @@ def _command_status(config: Config, args: argparse.Namespace):
         return 0
 
 
+def _command_volume(config: Config, args: argparse.Namespace):
+    """Show the average number of new articles to embed that are fetched in each hour of the day."""
+    with Database(config.database) as database:
+        volume = database.hourly_volume(config.max_article_age_days)
+    if not volume.days:
+        print("less than a day of feed history; try again later", file=sys.stderr)
+        return 1
+    busiest = max(volume.averages)
+    for hour, average in enumerate(volume.averages):
+        bar = "#" * round(40 * average / busiest) if busiest else ""
+        print(f"{hour:02}:00  {average:7.1f}  {bar}".rstrip())
+    print(f"-- {sum(volume.averages):.1f} new articles to embed a day, averaged over {volume.days}"
+          f" {'day' if volume.days == 1 else 'days'} (local time)")
+    return 0
+
+
 def _command_check(config: Config, args: argparse.Namespace):
     ok = True
     for problem in config.problems():
@@ -472,6 +488,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     actions.add_argument("--edit", action="store_true", help="edit the profile in $VISUAL or $EDITOR")
     parser.set_defaults(handler=_command_profile)
     subparsers.add_parser("status", help="show database statistics").set_defaults(handler=_command_status)
+    subparsers.add_parser("volume", help="show the average number of new articles to embed per hour of the day"
+                          ).set_defaults(handler=_command_volume)
     parser = subparsers.add_parser("extract", help="show the article text extracted from a URL")
     parser.add_argument("url")
     parser.set_defaults(handler=_command_extract)

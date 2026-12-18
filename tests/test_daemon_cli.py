@@ -344,6 +344,20 @@ class CommandLineTests(unittest.TestCase):
         database.connection.commit()
         self.assertRegex(self._run("status")[1], r"embedded\s+0\nunembedded\s+1\n")
 
+    def test_volume(self) -> None:
+        self.assertEqual(self._run("volume")[0], 1)  # no history yet
+        database = self._database()
+        for index in range(4):
+            database.add_article(Entry(f"https://e/{index}", f"Article {index}", "", None), "Feed A")
+        database.connection.execute("UPDATE articles SET fetched_at = fetched_at - 2.5 * 86400 WHERE id = 1")
+        database.connection.execute("UPDATE articles SET fetched_at = fetched_at - 86400 WHERE id > 1")
+        database.connection.commit()
+        code, out, _ = self._run("volume")
+        self.assertEqual(code, 0)
+        self.assertEqual(len(out.splitlines()), 25)
+        self.assertRegex(out, r"\d\d:00 +1\.5  #{40}\n")
+        self.assertIn("-- 1.5 new articles to embed a day, averaged over 2 days", out)
+
     def test_feeds(self):
         database = self._database()
         database.feed_failed("https://feed/b", "HTTPError: 404", 3600)

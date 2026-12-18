@@ -44,6 +44,17 @@ class PendingFeedback:
     feedback: list[sqlite3.Row]
     comments: list[sqlite3.Row]
 
+
+@dataclass(frozen=True)
+class HourlyVolume:
+    """The average number of new articles to embed that are fetched in each hour of the day
+    (local time, 0 to 23)."""
+    days: int                # how many days the averages cover; 0 without a full day of data
+    averages: list[float]
+
+
+KEEP_DAYS = 30  # how long articles that were neither sent nor rated are kept
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS articles (
     id INTEGER PRIMARY KEY,
@@ -417,6 +428,27 @@ class Database:
             "SELECT source, COUNT(*) FROM articles WHERE fetched_at >= ? GROUP BY source",
             (cutoff,))}
 
+    def hourly_volume(self, max_age_days: int, max_days: int = KEEP_DAYS) -> HourlyVolume:
+        """Average new articles to embed per hour of the day, over the last `max_days` whole days
+        or since the first fetch if that is more recent.
+
+        Articles count in the hour they were fetched, as the ranking round that embeds them
+        follows the fetch. Those already older than `max_age_days` by then don't count, since
+        `unembedded` leaves them out. `prune` deletes older articles, so `max_days` is at most
+        `KEEP_DAYS`.
+        """
+        now = time.time()
+        first_fetch = self.connection.execute("SELECT MIN(fetched_at) FROM articles").fetchone()[0]
+        days = min(max_days, KEEP_DAYS, int((now - first_fetch) // 86400)) if first_fetch is not None else 0
+        if days < 1:
+            return HourlyVolume(0, [0.0] * 24)
+        counts = {row["hour"]: row["items"] for row in self.connection.execute(
+            "SELECT CAST(strftime('%H', fetched_at, 'unixepoch', 'localtime') AS INTEGER) AS hour, "
+            "COUNT(*) AS items FROM articles WHERE fetched_at >= ? AND fetched_at < ? "
+            "AND COALESCE(published, fetched_at) >= fetched_at - ? GROUP BY hour",
+            (now - days * 86400, now, max_age_days * 86400))}
+        return HourlyVolume(days, [counts.get(hour, 0) / days for hour in range(24)])
+
     def set_content(self, content: "ArticleContent") -> None:
         self.connection.execute(
             "UPDATE articles SET content=?, content_status=? WHERE id=?",
@@ -444,7 +476,7 @@ class Database:
         ).fetchall()
         return {row["source"]: SourceStatistics(row["likes"] or 0, row["dislikes"] or 0) for row in rows}
 
-    def prune(self, keep_days: int = 30) -> int:
+    def prune(self, keep_days: int = KEEP_DAYS) -> int:
         """Clear out data older than `keep_days` that nothing uses any more; returns the articles deleted.
 
         Old articles that were neither sent nor rated are deleted. The rest stay, since replies

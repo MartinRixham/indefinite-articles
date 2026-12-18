@@ -1,5 +1,7 @@
 import time
 import unittest
+from datetime import datetime
+from unittest import mock
 
 from indefinite_articles.fetching.entry import Entry
 from indefinite_articles.fetching.extract import ArticleContent
@@ -90,6 +92,35 @@ class DatabaseTests(unittest.TestCase):
         self._article("https://a/2", source="A")
         self._age(self._article("https://b/1", source="B"), 10)
         self.assertEqual(self.database.articles_per_source(7), {"A": 2})
+
+    def test_hourly_volume(self) -> None:
+        now = datetime(2026, 6, 20, 12, 30).timestamp()
+        nine = datetime(2026, 6, 20, 9, 15).timestamp()
+        # (published, fetched) of each item; the first fetch was 10.5 days ago
+        items = [(None, now - 10.5 * DAY),                # before the window of whole days
+                 (nine - 5 * 3600, nine),                 # counts when fetched, not when published
+                 (nine - 4 * DAY, nine - 2 * DAY),        # within the age limit when fetched, though not now
+                 (None, nine - DAY),
+                 (nine - 4 * DAY, nine),                  # too old to embed when fetched
+                 (now + DAY, nine + 5 * 3600 - 2 * DAY)]  # dated in the future
+        for index, (published, fetched) in enumerate(items):
+            article_id = self._article(f"https://a/{index}", published=published)
+            self.database.connection.execute("UPDATE articles SET fetched_at=? WHERE id=?", (fetched, article_id))
+        with mock.patch("indefinite_articles.storage.database.time.time", return_value=now):
+            volume = self.database.hourly_volume(3)
+            self.assertEqual(self.database.hourly_volume(3, max_days=1).averages[9], 1)
+        self.assertEqual(volume.days, 10)
+        self.assertEqual({hour: average for hour, average in enumerate(volume.averages) if average},
+                         {9: 0.3, 14: 0.1})
+
+    def test_hourly_volume_covers_at_most_what_prune_keeps(self) -> None:
+        self._age(self._article("https://a"), 100)
+        self.assertEqual(self.database.hourly_volume(3, max_days=90).days, 30)
+
+    def test_hourly_volume_needs_a_full_day(self) -> None:
+        self.assertEqual(self.database.hourly_volume(3).days, 0)
+        self._article("https://a")
+        self.assertEqual(self.database.hourly_volume(3).days, 0)
 
     # -- embeddings and pre-filter --------------------------------------------
     def test_unembedded(self):
