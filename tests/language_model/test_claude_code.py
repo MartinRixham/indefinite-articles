@@ -21,8 +21,10 @@ from indefinite_articles.llm_config import PROVIDER_NAMES
 STAND_IN = """#!{python}
 import json, os, pathlib, sys, time
 directory = pathlib.Path({directory!r})
+system_file = pathlib.Path(sys.argv[sys.argv.index("--system-prompt-file") + 1])
 (directory / "call.json").write_text(json.dumps({{
-    "arguments": sys.argv[1:], "prompt": sys.stdin.read(), "environment": dict(os.environ)}}))
+    "arguments": sys.argv[1:], "prompt": sys.stdin.read(), "environment": dict(os.environ),
+    "system": system_file.read_text(encoding="utf-8"), "system_mode": system_file.stat().st_mode & 0o777}}))
 reply = json.loads((directory / "reply.json").read_text())
 time.sleep(reply["delay"])
 print(reply["output"])
@@ -64,10 +66,12 @@ class ClaudeCodeTests(unittest.TestCase):
     def test_chat(self) -> None:
         self._reply({"is_error": False, "stop_reason": "end_turn", "result": '```json\n{"score": 7}\n```'})
         with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "billed", "ANTHROPIC_AUTH_TOKEN": "billed"}):
-            self.assertEqual(self.llm.chat_json("Rate it.", "Article — é", purpose="score"), {"score": 7})
+            self.assertEqual(self.llm.chat_json("Rate it — é.", "Article — é", purpose="score"), {"score": 7})
         call = self._call()
         self.assertEqual(call["prompt"], "Article — é")
-        self.assertEqual(self._option("--system-prompt"), "Rate it.")
+        self.assertEqual(call["system"], "Rate it — é.")
+        self.assertEqual(call["system_mode"], 0o600)  # it holds the reader's profile
+        self.assertFalse(Path(self._option("--system-prompt-file")).exists())
         self.assertEqual(self._option("--model"), "claude-haiku-5-5")
         self.assertEqual(self._option("--tools"), "")  # article text must not be able to run anything
         self.assertEqual(call["environment"]["CLAUDE_CODE_OAUTH_TOKEN"], "token")
@@ -80,6 +84,32 @@ class ClaudeCodeTests(unittest.TestCase):
         self._reply({"is_error": False, "result": "- Likes Rust"})
         self.assertEqual(self.llm.chat("system", "user", thinking=True), "- Likes Rust")
         self.assertEqual(self._option("--model"), "claude-opus-5-5")
+        self.assertNotIn("CLAUDE_CODE_EXTRA_BODY", self._call()["environment"])
+
+    def test_thinking_is_turned_off_for_haiku_only(self) -> None:
+        self._reply({"is_error": False, "result": "OK"})
+        self.llm.chat("system", "user")
+        self.assertEqual(json.loads(self._call()["environment"]["CLAUDE_CODE_EXTRA_BODY"]),
+                         {"thinking": {"type": "disabled"}})
+        self.config.claude_model = "claude-sonnet-5-5"  # rejects the setting
+        self.llm.chat("system", "user")
+        self.assertNotIn("CLAUDE_CODE_EXTRA_BODY", self._call()["environment"])
+
+    def test_unexpected_thinking_is_logged(self) -> None:
+        logger = "indefinite_articles.language_model.claude_code"
+        for thinking_tokens in (0, 30):
+            self._reply({"is_error": False, "result": "OK",
+                         "usage": {"output_tokens_details": {"thinking_tokens": thinking_tokens}}})
+            with self.subTest(thinking_tokens=thinking_tokens):
+                if thinking_tokens:
+                    with self.assertLogs(logger, "WARNING") as logs:
+                        self.llm.chat("system", "user")
+                    self.assertIn("30 thinking tokens", logs.output[0])
+                else:
+                    with self.assertNoLogs(logger, "WARNING"):
+                        self.llm.chat("system", "user")
+        with self.assertNoLogs(logger, "WARNING"):
+            self.llm.chat("system", "user", thinking=True)
 
     def test_failures_that_would_repeat_are_unavailable(self) -> None:
         for output, errors in (({"is_error": True, "api_error_status": 401, "result": "Invalid bearer token"}, ""),

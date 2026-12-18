@@ -198,11 +198,12 @@ class RankerTests(unittest.TestCase):
         self.database.connection.commit()
 
     def _score_all(self, *answers: object) -> list[str]:
-        """Score the candidates, the LLM giving `answers` in turn; returns the prompts it was sent."""
+        """Score the candidates, the LLM giving `answers` in turn; returns the prompts it was sent,
+        each the system prompt followed by the user message."""
         llm = mock.Mock(spec=LLM)
         llm.chat_json.side_effect = answers
         ranker.score_candidates(self.config, self.database, llm)
-        return [call.args[1] for call in llm.chat_json.call_args_list]
+        return ["\n\n".join(call.args[:2]) for call in llm.chat_json.call_args_list]
 
     def test_prompts_share_prefix_and_describe_each_article(self):
         self.config.article_chars = 20
@@ -213,7 +214,7 @@ class RankerTests(unittest.TestCase):
         prefixes = {prompt.split("Article to rate:")[0] for prompt in prompts}
         self.assertEqual(len(prefixes), 1)  # the LLM server can reuse its KV cache
         prefix = prefixes.pop()
-        self.assertTrue(prefix.startswith(f"Reader profile:\n{ranker.DEFAULT_PROFILE}\n\nArticles the reader"))
+        self.assertIn(f"\n\nReader profile:\n{ranker.DEFAULT_PROFILE}\n\nArticles the reader", prefix)
         self.assertIn('"score"', prefix)
         by_title = {prompt.split("Title: ")[1].split("\n")[0]: prompt for prompt in prompts}
         self.assertTrue(by_title["Fetched"].endswith("\nSource: S\nFull page text"))

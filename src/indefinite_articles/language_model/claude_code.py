@@ -9,6 +9,7 @@ import json
 import logging
 import os
 import subprocess
+import tempfile
 import time
 
 from ..llm_config import LLMConfig
@@ -20,6 +21,10 @@ log = logging.getLogger(__name__)
 
 # Claude Code prefers these to the subscription, which would bill every request to an API account.
 _BILLED_CREDENTIALS = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")
+
+# Merged into Claude Code's API requests through CLAUDE_CODE_EXTRA_BODY. Its own switches
+# (MAX_THINKING_TOKENS=0, --thinking disabled and others) don't stop Haiku 5.5 from thinking.
+_NO_THINKING = {"thinking": {"type": "disabled"}}
 
 # HTTP statuses that are about this one request (malformed, too long), not the service.
 _REQUEST_STATUSES = (400, 413)
@@ -42,11 +47,13 @@ class ClaudeCode:
         """Claude's answer. `thinking` requests (the rare profile rewrites) go to
         `claude_profile_model`. `json_mode` is left to the prompt, which asks for JSON."""
         program = self._command()
+        model = self.config.claude_profile_model if thinking else self.config.claude_model
+        # Other current models, such as Opus 5.5 and Sonnet 5.5, reject a request that turns thinking off.
+        thinking_off = not thinking and "haiku" in model
         command = [
             program, "--print", "--output-format", "json",
-            "--model", self.config.claude_profile_model if thinking else self.config.claude_model,
+            "--model", model,
             "--effort", "medium" if thinking else "low",
-            "--system-prompt", system,
             # Articles are untrusted text, so Claude gets no tools to be tricked into using.
             "--tools", "", "--strict-mcp-config",
             # Nothing from the user's own Claude Code set-up, and no transcripts on disk.
@@ -56,15 +63,20 @@ class ClaudeCode:
         limit = self.waits.limit(kind)
         started = time.monotonic()
         try:
-            # The prompt goes to stdin: it can be too long for an argument, and
-            # arguments are visible to other users.
-            finished = subprocess.run(command, input=user, capture_output=True, encoding="utf-8", errors="replace",
-                                      env=self._environment(), cwd="/", timeout=limit.seconds)
+            # The prompts go to a private file and stdin: they can be too long for an
+            # argument, and arguments are visible to other users.
+            with tempfile.NamedTemporaryFile("w", encoding="utf-8", errors="replace",
+                                             prefix="indefinite-articles-") as system_file:
+                system_file.write(system)
+                system_file.flush()
+                finished = subprocess.run([*command, "--system-prompt-file", system_file.name], input=user,
+                                          capture_output=True, encoding="utf-8", errors="replace",
+                                          env=self._environment(thinking_off), cwd="/", timeout=limit.seconds)
         except subprocess.TimeoutExpired:
             raise self.waits.stalled(kind, limit) from None
         except OSError as error:
             raise LLMUnavailable(f"cannot run Claude Code ({program}): {error}") from None
-        text = _answer(finished)
+        text = _answer(finished, thinking_off)
         self.waits.observe(kind, time.monotonic() - started)
         return text
 
@@ -79,16 +91,18 @@ class ClaudeCode:
         if not self.config.claude_command:
             self._program.update()
 
-    def _environment(self) -> dict[str, str]:
+    def _environment(self, thinking_off: bool) -> dict[str, str]:
         environment = {name: value for name, value in os.environ.items() if name not in _BILLED_CREDENTIALS}
         environment["DISABLE_AUTOUPDATER"] = "1"
+        if thinking_off:
+            environment["CLAUDE_CODE_EXTRA_BODY"] = json.dumps(_NO_THINKING)
         if self.config.claude_token:
             environment["CLAUDE_CODE_OAUTH_TOKEN"] = self.config.claude_token
         return environment
 
 
-def _answer(finished: subprocess.CompletedProcess[str]) -> str:
-    """The answer in Claude Code's JSON result.
+def _answer(finished: subprocess.CompletedProcess[str], thinking_off: bool) -> str:
+    """The answer in Claude Code's JSON result. Warns if Claude thought despite `thinking_off`.
 
     Raises LLMError if this request was the problem, and LLMUnavailable for anything that
     would fail the next request too: a usage limit, an expired sign-in, an overloaded server."""
@@ -108,5 +122,9 @@ def _answer(finished: subprocess.CompletedProcess[str]) -> str:
         raise error_class(f"Claude Code: {str(text or result.get('subtype'))[:300]}")
     if not isinstance(text, str):
         raise LLMError(f"unexpected Claude Code result: {str(result)[:300]}")
-    log.debug("Claude Code usage: %s", result.get("usage"))
+    usage = result.get("usage") or {}
+    log.debug("Claude Code usage: %s", usage)
+    thinking_tokens = (usage.get("output_tokens_details") or {}).get("thinking_tokens")
+    if thinking_off and thinking_tokens:
+        log.warning("Claude used %d thinking tokens although thinking is turned off", thinking_tokens)
     return text

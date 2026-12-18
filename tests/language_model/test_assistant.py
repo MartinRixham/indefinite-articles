@@ -56,9 +56,12 @@ class AssistantTests(unittest.TestCase):
                           category="Tech")
         self.assertEqual(self.assistant.score_article(prefix, article, per_article=20), ArticleScore(9.0, "test"))
         prompt = self._last_prompt()
-        self.assertTrue(prompt.startswith(prefix + "Article to rate:\n"))  # KV cache can be reused
+        self.assertTrue(prompt.startswith("Article to rate:\n"))
+        system = FakeLLM.requests[-1]["messages"][0]["content"]
+        self.assertTrue(system.endswith("\n\n" + prefix))
         self.assertTrue(prompt.endswith("Title: Rust lifetimes\nSource: Blog (Tech)\none two three four…"))
         self.assertEqual(self.assistant.score_article(prefix, ITEMS[1]), ArticleScore(2.0, "test"))
+        self.assertEqual(FakeLLM.requests[-1]["messages"][0]["content"], system)  # the cache can be reused
 
     def test_score_video(self) -> None:
         prefix = Assistant.score_prefix("Likes Rust", "(none yet)")

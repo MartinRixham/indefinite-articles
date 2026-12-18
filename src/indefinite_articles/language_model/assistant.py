@@ -96,13 +96,14 @@ class Assistant:
     def score_prefix(profile_text: str, examples: str) -> str:
         """The part of the scoring prompt that is the same for every article.
 
-        It comes first, so Ollama and llama-server can reuse its KV cache and only
-        process the article itself on each request.
+        It ends the system prompt, before the article, so Ollama and llama-server can
+        reuse their KV cache and only process the article itself on each request. Claude
+        Code caches the system prompt separately, but not the start of a user message.
         """
         return (
             f"Reader profile:\n{profile_text}\n\n{examples}\n\n{SCALE}\n\n"
             'Respond with JSON only, in the form {"reason": "why, in at most 20 words", '
-            '"score": 7}. Write the reason first, then the score.\n\n'
+            '"score": 7}. Write the reason first, then the score.'
         )
 
     def score_article(self, prefix: str, article: Article, per_article: int = 4000) -> ArticleScore:
@@ -110,12 +111,12 @@ class Assistant:
         (made by `score_prefix`), showing the LLM at most `per_article` characters of it."""
         prompt_line = SECTIONS.section_of(article).prompt_line(article)
         user = (
-            prefix + "Article to rate:\n"
+            "Article to rate:\n"
             f"Title: {article.title}\nSource: {article.source_label}\n"
             + (f"{prompt_line}\n" if prompt_line else "") +
             f"{article.description(per_article)}"
         )
-        data = self._llm.chat_json(_score_system(), user, purpose="score")
+        data = self._llm.chat_json(f"{_score_system()}\n\n{prefix}", user, purpose="score")
         if isinstance(data, dict) and isinstance(data.get("ratings"), list) and data["ratings"]:
             data = data["ratings"][0]  # some models keep the old batch shape
         if isinstance(data, list) and data:
