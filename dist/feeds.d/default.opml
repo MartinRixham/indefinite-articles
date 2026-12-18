@@ -1139,7 +1139,6 @@
       <outline type="rss" text="Free Malaysia Today" title="Free Malaysia Today" xmlUrl="https://www.freemalaysiatoday.com/feeds/rss/headlines" maxItems="25"/>
       <outline type="rss" text="Malay Mail" title="Malay Mail" xmlUrl="https://www.malaymail.com/feed/rss/malaysia" maxItems="25"/>
       <outline type="rss" text="Sarawak Report" title="Sarawak Report" xmlUrl="https://www.sarawakreport.org/feed/"/>
-      <outline type="rss" text="The Sun (Malaysia)" title="The Sun (Malaysia)" xmlUrl="https://thesun.my/feed/" maxItems="25"/>
     </outline>
     <outline text="Maldives" title="Maldives">
       <outline type="rss" text="Maldives Independent" title="Maldives Independent" xmlUrl="https://maldivesindependent.com/api/rss"/>
@@ -2105,7 +2104,6 @@
     <outline text="In Other Languages" title="In Other Languages" section="foreign">
       <outline type="rss" text="14ymedio" title="14ymedio" xmlUrl="https://www.14ymedio.com/rss/"/>
       <outline type="rss" text="24 heures au Bénin" title="24 heures au Bénin" xmlUrl="https://www.24haubenin.info/spip.php?page=backend" maxItems="25"/>
-      <outline type="rss" text="24.hu" title="24.hu" xmlUrl="https://24.hu/feed/" maxItems="25"/>
       <outline type="rss" text="7iber" title="7iber" xmlUrl="https://www.7iber.com/feed/" maxItems="25"/>
       <outline type="rss" text="7x7" title="7x7" xmlUrl="https://semnasem.org/rss/default.xml"/>
       <outline type="rss" text="A Bola" title="A Bola" xmlUrl="https://www.abola.pt/rss-articles.xml" maxItems="25"/>
@@ -2243,7 +2241,6 @@
       <outline type="rss" text="Crónica Global" title="Crónica Global" xmlUrl="https://cronicaglobal.elespanol.com/rss/" maxItems="25"/>
       <outline type="rss" text="CT24" title="CT24" xmlUrl="https://ct24.ceskatelevize.cz/rss" maxItems="25"/>
       <outline type="rss" text="Cuaderno de Cultura Científica" title="Cuaderno de Cultura Científica" xmlUrl="https://culturacientifica.com/feed/"/>
-      <outline type="rss" text="Cumhuriyet" title="Cumhuriyet" xmlUrl="https://www.cumhuriyet.com.tr/rss" maxItems="25"/>
       <outline type="rss" text="CursDeGuvernare.ro" title="CursDeGuvernare.ro" xmlUrl="https://cursdeguvernare.ro/feed" maxItems="25"/>
       <outline type="rss" text="Cáñamo" title="Cáñamo" xmlUrl="https://canamo.net/rss.xml"/>
       <outline type="rss" text="Daardaar" title="Daardaar" xmlUrl="https://daardaar.be/feed/"/>
@@ -2269,11 +2266,9 @@
       <outline type="rss" text="Dnevni Avaz" title="Dnevni Avaz" xmlUrl="https://avaz.ba/rss" maxItems="25"/>
       <outline type="rss" text="Dnevnik (Slovenia)" title="Dnevnik (Slovenia)" xmlUrl="https://www.dnevnik.si/rss.xml"/>
       <outline type="rss" text="Documento" title="Documento" xmlUrl="https://www.documentonews.gr/feed/" maxItems="25"/>
-      <outline type="rss" text="Dong-a Ilbo" title="Dong-a Ilbo" xmlUrl="https://rss.donga.com/total.xml" maxItems="25"/>
       <outline type="rss" text="Donya-e Eqtesad" title="Donya-e Eqtesad" xmlUrl="https://donya-e-eqtesad.com/feeds/" maxItems="25"/>
       <outline type="rss" text="Doppiozero" title="Doppiozero" xmlUrl="https://www.doppiozero.com/rss.xml" maxItems="25"/>
       <outline type="rss" text="Dzerkalo Tyzhnia" title="Dzerkalo Tyzhnia" xmlUrl="https://zn.ua/ukr/rss/full.rss" maxItems="25"/>
-      <outline type="rss" text="Dünya" title="Dünya" xmlUrl="https://www.dunya.com/rss" maxItems="25"/>
       <outline type="rss" text="E-vestnik.bg" title="E-vestnik.bg" xmlUrl="https://e-vestnik.bg/feed/"/>
       <outline type="rss" text="Echo24" title="Echo24" xmlUrl="https://www.echo24.cz/rss/s" maxItems="25"/>
       <outline type="rss" text="Efecto Cocuyo" title="Efecto Cocuyo" xmlUrl="https://efectococuyo.com/feed/" maxItems="25"/>
@@ -2292,7 +2287,6 @@
       <outline type="rss" text="El Nacional" title="El Nacional" xmlUrl="https://www.elnacional.com/feed/" maxItems="25"/>
       <outline type="rss" text="El Nacional.cat" title="El Nacional.cat" xmlUrl="https://www.elnacional.cat/uploads/feeds/feed_ca.xml" maxItems="25"/>
       <outline type="rss" text="El Pitazo" title="El Pitazo" xmlUrl="https://elpitazo.net/feed/" maxItems="25"/>
-      <outline type="rss" text="El Plural" title="El Plural" xmlUrl="https://www.elplural.com/uploads/feeds/feed_elplural_es.xml" maxItems="25"/>
       <outline type="rss" text="El Sol de México" title="El Sol de México" xmlUrl="https://www.elsoldemexico.com.mx:443/rss" maxItems="25"/>
       <outline type="rss" text="El Toque" title="El Toque" xmlUrl="https://eltoque.com/feed.xml"/>
       <outline type="rss" text="El Universo" title="El Universo" xmlUrl="https://www.eluniverso.com/arc/outboundfeeds/rss/?outputType=xml" maxItems="25"/>
@@ -2322,7 +2316,6 @@
       <outline type="rss" text="FragDenStaat" title="FragDenStaat" xmlUrl="https://fragdenstaat.de/artikel/feed/"/>
       <outline type="rss" text="Francis Naukas" title="Francis Naukas" xmlUrl="https://francis.naukas.com/feed/"/>
       <outline type="rss" text="Fraternité (Benin)" title="Fraternité (Benin)" xmlUrl="https://www.fraternitebj.info/feed/"/>
-      <outline type="rss" text="G4Media" title="G4Media" xmlUrl="https://www.g4media.ro/feed" maxItems="25"/>
       <outline type="rss" text="Gabon Review" title="Gabon Review" xmlUrl="https://www.gabonreview.com/feed/" maxItems="25"/>
       <outline type="rss" text="Gaboneco.com" title="Gaboneco.com" xmlUrl="https://gaboneco.com/feed/"/>
       <outline type="rss" text="Gabonews" title="Gabonews" xmlUrl="https://gabonews.com/spip.php?page=backend"/>
@@ -2346,7 +2339,6 @@
       <outline type="rss" text="Hotnews.ro" title="Hotnews.ro" xmlUrl="https://hotnews.ro/feed" maxItems="25"/>
       <outline type="rss" text="Hoy (Dominican Republic)" title="Hoy (Dominican Republic)" xmlUrl="https://hoy.com.do/rss/home.xml"/>
       <outline type="rss" text="HVG" title="HVG" xmlUrl="https://hvg.hu/rss" maxItems="25"/>
-      <outline type="rss" text="iDNES.cz" title="iDNES.cz" xmlUrl="https://servis.idnes.cz/rss.aspx" maxItems="25"/>
       <outline type="rss" text="Il Fatto Quotidiano" title="Il Fatto Quotidiano" xmlUrl="https://www.ilfattoquotidiano.it/feed/" maxItems="25"/>
       <outline type="rss" text="Il Libraio" title="Il Libraio" xmlUrl="https://www.illibraio.it/feed/"/>
       <outline type="rss" text="Il Messaggero" title="Il Messaggero" xmlUrl="https://www.ilmessaggero.it/rss/home.xml"/>
@@ -2356,7 +2348,6 @@
       <outline type="rss" text="Iltalehti" title="Iltalehti" xmlUrl="https://www.iltalehti.fi/rss.xml" maxItems="25"/>
       <outline type="rss" text="Independent Arabia" title="Independent Arabia" xmlUrl="https://www.independentarabia.com/rss.xml"/>
       <outline type="rss" text="Independent Persian" title="Independent Persian" xmlUrl="https://www.independentpersian.com/rss.xml" maxItems="25"/>
-      <outline type="rss" text="Index (Hungary)" title="Index (Hungary)" xmlUrl="https://index.hu/24ora/rss/" maxItems="25"/>
       <outline type="rss" text="InfoAmazonia" title="InfoAmazonia" xmlUrl="https://infoamazonia.org/feed/"/>
       <outline type="rss" text="Infobae" title="Infobae" xmlUrl="https://www.infobae.com/arc/outboundfeeds/rss/category/america/mundo/" maxItems="25"/>
       <outline type="rss" text="Infonet" title="Infonet" xmlUrl="https://infonet.com.br/feed/" maxItems="25"/>
@@ -2459,7 +2450,6 @@
       <outline type="rss" text="Maariv" title="Maariv" xmlUrl="https://www.maariv.co.il/rss/all" maxItems="25"/>
       <outline type="rss" text="Mada Masr (Arabic)" title="Mada Masr (Arabic)" xmlUrl="https://www.madamasr.com/feed/"/>
       <outline type="rss" text="Madagascar-Tribune.com" title="Madagascar-Tribune.com" xmlUrl="https://madagascar-tribune.com/spip.php?page=backend"/>
-      <outline type="rss" text="Maeil Kyongje" title="Maeil Kyongje" xmlUrl="https://www.mk.co.kr/rss/30000001/" maxItems="25"/>
       <outline type="rss" text="Maghreb émergent" title="Maghreb émergent" xmlUrl="https://maghrebemergent.news/fr/feed/" maxItems="25"/>
       <outline type="rss" text="Magyar Hang" title="Magyar Hang" xmlUrl="https://hang.hu/rss/" maxItems="25"/>
       <outline type="rss" text="Magyar Narancs" title="Magyar Narancs" xmlUrl="https://magyarnarancs.hu/rss" maxItems="25"/>
@@ -2508,7 +2498,6 @@
       <outline type="rss" text="NOS Nieuws" title="NOS Nieuws" xmlUrl="https://feeds.nos.nl/nosnieuwsalgemeen"/>
       <outline type="rss" text="Noticias (Argentina)" title="Noticias (Argentina)" xmlUrl="https://noticias.perfil.com/feed" maxItems="25"/>
       <outline type="rss" text="Notícias (Mozambique)" title="Notícias (Mozambique)" xmlUrl="https://www.jornalnoticias.co.mz/feed/" maxItems="25"/>
-      <outline type="rss" text="Nova Makedonija" title="Nova Makedonija" xmlUrl="https://novamakedonija.com.mk/feed/" maxItems="25"/>
       <outline type="rss" text="Novaya Gazeta" title="Novaya Gazeta" xmlUrl="https://novayagazeta.ru/feed/rss"/>
       <outline type="rss" text="Novaya Gazeta Europe (Russian)" title="Novaya Gazeta Europe (Russian)" xmlUrl="https://novayagazeta.eu/feed/rss" maxItems="25"/>
       <outline type="rss" text="Novi List" title="Novi List" xmlUrl="https://www.novilist.hr/feed/" maxItems="25"/>
@@ -2542,13 +2531,11 @@
       <outline type="rss" text="Patagon Journal" title="Patagon Journal" xmlUrl="https://patagonjournal.com/index.php?format=feed&amp;type=rss&amp;lang=es"/>
       <outline type="rss" text="Pesquisa FAPESP" title="Pesquisa FAPESP" xmlUrl="https://revistapesquisa.fapesp.br/feed/" maxItems="25"/>
       <outline type="rss" text="Peščanik" title="Peščanik" xmlUrl="https://pescanik.net/feed/"/>
-      <outline type="rss" text="Phileleftheros" title="Phileleftheros" xmlUrl="https://www.philenews.com/feed/" maxItems="25"/>
       <outline type="rss" text="Pie de Página" title="Pie de Página" xmlUrl="https://piedepagina.mx/feed/"/>
       <outline type="rss" text="Placar (Brazil)" title="Placar (Brazil)" xmlUrl="https://placar.com.br/rss.xml" maxItems="25"/>
       <outline type="rss" text="Plaza Pública" title="Plaza Pública" xmlUrl="https://plazapublica.com.gt/feed/"/>
       <outline type="rss" text="Pobjeda" title="Pobjeda" xmlUrl="https://rss.pobjeda.me" maxItems="25"/>
       <outline type="rss" text="Poder360" title="Poder360" xmlUrl="https://www.poder360.com.br/feed/" maxItems="25"/>
-      <outline type="rss" text="Politika (Serbia)" title="Politika (Serbia)" xmlUrl="https://www.politika.rs/rss" maxItems="25"/>
       <outline type="rss" text="Politique (Belgium)" title="Politique (Belgium)" xmlUrl="https://www.revuepolitique.be/feed/"/>
       <outline type="rss" text="Ponte Jornalismo" title="Ponte Jornalismo" xmlUrl="https://ponte.org/feed/"/>
       <outline type="rss" text="Popaganda" title="Popaganda" xmlUrl="https://popaganda.gr/feed/" maxItems="25"/>
@@ -2568,7 +2555,6 @@
       <outline type="rss" text="Radar (Serbia)" title="Radar (Serbia)" xmlUrl="https://radar.nova.rs/feed/"/>
       <outline type="rss" text="Radio Azadi" title="Radio Azadi" xmlUrl="https://da.azadiradio.com/api/" maxItems="25"/>
       <outline type="rss" text="Radio Farda" title="Radio Farda" xmlUrl="https://www.radiofarda.com/api/" maxItems="25"/>
-      <outline type="rss" text="Radio Sarajevo" title="Radio Sarajevo" xmlUrl="https://radiosarajevo.ba/rss" maxItems="25"/>
       <outline type="rss" text="Radio Svoboda" title="Radio Svoboda" xmlUrl="https://www.svoboda.org/api/" maxItems="25"/>
       <outline type="rss" text="Radio-Canada" title="Radio-Canada" xmlUrl="https://ici.radio-canada.ca/info/rss/dernieres-nouvelles" maxItems="25"/>
       <outline type="rss" text="Raseef22" title="Raseef22" xmlUrl="https://raseef22.net/feed/"/>
@@ -2576,7 +2562,6 @@
       <outline type="rss" text="Reporter.al" title="Reporter.al" xmlUrl="https://www.reporter.al/feed/"/>
       <outline type="rss" text="Reporterre" title="Reporterre" xmlUrl="https://reporterre.net/spip.php?page=backend" maxItems="25"/>
       <outline type="rss" text="Reporters United" title="Reporters United" xmlUrl="https://www.reportersunited.gr/feed/"/>
-      <outline type="rss" text="Republika" title="Republika" xmlUrl="https://www.republika.co.id/rss" maxItems="25"/>
       <outline type="rss" text="Repórter Brasil" title="Repórter Brasil" xmlUrl="https://reporterbrasil.org.br/feed/"/>
       <outline type="rss" text="Revista Fórum" title="Revista Fórum" xmlUrl="https://revistaforum.com.br/feed/" maxItems="25"/>
       <outline type="rss" text="Revista Late" title="Revista Late" xmlUrl="https://www.revistalate.net/feed/"/>
@@ -2610,8 +2595,6 @@
       <outline type="rss" text="Seznam Zprávy" title="Seznam Zprávy" xmlUrl="https://www.seznamzpravy.cz/rss" maxItems="25"/>
       <outline type="rss" text="Shargh" title="Shargh" xmlUrl="https://www.sharghdaily.com/feeds/" maxItems="25"/>
       <outline type="rss" text="Shindonga" title="Shindonga" xmlUrl="https://shindonga.donga.com/rss"/>
-      <outline type="rss" text="Sidwaya" title="Sidwaya" xmlUrl="https://www.sidwaya.info/feed/" maxItems="25"/>
-      <outline type="rss" text="Sing Tao Jih Pao" title="Sing Tao Jih Pao" xmlUrl="https://www.stheadline.com/rss" maxItems="25"/>
       <outline type="rss" text="Slidstvo.info" title="Slidstvo.info" xmlUrl="https://www.slidstvo.info/feed/"/>
       <outline type="rss" text="Slovenske Novice" title="Slovenske Novice" xmlUrl="https://slovenskenovice.delo.si/rss" maxItems="25"/>
       <outline type="rss" text="Slow Food" title="Slow Food" xmlUrl="https://www.slowfood.it/feed/"/>
@@ -2655,7 +2638,6 @@
       <outline type="rss" text="The Wire Hindi" title="The Wire Hindi" xmlUrl="https://thewirehindi.com/feed/"/>
       <outline type="rss" text="Tibet Times" title="Tibet Times" xmlUrl="https://tibettimes.net/feed/"/>
       <outline type="rss" text="Tirto.id" title="Tirto.id" xmlUrl="https://tirto.id/sitemap/r/google-discover" maxItems="25"/>
-      <outline type="rss" text="To Pontiki" title="To Pontiki" xmlUrl="https://www.topontiki.gr/feed/" maxItems="25"/>
       <outline type="rss" text="To Vima" title="To Vima" xmlUrl="https://www.tovima.gr/feed/" maxItems="25"/>
       <outline type="rss" text="Toest" title="Toest" xmlUrl="https://toest.bg/rss/"/>
       <outline type="rss" text="Trabajadores" title="Trabajadores" xmlUrl="https://www.trabajadores.cu/feed/"/>
@@ -2671,13 +2653,11 @@
       <outline type="rss" text="Uj Szó" title="Uj Szó" xmlUrl="https://ujszo.com/rss.xml" maxItems="25"/>
       <outline type="rss" text="Ukrainska Pravda (Ukrainian)" title="Ukrainska Pravda (Ukrainian)" xmlUrl="https://www.pravda.com.ua/rss/"/>
       <outline type="rss" text="Ukrainskyi Tyzhden" title="Ukrainskyi Tyzhden" xmlUrl="https://tyzhden.ua/feed/"/>
-      <outline type="rss" text="United Daily News" title="United Daily News" xmlUrl="https://udn.com/news/rssfeed/" maxItems="25"/>
       <outline type="rss" text="Urbania.ca" title="Urbania.ca" xmlUrl="https://urbania.ca/articles.rss"/>
       <outline type="rss" text="Valigia Blu" title="Valigia Blu" xmlUrl="https://www.valigiablu.it/feed/"/>
       <outline type="rss" text="Večer" title="Večer" xmlUrl="https://vecer.com/feed/allarticles" maxItems="25"/>
       <outline type="rss" text="VG" title="VG" xmlUrl="https://www.vg.no/rss/feed?format=rss" maxItems="25"/>
       <outline type="rss" text="Videnskab.dk" title="Videnskab.dk" xmlUrl="https://videnskab.dk/feed/" maxItems="25"/>
-      <outline type="rss" text="Vijesti" title="Vijesti" xmlUrl="https://www.vijesti.me/rss" maxItems="25"/>
       <outline type="rss" text="Visão" title="Visão" xmlUrl="https://visao.pt/feed/" maxItems="25"/>
       <outline type="rss" text="Vlast.kz" title="Vlast.kz" xmlUrl="https://vlast.kz/feed/" maxItems="25"/>
       <outline type="rss" text="Vot Tak" title="Vot Tak" xmlUrl="https://vot-tak.tv/rss" maxItems="25"/>
