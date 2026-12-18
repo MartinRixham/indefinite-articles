@@ -131,6 +131,7 @@ def _debug_report(config: Config, database: Database, items: list[ranker.DigestP
     profile = database.current_profile()
     pending = database.feedback_since(profile["created_at"]) if profile else PendingFeedback([], [])
     states = database.feed_states()
+    failing = database.count_failing_feeds({feed.url for feed in config.feeds})
     never = sum(feed.url not in states for feed in config.feeds)
     last_ok = max((state["last_success"] or 0 for state in states.values()), default=0)
     new_24h = database.connection.execute("SELECT COUNT(*) FROM articles WHERE fetched_at >= ?",
@@ -140,7 +141,7 @@ def _debug_report(config: Config, database: Database, items: list[ranker.DigestP
         f"version {__version__}, built {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
         f"llm: {chat_label(config.llm)}",
         f"embeddings: {config.llm.embedding_model or 'disabled'}, {statistics['embedded']} stored",
-        f"feeds: {len(config.feeds)} configured, {statistics['feeds_failing']} failing, {never} never fetched,"
+        f"feeds: {len(config.feeds)} configured, {failing} failing, {never} never fetched,"
         f" last success {_ago(last_ok)}",
         f"articles: {new_24h} new in 24h, {statistics['articles']} in db"
         f" ({', '.join(f'{count} {plural}' for plural, count in SECTIONS.counts(database).items())}),"

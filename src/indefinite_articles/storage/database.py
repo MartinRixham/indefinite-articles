@@ -375,6 +375,11 @@ class Database:
     def feed_states(self) -> dict[str, sqlite3.Row]:
         return {row["url"]: row for row in self.connection.execute("SELECT * FROM feeds")}
 
+    def count_failing_feeds(self, urls: set[str]) -> int:
+        """How many of the feeds at `urls` failed when last fetched. The table also keeps feeds
+        that are no longer configured, so the caller says which ones count."""
+        return sum(url in urls and state["failures"] > 0 for url, state in self.feed_states().items())
+
     def feed_ok(self, url: str, title: str, validators: "CacheValidators") -> None:
         now = time.time()
         self.connection.execute(
@@ -601,7 +606,6 @@ class Database:
                 "SELECT COUNT(*) FROM articles WHERE sent_digest_id IS NULL AND score IS NOT NULL"
             ),
             "embedded": self._count("SELECT COUNT(*) FROM embeddings"),
-            "feeds_failing": self._count("SELECT COUNT(*) FROM feeds WHERE failures > 0"),
             "full_text": self._count("SELECT COUNT(*) FROM articles WHERE content_status = 'ok'"),
             "full_text_failed": self._count(
                 "SELECT COUNT(*) FROM articles WHERE content_status NOT IN ('ok', 'empty')"

@@ -301,13 +301,19 @@ class DatabaseTests(unittest.TestCase):
         article_id = self._article("https://a")
         self.database.set_content(ArticleContent(article_id, "text", "ok"))
         self.database.add_feedback(article_id, 1, "")
-        self.database.feed_failed("https://feed", "down", 60)
         statistics = self.database.statistics()
         self.assertEqual(statistics["articles"], 1)
         self.assertEqual(statistics["full_text"], 1)
         self.assertEqual(statistics["likes"], 1)
-        self.assertEqual(statistics["feeds_failing"], 1)
         self.assertEqual(statistics["digests"], 0)
+
+    def test_count_failing_feeds_ignores_feeds_not_asked_about(self) -> None:
+        self.database.feed_failed("https://configured", "down", 60)
+        self.database.feed_failed("https://removed", "down", 60)
+        configured = {"https://configured", "https://never-fetched"}
+        self.assertEqual(self.database.count_failing_feeds(configured), 1)
+        self.database.feed_ok("https://configured", "", CacheValidators(None, None))
+        self.assertEqual(self.database.count_failing_feeds(configured), 0)
 
     def test_file_database_creates_directory(self):
         import tempfile

@@ -121,6 +121,7 @@ class DaemonFunctionTests(unittest.TestCase):
     def test_debug_report(self):
         self.config.feeds = [Feed("https://feed/a"), Feed("https://feed/b")]
         self.database.feed_ok("https://feed/a", "A", feeds.CacheValidators())
+        self.database.feed_failed("https://feed/removed", "down", 60)  # not configured, so not counted
         ranker.ensure_profile(self.config, self.database)
         status = {"jobs": {"ranking": {"running_since": 1.0}, "inbox poll": {}}, "llm": create_llm(self.config.llm)}
         message = daemon.send_digest(self.config, self.database, dry_run=True, status=status)
@@ -336,6 +337,7 @@ class CommandLineTests(unittest.TestCase):
         code, out, _ = self._run("status")
         self.assertEqual(code, 0)
         self.assertRegex(out, r"articles\s+0")
+        self.assertRegex(out, r"feeds_failing\s+0")
         self.assertRegex(out, r"last_digest\s+never")
 
     def test_status_counts_unembedded_articles(self) -> None:
