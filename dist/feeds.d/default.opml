@@ -1698,10 +1698,15 @@
       <outline type="rss" text="Daily Nous" title="Daily Nous" xmlUrl="https://dailynous.com/feed/"/>
       <outline type="rss" text="Figs in Winter (Massimo Pigliucci)" title="Figs in Winter (Massimo Pigliucci)" xmlUrl="https://figsinwinter.substack.com/feed"/>
       <outline type="rss" text="Good Thoughts (Richard Y. Chappell)" title="Good Thoughts (Richard Y. Chappell)" xmlUrl="https://www.goodthoughts.blog/feed"/>
+      <outline type="rss" text="JHI Blog (Journal of the History of Ideas)" title="JHI Blog (Journal of the History of Ideas)" xmlUrl="https://www.jhiblog.org/feed/"/>
       <outline type="rss" text="New Work in Philosophy" title="New Work in Philosophy" xmlUrl="https://newworkinphilosophy.substack.com/feed"/>
       <outline type="rss" text="Philip Goff" title="Philip Goff" xmlUrl="https://philipgoff.substack.com/feed"/>
+      <outline type="rss" text="Philosophy Now" title="Philosophy Now" xmlUrl="https://philosophynow.org/rss"/>
+      <outline type="rss" text="Public Seminar" title="Public Seminar" xmlUrl="https://publicseminar.org/feed/"/>
       <outline type="rss" text="Stanford Encyclopedia of Philosophy (new)" title="Stanford Encyclopedia of Philosophy (new)" xmlUrl="https://plato.stanford.edu/rss/sep.xml"/>
       <outline type="rss" text="The Intrinsic Perspective (Erik Hoel)" title="The Intrinsic Perspective (Erik Hoel)" xmlUrl="https://www.theintrinsicperspective.com/feed"/>
+      <outline type="rss" text="The Philosopher" title="The Philosopher" xmlUrl="https://www.thephilosopher1923.org/blog-feed.xml"/>
+      <outline type="rss" text="The Philosophers' Magazine" title="The Philosophers' Magazine" xmlUrl="https://philosophersmag.com/feed/"/>
       <outline type="rss" text="The Splintered Mind (Eric Schwitzgebel)" title="The Splintered Mind (Eric Schwitzgebel)" xmlUrl="http://feeds.feedburner.com/blogspot/FHhv"/>
     </outline>
     <outline text="Books &amp; Culture" title="Books &amp; Culture">
