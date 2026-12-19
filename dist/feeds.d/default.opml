@@ -48,8 +48,6 @@
     </outline>
     <outline text="Linux &amp; Open Source" title="Linux &amp; Open Source">
       <outline type="rss" text="9to5Linux" title="9to5Linux" xmlUrl="https://9to5linux.com/feed/"/>
-      <outline type="rss" text="Brendan Gregg" title="Brendan Gregg" xmlUrl="https://www.brendangregg.com/blog/rss.xml"/>
-      <outline type="rss" text="Drew DeVault" title="Drew DeVault" xmlUrl="https://drewdevault.com/blog/index.xml"/>
       <outline type="rss" text="Fedora Magazine" title="Fedora Magazine" xmlUrl="https://fedoramagazine.org/feed/"/>
       <outline type="rss" text="GamingOnLinux" title="GamingOnLinux" xmlUrl="https://www.gamingonlinux.com/article_rss.php"/>
       <outline type="rss" text="GitHub Blog" title="GitHub Blog" xmlUrl="https://github.blog/feed/"/>
@@ -74,55 +72,43 @@
       <outline type="rss" text="Armin Ronacher" title="Armin Ronacher" xmlUrl="https://lucumr.pocoo.org/feed.atom"/>
       <outline type="rss" text="Charity Majors" title="Charity Majors" xmlUrl="https://charity.wtf/feed/"/>
       <outline type="rss" text="Chris Siebenmann" title="Chris Siebenmann" xmlUrl="https://utcc.utoronto.ca/~cks/space/blog/?atom"/>
-      <outline type="rss" text="Coding Horror" title="Coding Horror" xmlUrl="https://blog.codinghorror.com/rss/"/>
       <outline type="rss" text="Dan Luu" title="Dan Luu" xmlUrl="https://danluu.com/atom.xml"/>
       <outline type="rss" text="Daniel Lemire" title="Daniel Lemire" xmlUrl="https://lemire.me/blog/feed/"/>
       <outline type="rss" text="DHH" title="DHH" xmlUrl="https://world.hey.com/dhh/feed.atom"/>
       <outline type="rss" text="Eli Bendersky" title="Eli Bendersky" xmlUrl="https://eli.thegreenplace.net/feeds/all.atom.xml"/>
-      <outline type="rss" text="fasterthanlime" title="fasterthanlime" xmlUrl="https://fasterthanli.me/index.xml"/>
       <outline type="rss" text="Go Blog" title="Go Blog" xmlUrl="https://go.dev/blog/feed.atom"/>
       <outline type="rss" text="Haskell Weekly" title="Haskell Weekly" xmlUrl="https://haskellweekly.news/newsletter.atom"/>
       <outline type="rss" text="Hillel Wayne" title="Hillel Wayne" xmlUrl="https://www.hillelwayne.com/index.xml"/>
       <outline type="rss" text="Ink &amp; Switch" title="Ink &amp; Switch" xmlUrl="https://www.inkandswitch.com/index.xml"/>
-      <outline type="rss" text="Jamie Borretti" title="Jamie Borretti" xmlUrl="https://borretti.me/feed.xml"/>
       <outline type="rss" text="Jeff Geerling" title="Jeff Geerling" xmlUrl="https://www.jeffgeerling.com/blog.xml"/>
-      <outline type="rss" text="Jim Nielsen" title="Jim Nielsen" xmlUrl="https://blog.jim-nielsen.com/feed.xml"/>
       <outline type="rss" text="Josh W. Comeau" title="Josh W. Comeau" xmlUrl="https://www.joshwcomeau.com/rss.xml"/>
       <outline type="rss" text="journal.stuffwithstuff (Bob Nystrom)" title="journal.stuffwithstuff (Bob Nystrom)" xmlUrl="https://journal.stuffwithstuff.com/rss.xml"/>
       <outline type="rss" text="Julia Evans" title="Julia Evans" xmlUrl="https://jvns.ca/atom.xml"/>
       <outline type="rss" text="Ken Shirriff" title="Ken Shirriff" xmlUrl="https://www.righto.com/feeds/posts/default"/>
       <outline type="rss" text="Lea Verou" title="Lea Verou" xmlUrl="https://lea.verou.me/feed.xml"/>
-      <outline type="rss" text="Luke Plant" title="Luke Plant" xmlUrl="https://lukeplant.me.uk/blog/atom/index.xml"/>
       <outline type="rss" text="Martin Fowler" title="Martin Fowler" xmlUrl="https://martinfowler.com/feed.atom"/>
       <outline type="rss" text="matklad" title="matklad" xmlUrl="https://matklad.github.io/feed.xml"/>
       <outline type="rss" text="Mitchell Hashimoto" title="Mitchell Hashimoto" xmlUrl="https://mitchellh.com/feed.xml"/>
       <outline type="rss" text="Mozilla Hacks" title="Mozilla Hacks" xmlUrl="https://hacks.mozilla.org/feed/"/>
-      <outline type="rss" text="Ned Batchelder" title="Ned Batchelder" xmlUrl="https://nedbatchelder.com/blog/rss.xml"/>
       <outline type="rss" text="OCaml Planet" title="OCaml Planet" xmlUrl="https://ocaml.org/feed.xml"/>
       <outline type="rss" text="overreacted" title="overreacted" xmlUrl="https://overreacted.io/rss.xml"/>
       <outline type="rss" text="Python Insider" title="Python Insider" xmlUrl="https://blog.python.org/feeds/posts/default"/>
       <outline type="rss" text="Python Speed" title="Python Speed" xmlUrl="https://pythonspeed.com/atom.xml"/>
-      <outline type="rss" text="Random ASCII" title="Random ASCII" xmlUrl="https://randomascii.wordpress.com/feed/"/>
       <outline type="rss" text="Real Python" title="Real Python" xmlUrl="https://realpython.com/atom.xml"/>
       <outline type="rss" text="Rust Blog" title="Rust Blog" xmlUrl="https://blog.rust-lang.org/feed.xml"/>
-      <outline type="rss" text="Scattered Thoughts (Jamie Brandon)" title="Scattered Thoughts (Jamie Brandon)" xmlUrl="https://www.scattered-thoughts.net/atom.xml"/>
       <outline type="rss" text="Sean Goedecke" title="Sean Goedecke" xmlUrl="https://www.seangoedecke.com/rss.xml"/>
       <outline type="rss" text="Simon Willison" title="Simon Willison" xmlUrl="https://simonwillison.net/atom/everything/"/>
       <outline type="rss" text="Smashing Magazine" title="Smashing Magazine" xmlUrl="https://www.smashingmagazine.com/feed/"/>
       <outline type="rss" text="Stack Overflow Blog" title="Stack Overflow Blog" xmlUrl="https://stackoverflow.blog/feed/"/>
-      <outline type="rss" text="Steve Klabnik" title="Steve Klabnik" xmlUrl="https://steveklabnik.com/feed.xml"/>
       <outline type="rss" text="Swift.org" title="Swift.org" xmlUrl="https://www.swift.org/atom.xml"/>
       <outline type="rss" text="The Old New Thing" title="The Old New Thing" xmlUrl="https://devblogs.microsoft.com/oldnewthing/feed"/>
       <outline type="rss" text="This Week in Rust" title="This Week in Rust" xmlUrl="https://this-week-in-rust.org/rss.xml"/>
-      <outline type="rss" text="Thorsten Ball" title="Thorsten Ball" xmlUrl="https://registerspill.thorstenball.com/feed"/>
       <outline type="rss" text="WebKit Blog" title="WebKit Blog" xmlUrl="https://webkit.org/feed/"/>
-      <outline type="rss" text="Xe Iaso" title="Xe Iaso" xmlUrl="https://xeiaso.net/blog.rss"/>
       <outline type="rss" text="Zig Devlog" title="Zig Devlog" xmlUrl="https://ziglang.org/devlog/index.xml"/>
     </outline>
     <outline text="Infrastructure &amp; Databases" title="Infrastructure &amp; Databases">
       <outline type="rss" text="Airbnb Tech Blog" title="Airbnb Tech Blog" xmlUrl="https://medium.com/feed/airbnb-engineering"/>
       <outline type="rss" text="All Things Distributed" title="All Things Distributed" xmlUrl="https://www.allthingsdistributed.com/atom.xml"/>
-      <outline type="rss" text="Aphyr (Jepsen)" title="Aphyr (Jepsen)" xmlUrl="https://aphyr.com/posts.atom"/>
       <outline type="rss" text="AWS Architecture Blog" title="AWS Architecture Blog" xmlUrl="https://aws.amazon.com/blogs/architecture/feed/"/>
       <outline type="rss" text="Cloudflare Blog" title="Cloudflare Blog" xmlUrl="https://blog.cloudflare.com/rss/"/>
       <outline type="rss" text="depesz (PostgreSQL)" title="depesz (PostgreSQL)" xmlUrl="https://www.depesz.com/feed/"/>
@@ -1654,11 +1640,9 @@
       <outline type="rss" text="Aeon" title="Aeon" xmlUrl="https://aeon.co/feed.rss"/>
       <outline type="rss" text="Astral Codex Ten" title="Astral Codex Ten" xmlUrl="https://www.astralcodexten.com/feed"/>
       <outline type="rss" text="Atlas Obscura" title="Atlas Obscura" xmlUrl="https://www.atlasobscura.com/feeds/latest"/>
-      <outline type="rss" text="Craig Mod" title="Craig Mod" xmlUrl="https://craigmod.com/index.xml"/>
       <outline type="rss" text="Dynomight" title="Dynomight" xmlUrl="https://dynomight.net/feed.xml"/>
       <outline type="rss" text="Granta" title="Granta" xmlUrl="https://granta.com/feed/"/>
       <outline type="rss" text="Guardian Long Read" title="Guardian Long Read" xmlUrl="https://www.theguardian.com/news/series/the-long-read/rss"/>
-      <outline type="rss" text="Henrik Karlsson (Escaping Flatland)" title="Henrik Karlsson (Escaping Flatland)" xmlUrl="https://www.henrikkarlsson.xyz/feed"/>
       <outline type="rss" text="Literary Hub" title="Literary Hub" xmlUrl="https://lithub.com/feed/"/>
       <outline type="rss" text="Longreads" title="Longreads" xmlUrl="https://longreads.com/feed/"/>
       <outline type="rss" text="New Lines Magazine" title="New Lines Magazine" xmlUrl="https://newlinesmag.com/feed/"/>
@@ -1669,7 +1653,6 @@
       <outline type="rss" text="The Baffler" title="The Baffler" xmlUrl="https://thebaffler.com/feed"/>
       <outline type="rss" text="The Marginalian" title="The Marginalian" xmlUrl="https://www.themarginalian.org/feed/"/>
       <outline type="rss" text="The Point" title="The Point" xmlUrl="https://thepointmag.com/feed/"/>
-      <outline type="rss" text="Wait But Why" title="Wait But Why" xmlUrl="https://waitbutwhy.com/feed"/>
     </outline>
     <outline text="History" title="History">
       <outline type="rss" text="A Collection of Unmitigated Pedantry" title="A Collection of Unmitigated Pedantry" xmlUrl="https://acoup.blog/feed/"/>
