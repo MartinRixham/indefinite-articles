@@ -30,6 +30,9 @@ class VideoSection:
     activity = "watch a video"
     settings_type = VideoSettings
 
+    def fetch(self, config: Config, database: Database, stop: threading.Event | None = None) -> int:
+        return 0
+
     def skips(self, entry: Entry) -> bool:
         return is_youtube_short(entry.url)
 

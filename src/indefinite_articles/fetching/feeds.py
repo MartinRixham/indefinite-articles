@@ -99,7 +99,8 @@ def _fetch_group(feeds: list[Feed], states: dict[str, sqlite3.Row], stop: thread
 
 
 def update_all(config: Config, database: Database, stop: threading.Event | None = None) -> int:
-    """Fetch all due feeds; return number of new articles stored."""
+    """Fetch all due feeds, and what sections get from elsewhere; return number of new articles stored."""
+    from ..sections import SECTIONS  # the sections import this module
     now = time.time()
     states = database.feed_states()
     due = [feed for feed in config.feeds
@@ -118,4 +119,4 @@ def update_all(config: Config, database: Database, stop: threading.Event | None 
             database.connection.commit()
     log.info("feeds: %d due, %d updated, %d unchanged, %d failed; %d new articles",
              len(due), statuses["ok"], statuses["not-modified"], statuses["error"], new)
-    return new
+    return new + SECTIONS.fetch(config, database, stop)

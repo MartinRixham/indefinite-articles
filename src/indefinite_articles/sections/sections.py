@@ -44,6 +44,10 @@ class Sections:
         """The SQL condition on `articles` for being wanted by the section they belong to."""
         return " AND ".join(f"(NOT ({self.condition(section)}) OR ({section.wanted(config)}))" for section in self)
 
+    def fetch(self, config: Config, database: Database, stop: threading.Event | None = None) -> int:
+        """Have each section store what it gets from elsewhere than the feeds; returns how many items were new."""
+        return sum(section.fetch(config, database, stop) for section in self)
+
     def look_up(self, config: Config, database: Database, articles: Iterable[Article],
                 stop: threading.Event | None = None) -> int:
         """Have each section look up missing details of its share of `articles`; returns how many got any."""

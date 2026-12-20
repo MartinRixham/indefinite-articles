@@ -29,6 +29,9 @@ class ForeignSection:
     activity = "read a translated foreign-language article"
     settings_type = ForeignSettings
 
+    def fetch(self, config: Config, database: Database, stop: threading.Event | None = None) -> int:
+        return 0
+
     def skips(self, entry: Entry) -> bool:
         return False
 

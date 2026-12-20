@@ -18,8 +18,10 @@ podcasts_per_digest = 4          # episodes from podcast feeds, listed after the
 videos_per_digest = 4            # videos (YouTube, Vimeo...), listed after the episodes; 0 for none
 foreign_per_digest = 4           # articles in other languages, listed after the videos, each with a Google
                                  # Translate link; 0 for none
-journals_per_digest = 4          # research papers (journals and arXiv), listed last, with a link to a
+journals_per_digest = 4          # research papers (journals and arXiv), listed after those, with a link to a
                                  # free copy if there is one; 0 for none
+films_per_digest = 4             # films showing in London's cinemas this week, listed last, with their next
+                                 # screenings; 0 for none (if you don't live near London, say)
 # exclude_categories = ["Sports", "Gaming", "Food & Cooking"]   # skip whole categories
 
 [profile]

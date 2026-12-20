@@ -38,6 +38,9 @@ class JournalSection:
     activity = "read a research paper"
     settings_type = JournalSettings
 
+    def fetch(self, config: Config, database: Database, stop: threading.Event | None = None) -> int:
+        return 0
+
     def skips(self, entry: Entry) -> bool:
         return is_journal_news(entry)
 

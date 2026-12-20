@@ -26,6 +26,9 @@ class ArticleSection:
     activity = "read an article"
     settings_type = ArticleSettings
 
+    def fetch(self, config: Config, database: Database, stop: threading.Event | None = None) -> int:
+        return 0
+
     def skips(self, entry: Entry) -> bool:
         return False
 

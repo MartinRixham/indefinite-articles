@@ -29,6 +29,9 @@ class PodcastSection:
     activity = "listen to a podcast episode"
     settings_type = PodcastSettings
 
+    def fetch(self, config: Config, database: Database, stop: threading.Event | None = None) -> int:
+        return 0
+
     def skips(self, entry: Entry) -> bool:
         return False
 

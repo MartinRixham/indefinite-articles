@@ -64,6 +64,12 @@ class Section(Protocol):
         its name must not be used by anything else there."""
         ...
 
+    def fetch(self, config: Config, database: Database, stop: threading.Event | None = None) -> int:
+        """Store new items that come from elsewhere than the feeds; returns how many. Called at
+        each feed fetch, so it must check for itself whether the section has room in the digest.
+        Must not raise for network trouble."""
+        ...
+
     def skips(self, entry: Entry) -> bool:
         """Whether to leave a feed entry out altogether, whatever section it would be in."""
         ...

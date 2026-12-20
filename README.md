@@ -2,7 +2,7 @@
 
 A small Fedora service that emails you a daily list of articles, podcast episodes and videos,
 of articles in other languages with a Google Translate link, and of research papers with a link
-to a free copy where there is one.
+to a free copy where there is one, and of films showing in London's cinemas.
 It picks them with a **local LLM** and learns what you like from **your replies to the email**.
 
 How it works:
@@ -20,8 +20,8 @@ How it works:
 4. At `digest_time` it emails you the top articles. Two "something different" picks are
    added so it keeps finding out what else you might like. Below them come the top
    podcast episodes (`podcasts_per_digest`, default 3), videos (`videos_per_digest`,
-   default 3), articles in other languages (`foreign_per_digest`, default 3) and research papers
-   (`journals_per_digest`, default 3), numbered on from the articles so you rate them the same way.
+   default 3), articles in other languages (`foreign_per_digest`, default 3), research papers
+   (`journals_per_digest`, default 3) and films showing in London (`films_per_digest`), numbered on from the articles so you rate them the same way.
 5. Every 5 minutes it checks the mailbox over IMAP for your replies. It records your likes,
    dislikes and comments, and can reply to confirm what it understood. The next ranking
    round then has the LLM rewrite your reader profile before it embeds and scores
@@ -226,6 +226,14 @@ All feeds come from files in `/etc/indefinite-articles/feeds.d/`:
   OpenAlex which papers you are sent (nothing else is sent). A paper without a known free copy gets
   a Google Scholar search link instead, since copies often appear later. Set
   `open_access_links = false` to turn the lookup off.
+* **Films showing in London** don't come from a feed but from the listings of about 125 cinemas
+  that [Clusterflick](https://clusterflick.com) collects and publishes under CC BY 4.0. A film is a candidate
+  while a cinema is showing it in the next `film_days` (default 7) days, and is sent at most once. The
+  digest shows its next screenings, at up to three cinemas, with booking links; its title links to
+  Clusterflick's page with all of them, whose text (with the synopsis and review scores) the LLM judges it by. Ratings
+  also teach which directors you like. Sold-out screenings, mystery films and double bills are left
+  out. Set `films_per_digest = 0` for no films; nothing is then downloaded. If you upgrade with your own edited
+  `indefinite-articles.toml`, add `films_per_digest = 4` to its `[general]` table to turn the section on.
 * The feeds file says which section of the digest a feed's entries go in: `section="podcasts"`,
   `"videos"`, `"foreign"` (other languages), `"journals"` (research papers) or `"articles"` (the default), on a feed's
   `<outline>` or on its category's. All entries of a feed go in the same section, so a feed that

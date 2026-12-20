@@ -82,7 +82,8 @@ CREATE TABLE IF NOT EXISTS articles (
     section TEXT NOT NULL DEFAULT 'articles',
     doi TEXT,
     open_access_url TEXT,
-    live_stream INTEGER         -- 1 for a live stream or its recording; NULL when unknown
+    live_stream INTEGER,        -- 1 for a live stream or its recording; NULL when unknown
+    screenings TEXT             -- a film's coming screenings, soonest first: JSON [{time, venue, url, source}]
 );
 CREATE INDEX IF NOT EXISTS articles_title_key ON articles(title_key);
 CREATE INDEX IF NOT EXISTS articles_fetched ON articles(fetched_at);
@@ -160,7 +161,8 @@ _ADDED_COLUMNS = {
                  ("prefilter", "REAL"), ("prefilter_version", "INTEGER"), ("audio_url", "TEXT"),
                  ("duration", "REAL"), ("feed_url", "TEXT NOT NULL DEFAULT ''"), ("apple_url", "TEXT"),
                  ("video_url", "TEXT"), ("section", "TEXT NOT NULL DEFAULT 'articles'"),
-                 ("doi", "TEXT"), ("open_access_url", "TEXT"), ("live_stream", "INTEGER")),
+                 ("doi", "TEXT"), ("open_access_url", "TEXT"), ("live_stream", "INTEGER"),
+                 ("screenings", "TEXT")),
     "feeds": (("apple_id", "TEXT"), ("apple_checked_at", "REAL")),
 }
 
@@ -426,6 +428,15 @@ class Database:
     def set_video_details(self, article_id: int, details: "VideoDetails") -> None:
         self.connection.execute("UPDATE articles SET duration=COALESCE(?, duration), live_stream=? WHERE id=?",
                                 (details.duration, int(details.live_stream), article_id))
+
+    def set_screenings(self, url: str, screenings: str, now: float) -> None:
+        """Store a film's coming screenings (JSON). Being listed `now` also makes it as fresh as an
+        article published now, so it stays a candidate for as long as it is showing."""
+        self.connection.execute("UPDATE articles SET screenings=?, published=? WHERE url=?", (screenings, now, url))
+
+    def clear_screenings(self, section: str) -> None:
+        self.connection.execute("UPDATE articles SET screenings=NULL WHERE section=? AND screenings IS NOT NULL",
+                                (section,))
 
     def articles_per_source(self, days: int) -> dict[str, int]:
         cutoff = time.time() - days * 86400

@@ -33,6 +33,7 @@ class Article:
     the article came from ('' for articles stored before it was recorded). `content` and
     `content_status` are set once the full page text has been fetched (or has failed); `score`, `reason` and `score_profile_id` once the LLM has scored
     it against a reader profile; `live_stream` (0 or 1) once a YouTube video has been looked up;
+    `screenings` is a film's coming screenings, as JSON (see `cinema_listings.Screening`);
     `prefilter` once the embedding pre-filter has run.
     """
     id: int
@@ -58,6 +59,7 @@ class Article:
     doi: str | None = None
     open_access_url: str | None = None
     live_stream: int | None = None
+    screenings: str | None = None
 
     @classmethod
     def from_row(cls, row: sqlite3.Row) -> "Article":
