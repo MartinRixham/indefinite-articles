@@ -10,6 +10,9 @@ from ..fetching.entry import Entry
 from ..storage.article import Article
 from ..storage.database import Database
 
+# Shared by the sections of things to go to, so that the digest lists them as one.
+WHATS_ON_HEADING = "What's on in London"
+
 
 @dataclass(frozen=True)
 class Quota:
@@ -27,6 +30,7 @@ class Link:
     label: str
     link_text: str
     url: str
+    image_url: str = ""  # shown before the link text, in the HTML email only
 
 
 class Section(Protocol):
@@ -43,7 +47,13 @@ class Section(Protocol):
 
     @property
     def heading(self) -> str:
-        """Shown above the section's items in the digest; '' for no heading."""
+        """Shown above the section's items in the digest; '' for no heading. Sections that follow
+        each other and have the same heading are shown as one."""
+        ...
+
+    @property
+    def credits(self) -> tuple[Link, ...]:
+        """Who the section's items come from, if that must be shown, below them."""
         ...
 
     @property

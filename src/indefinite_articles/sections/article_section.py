@@ -25,6 +25,7 @@ class ArticleSection:
     plural = "articles"
     activity = "read an article"
     settings_type = ArticleSettings
+    credits = ()
 
     def fetch(self, config: Config, database: Database, stop: threading.Event | None = None) -> int:
         return 0

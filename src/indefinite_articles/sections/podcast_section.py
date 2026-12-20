@@ -28,6 +28,7 @@ class PodcastSection:
     plural = "podcast episodes"
     activity = "listen to a podcast episode"
     settings_type = PodcastSettings
+    credits = ()
 
     def fetch(self, config: Config, database: Database, stop: threading.Event | None = None) -> int:
         return 0

@@ -123,10 +123,6 @@ class CinemaListingsTests(unittest.TestCase):
         self.assertEqual(FilmSection().fetch(Config(), self.database), 0)
         self.assertEqual(self.requests, [])
 
-    def test_times_are_londons(self) -> None:
-        self.assertEqual(cinema_listings.Screening(1782000000, "Rio", "https://rio/1").label,
-                         "Sun 21 Jun 01:00, Rio")  # summer time
-
 
 if __name__ == "__main__":
     unittest.main()

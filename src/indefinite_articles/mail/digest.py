@@ -2,6 +2,7 @@
 
 import functools
 import html
+import itertools
 import re
 import secrets
 import string
@@ -14,6 +15,7 @@ from importlib import resources
 from ..config import Config
 from ..ranking.ranker import DigestPick
 from ..sections import SECTIONS
+from ..sections.section import Link
 
 TOKEN_PREFIX = "rec:"
 
@@ -103,21 +105,30 @@ class Digest:
     def _render(self, template_name: str, escape: Callable[[str], str], item_separator: str) -> str:
         sections = _sections(template_name)
         exploratory_marker = _render(sections["exploratory"], {})
+
+        def render_link(template: str, link: Link) -> str:
+            return _render(sections[template], {
+                "label": escape(link.label), "link_text": escape(link.link_text), "url": escape(link.url),
+                "image_url": escape(link.image_url)})
+
         rendered = []
-        for section, group in SECTIONS.split(enumerate(self.items, start=1), lambda numbered: numbered[1].article):
+        groups = [(section, group) for section, group in SECTIONS.split(
+            enumerate(self.items, start=1), lambda numbered: numbered[1].article) if group]
+        for heading, same_heading in itertools.groupby(groups, key=lambda item: item[0].heading):
             items = []
-            for position, pick in group:
+            credits: dict[Link, None] = {}  # in order, each once
+            for section, position, pick in ((section, position, pick) for section, group in same_heading
+                                            for position, pick in group):
+                credits.update(dict.fromkeys(section.credits))
                 values = pick.template_values(position, escape, exploratory_marker)
                 if values["length"]:
                     values["length"] = _render(sections["length"], {"length": values["length"]})
                 values["links"] = "\n".join(
-                    _render(sections["link"], {"label": escape(link.label), "link_text": escape(link.link_text),
-                                               "url": escape(link.url)})
-                    for link in section.links(pick.article))
+                    render_link("link", link) for link in section.links(pick.article))
                 items.append(_render(sections["item"], values))
-            if items:
-                rendered.append(_render(sections["section"], {
-                    "heading": escape(section.heading), "items": item_separator.join(items)}))
+            rendered.append(_render(sections["section"], {
+                "heading": escape(heading), "items": item_separator.join(items),
+                "credits": "\n".join(render_link("credit", credit) for credit in credits)}))
         debug = self.debug
         return _render(sections["page"], {
             "count": str(len(self.items)),

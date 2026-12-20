@@ -22,6 +22,10 @@ journals_per_digest = 4          # research papers (journals and arXiv), listed 
                                  # free copy if there is one; 0 for none
 films_per_digest = 4             # films showing in London's cinemas this week, listed last, with their next
                                  # screenings; 0 for none (if you don't live near London, say)
+theatre_per_digest = 3           # plays and musicals on in London this week, listed with the films; 0 for none
+exhibitions_per_digest = 3       # exhibitions on in London this week, listed with those; 0 for none
+# Theatre and exhibitions need a free access token from https://api.datathistle.com (there are none without it):
+# data_thistle_token_file = "data-thistle-token"   # relative to this file; or data_thistle_token = "..."
 # exclude_categories = ["Sports", "Gaming", "Food & Cooking"]   # skip whole categories
 
 [profile]

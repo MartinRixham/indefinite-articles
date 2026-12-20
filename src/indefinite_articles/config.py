@@ -11,7 +11,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import cast
 
-from .config_section import ConfigError, copy_settings
+from .config_section import ConfigError, copy_settings, secret
 from .email_config import EmailConfig
 from .fetching.feed import Feed
 from .llm_config import LLMConfig
@@ -57,6 +57,7 @@ class Config:
     fetch_workers: int = 4
     allow_private_addresses: bool = False
     interests: str = ""
+    data_thistle_token: str = ""   # for theatre and exhibitions; empty: there are none
     llm: LLMConfig = field(default_factory=LLMConfig)
     email: EmailConfig = field(default_factory=EmailConfig)
     feeds: list[Feed] = field(default_factory=list)
@@ -154,6 +155,7 @@ def load(path: str | os.PathLike | None = None) -> Config:
         section_settings = config.settings(section.settings_type)
         copy_settings(section_settings, general, vars(section_settings))
     config.exclude_categories = [category.lower() for category in general.get("exclude_categories", [])]
+    config.data_thistle_token = secret(general, "data_thistle_token", base)
     config.interests = raw.get("profile", {}).get("interests", "").strip()
 
     config.llm = LLMConfig.from_section(raw.get("llm", {}), base)

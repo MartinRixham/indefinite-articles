@@ -16,7 +16,8 @@ class Entry:
     video_url: str = ""          # the video enclosure, if any
     doi: str = ""                # of a paper in a journal's feed, e.g. "10.1038/s41586-021-03819-2"
     kinds: tuple[str, ...] = ()  # what a journal's feed calls it, e.g. "Research Article" or "Editorial"
+    identity: str = ""           # what to recognise duplicates by, if not the title
 
     @property
     def title_key(self) -> str:
-        return title_key(self.title)
+        return title_key(self.identity or self.title)

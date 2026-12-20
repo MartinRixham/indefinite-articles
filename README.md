@@ -2,7 +2,7 @@
 
 A small Fedora service that emails you a daily list of articles, podcast episodes and videos,
 of articles in other languages with a Google Translate link, and of research papers with a link
-to a free copy where there is one, and of films showing in London's cinemas.
+to a free copy where there is one, and of films, theatre and exhibitions on in London.
 It picks them with a **local LLM** and learns what you like from **your replies to the email**.
 
 How it works:
@@ -21,7 +21,7 @@ How it works:
    added so it keeps finding out what else you might like. Below them come the top
    podcast episodes (`podcasts_per_digest`, default 3), videos (`videos_per_digest`,
    default 3), articles in other languages (`foreign_per_digest`, default 3), research papers
-   (`journals_per_digest`, default 3) and films showing in London (`films_per_digest`), numbered on from the articles so you rate them the same way.
+   (`journals_per_digest`, default 3) and what's on in London (`films_per_digest`, `theatre_per_digest`, `exhibitions_per_digest`), numbered on from the articles so you rate them the same way.
 5. Every 5 minutes it checks the mailbox over IMAP for your replies. It records your likes,
    dislikes and comments, and can reply to confirm what it understood. The next ranking
    round then has the LLM rewrite your reader profile before it embeds and scores
@@ -234,6 +234,25 @@ All feeds come from files in `/etc/indefinite-articles/feeds.d/`:
   also teach which directors you like. Sold-out screenings, mystery films and double bills are left
   out. Set `films_per_digest = 0` for no films; nothing is then downloaded. If you upgrade with your own edited
   `indefinite-articles.toml`, add `films_per_digest = 4` to its `[general]` table to turn the section on.
+* **Theatre and exhibitions in London** are listed with the films, and come from
+  [Data Thistle](https://www.datathistle.com)'s events API. They need a free access token: register, choose "Get
+  Access Token" on the [API page](https://api.datathistle.com), and save it where only the service can read it:
+
+  ```sh
+  sudo install -m 640 -g indefinite-articles /dev/null /etc/indefinite-articles/data-thistle-token
+  sudoedit /etc/indefinite-articles/data-thistle-token
+  # then, under [general] in /etc/indefinite-articles/indefinite-articles.toml:
+  #   data_thistle_token_file = "data-thistle-token"
+  #   theatre_per_digest = 3
+  #   exhibitions_per_digest = 3
+  ```
+
+  Without a token there are none. Each has its own shortlist (`max_theatre_candidates`, `max_exhibition_candidates`)
+  and is a candidate while it is on in the next `theatre_days` (default 7) or `exhibition_days` (default 14) days. The LLM judges
+  them by their description only, since Data Thistle doesn't let programs follow its links. The listings are
+  refreshed every 20 hours, which takes about 720 of the free plan's 1000 requests a month, so don't share the
+  token with another program. Its coverage of theatre is broad; some exhibitions are missing. Stand-up comedy, tours,
+  workshops and courses are left out.
 * The feeds file says which section of the digest a feed's entries go in: `section="podcasts"`,
   `"videos"`, `"foreign"` (other languages), `"journals"` (research papers) or `"articles"` (the default), on a feed's
   `<outline>` or on its category's. All entries of a feed go in the same section, so a feed that

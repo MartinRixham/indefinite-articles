@@ -28,6 +28,7 @@ class ForeignSection:
     plural = "foreign-language articles"
     activity = "read a translated foreign-language article"
     settings_type = ForeignSettings
+    credits = ()
 
     def fetch(self, config: Config, database: Database, stop: threading.Event | None = None) -> int:
         return 0

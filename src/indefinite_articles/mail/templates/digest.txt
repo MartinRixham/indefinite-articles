@@ -35,6 +35,11 @@ $heading
 
 $items
 
+$credits
+
+@@ credit
+$label: $url
+
 @@ link
    $label: $url
 

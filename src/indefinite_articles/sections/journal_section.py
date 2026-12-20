@@ -37,6 +37,7 @@ class JournalSection:
     plural = "research papers"
     activity = "read a research paper"
     settings_type = JournalSettings
+    credits = ()
 
     def fetch(self, config: Config, database: Database, stop: threading.Event | None = None) -> int:
         return 0

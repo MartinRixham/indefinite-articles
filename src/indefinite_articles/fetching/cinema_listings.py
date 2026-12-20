@@ -14,14 +14,13 @@ import time
 import urllib.parse
 from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import asdict, dataclass, field
-from datetime import datetime
-from zoneinfo import ZoneInfo
+from dataclasses import dataclass, field
 
-from ..storage.article import Article
 from ..storage.database import Database
+from . import screening
 from .entry import Entry
 from .feeds import fetch
+from .screening import Screening
 
 log = logging.getLogger(__name__)
 
@@ -32,27 +31,7 @@ VENUE_TYPE = "Cinema"            # leaves out the pubs, churches and the like th
 CATEGORY = "Films"               # shown to the LLM next to the director
 RELEASE_STATE = "cinema_listings_release"  # key in the `state` table
 WORKERS = 4                      # parallel downloads of venues' files
-MAX_SCREENINGS = 200             # stored per film, the soonest first
 MAX_ACTORS = 6
-LONDON = ZoneInfo("Europe/London")
-
-
-@dataclass(frozen=True)
-class Screening:
-    """One showing of a film; `time` is when it starts, in epoch seconds."""
-    time: float
-    venue: str
-    url: str          # its booking page
-    source: str = ""  # what it is projected from when that is special, e.g. "35mm"
-
-    @property
-    def local_start(self) -> datetime:
-        return datetime.fromtimestamp(self.time, LONDON)
-
-    @property
-    def label(self) -> str:
-        """When and where, e.g. "Sat 26 Dec 18:30, Prince Charles Cinema (35mm)"."""
-        return f"{self.local_start:%a %d %b %H:%M}, {self.venue}" + (f" ({self.source})" if self.source else "")
 
 
 @dataclass
@@ -97,20 +76,9 @@ class Film:
         """The JSON for `articles.screenings`: each venue's first screening of each day, which is
         plenty for the digest; a blockbuster has thousands in all."""
         first: dict[tuple[str, str], Screening] = {}
-        for screening in sorted(self.screenings, key=lambda screening: screening.time):
-            first.setdefault((screening.venue, f"{screening.local_start:%Y-%m-%d}"), screening)
-        return json.dumps([asdict(screening) for screening in list(first.values())[:MAX_SCREENINGS]])
-
-
-def next_screenings(article: Article, limit: int) -> list[Screening]:
-    """The film's next screening at each of the `limit` venues that show it soonest."""
-    now = time.time()
-    by_venue: dict[str, Screening] = {}
-    for values in json.loads(article.screenings or "[]"):
-        screening = Screening(**values)
-        if screening.time > now:
-            by_venue.setdefault(screening.venue, screening)  # they are stored soonest first
-    return list(by_venue.values())[:limit]
+        for showing in sorted(self.screenings, key=lambda showing: showing.time):
+            first.setdefault((showing.venue, f"{showing.local_start:%Y-%m-%d}"), showing)
+        return screening.to_json(first.values())
 
 
 def _add_showings(films: dict[int, Film], showings: list[dict], venue: str, now: float) -> None:

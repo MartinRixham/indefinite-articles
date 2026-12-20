@@ -29,6 +29,7 @@ class VideoSection:
     plural = "videos"
     activity = "watch a video"
     settings_type = VideoSettings
+    credits = ()
 
     def fetch(self, config: Config, database: Database, stop: threading.Event | None = None) -> int:
         return 0

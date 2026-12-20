@@ -5,11 +5,11 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from ..config import Config
-from ..fetching import cinema_listings
+from ..fetching import cinema_listings, screening
 from ..fetching.entry import Entry
 from ..storage.article import Article
 from ..storage.database import Database
-from .section import Link, Quota
+from .section import WHATS_ON_HEADING, Link, Quota
 
 SCREENINGS_SHOWN = 3  # under each film in the digest
 
@@ -26,13 +26,15 @@ class FilmSection:
     """Films that London's cinemas are showing in the coming days, each sent at most once.
 
     They come from Clusterflick's listings and not from feeds. Its licence (CC BY 4.0) asks for
-    the credit in the heading.
+    the credit.
     """
     name = "films"
-    heading = "Films showing in London (screening data from Clusterflick, clusterflick.com, CC BY 4.0)"
+    heading = WHATS_ON_HEADING
     plural = "films"
     activity = "see a film at the cinema"
     settings_type = FilmSettings
+    credits = (Link("Screening data from Clusterflick (CC BY 4.0)", "Screening data from Clusterflick (CC BY 4.0)",
+                    "https://clusterflick.com"),)
 
     def fetch(self, config: Config, database: Database, stop: threading.Event | None = None) -> int:
         if config.settings(FilmSettings).films_per_digest <= 0:
@@ -47,9 +49,7 @@ class FilmSection:
         return Quota(settings.max_film_candidates, settings.films_per_digest, settings.film_exploration)
 
     def wanted(self, config: Config) -> str:
-        seconds = config.settings(FilmSettings).film_days * 86400
-        return ("EXISTS (SELECT 1 FROM json_each(articles.screenings) AS screening WHERE "
-                f"screening.value ->> 'time' BETWEEN unixepoch() AND unixepoch() + {seconds})")
+        return screening.showing_within(config.settings(FilmSettings).film_days)
 
     def look_up(self, config: Config, database: Database, articles: Sequence[Article],
                 stop: threading.Event | None = None) -> int:
@@ -64,8 +64,10 @@ class FilmSection:
         return True
 
     def links(self, article: Article) -> list[Link]:
-        return [Link(screening.label, screening.label, screening.url)
-                for screening in cinema_listings.next_screenings(article, SCREENINGS_SHOWN)]
+        by_venue: dict[str, Link] = {}  # the next showing at each cinema
+        for showing in screening.coming(article):
+            by_venue.setdefault(showing.venue, Link(showing.label, showing.label, showing.url))
+        return list(by_venue.values())[:SCREENINGS_SHOWN]
 
     def complete(self, config: Config, database: Database, articles: Sequence[Article]) -> list[Article]:
         return list(articles)

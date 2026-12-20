@@ -83,7 +83,7 @@ CREATE TABLE IF NOT EXISTS articles (
     doi TEXT,
     open_access_url TEXT,
     live_stream INTEGER,        -- 1 for a live stream or its recording; NULL when unknown
-    screenings TEXT             -- a film's coming screenings, soonest first: JSON [{time, venue, url, source}]
+    screenings TEXT             -- a film's, show's or exhibition's, soonest first: JSON [{time, venue, url, source}]
 );
 CREATE INDEX IF NOT EXISTS articles_title_key ON articles(title_key);
 CREATE INDEX IF NOT EXISTS articles_fetched ON articles(fetched_at);
@@ -433,6 +433,21 @@ class Database:
         """Store a film's coming screenings (JSON). Being listed `now` also makes it as fresh as an
         article published now, so it stays a candidate for as long as it is showing."""
         self.connection.execute("UPDATE articles SET screenings=?, published=? WHERE url=?", (screenings, now, url))
+
+    def refresh_listing(self, entry: "Entry", section: str, screenings: str) -> None:
+        """Bring a stored show or exhibition up to date with `entry`, recognised by its `title_key`."""
+        self.connection.execute(
+            "UPDATE OR IGNORE articles SET url=?, summary=?, published=?, screenings=? WHERE section=? AND title_key=?",
+            (entry.url, entry.summary, entry.published, screenings, section, entry.title_key))
+
+    def drop_old_listings(self, section: str, before: float) -> None:
+        """Delete the section's listings last refreshed `before` a time. Those sent or rated stay, as
+        replies refer to them and ratings are training data, but without their text."""
+        self.connection.execute(
+            f"DELETE FROM articles WHERE section=? AND published < ? AND sent_digest_id IS NULL AND {_UNRATED}",
+            (section, before))
+        self.connection.execute("UPDATE articles SET summary='', screenings=NULL WHERE section=? AND published < ?",
+                                (section, before))
 
     def clear_screenings(self, section: str) -> None:
         self.connection.execute("UPDATE articles SET screenings=NULL WHERE section=? AND screenings IS NOT NULL",
