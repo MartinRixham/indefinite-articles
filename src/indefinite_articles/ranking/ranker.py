@@ -209,7 +209,8 @@ def score_candidates(config: Config, database: Database, llm: LLM, stop: threadi
     """
     profile = ensure_profile(config, database)
     candidates, _ = _digest_candidates(config, database, profile["id"])
-    unscored = [article for article in candidates if article.score is None]
+    # Those whose details couldn't be looked up yet wait for a later round, when it is tried again.
+    unscored = [article for article in candidates if article.score is None and SECTIONS.ready(config, article)]
     ranked, _ = _rank(candidates, database.source_statistics())
     stale = [article for _, group in SECTIONS.split_articles(ranked) for article in group[:config.rescore_top]
              if article.has_stale_score(profile["id"])]

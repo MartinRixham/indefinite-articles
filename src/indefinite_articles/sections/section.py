@@ -100,6 +100,12 @@ class Section(Protocol):
         Must not raise for network trouble."""
         ...
 
+    def ready(self, config: Config, article: Article) -> bool:
+        """Whether a candidate may be LLM-scored: False while `look_up` hasn't found details
+        that `wanted` needs (it is tried again next round), so the LLM isn't spent on an
+        article that may turn out to be unwanted."""
+        ...
+
     def prompt_line(self, article: Article) -> str:
         """A line telling the LLM what it is scoring, or '' if there is nothing to add."""
         ...

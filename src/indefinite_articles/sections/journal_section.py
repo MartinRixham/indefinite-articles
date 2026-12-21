@@ -56,6 +56,9 @@ class JournalSection:
                 stop: threading.Event | None = None) -> int:
         return 0
 
+    def ready(self, config: Config, article: Article) -> bool:
+        return True
+
     def prompt_line(self, article: Article) -> str:
         return ("Format: item from an academic journal or preprint server, often only its abstract; "
                 "judge it by its topic and findings")

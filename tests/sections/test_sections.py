@@ -52,6 +52,9 @@ class PaperSection:
                 stop: threading.Event | None = None) -> int:
         return 0
 
+    def ready(self, config: Config, article: Article) -> bool:
+        return True
+
     def prompt_line(self, article: Article) -> str:
         return "Format: paper"
 

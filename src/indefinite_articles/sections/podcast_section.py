@@ -47,6 +47,9 @@ class PodcastSection:
                 stop: threading.Event | None = None) -> int:
         return 0
 
+    def ready(self, config: Config, article: Article) -> bool:
+        return True
+
     def prompt_line(self, article: Article) -> str:
         length = f", {article.length_label}" if article.length_label else ""
         return f"Format: podcast episode{length}; the reader would listen to it, judge it by its topic and guests"

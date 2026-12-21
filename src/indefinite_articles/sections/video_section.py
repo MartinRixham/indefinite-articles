@@ -50,10 +50,12 @@ class VideoSection:
 
     def look_up(self, config: Config, database: Database, articles: Sequence[Article],
                 stop: threading.Event | None = None) -> int:
-        settings = config.settings(VideoSettings)
-        if settings.min_video_minutes <= 0 and settings.live_videos:
-            return 0  # every video is wanted
-        return youtube.add_details(database, [article for article in articles if is_youtube_video(article.url)], stop)
+        return youtube.add_details(database, [article for article in articles if _needs_details(config, article)],
+                                   stop)
+
+    def ready(self, config: Config, article: Article) -> bool:
+        # Until its page has been read (the read may have failed), a video might be a live stream or too short.
+        return article.live_stream is not None or not _needs_details(config, article)
 
     def prompt_line(self, article: Article) -> str:
         length = f", {article.length_label}" if article.length_label else ""
@@ -70,3 +72,11 @@ class VideoSection:
 
     def complete(self, config: Config, database: Database, articles: Sequence[Article]) -> list[Article]:
         return list(articles)
+
+
+def _needs_details(config: Config, article: Article) -> bool:
+    """Whether `wanted` needs the details of `article` that only its YouTube page has."""
+    settings = config.settings(VideoSettings)
+    if settings.min_video_minutes <= 0 and settings.live_videos:
+        return False  # every video is wanted
+    return is_youtube_video(article.url)

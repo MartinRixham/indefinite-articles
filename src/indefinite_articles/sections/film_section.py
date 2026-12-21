@@ -55,6 +55,9 @@ class FilmSection:
                 stop: threading.Event | None = None) -> int:
         return 0
 
+    def ready(self, config: Config, article: Article) -> bool:
+        return True
+
     def prompt_line(self, article: Article) -> str:
         # The film's page, which has the synopsis, doesn't name the director.
         return (f"Format: film showing in London's cinemas. {article.summary} The reader would go out to see it; "

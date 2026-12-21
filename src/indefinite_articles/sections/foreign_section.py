@@ -47,6 +47,9 @@ class ForeignSection:
                 stop: threading.Event | None = None) -> int:
         return 0
 
+    def ready(self, config: Config, article: Article) -> bool:
+        return True
+
     def prompt_line(self, article: Article) -> str:
         return ("Format: article in a foreign language; the reader would read a translation, so judge it by "
                 "its topic and not its language, and write the reason in English")

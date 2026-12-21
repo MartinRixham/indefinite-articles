@@ -11,6 +11,7 @@ from indefinite_articles.config import Config
 from indefinite_articles.fetching import youtube
 from indefinite_articles.fetching.entry import Entry
 from indefinite_articles.fetching.youtube import VideoDetails
+from indefinite_articles.language_model.llm import LLM
 from indefinite_articles.ranking import ranker
 from indefinite_articles.ranking.rating_queue import rating_queue
 from indefinite_articles.sections.video_section import VideoSettings
@@ -76,6 +77,16 @@ class VideoFilterTests(unittest.TestCase):
         self.requests.clear()
         self._shortlisted()
         self.assertEqual(self.requests, [WATCH + "unknown"])  # only what is still unknown is asked again
+
+    def test_video_not_scored_until_its_details_are_found(self) -> None:
+        self._add("film", "<p>Before you continue</p>")
+        llm = mock.Mock(spec=LLM)
+        llm.chat_json.return_value = {"score": 5}
+        self._shortlisted()
+        self.assertEqual(ranker.score_candidates(self.config, self.database, llm), 0)
+        self.pages[WATCH + "film"] = video_page(1800)  # the next round's lookup works
+        self._shortlisted()
+        self.assertEqual(ranker.score_candidates(self.config, self.database, llm), 1)
 
     def test_others_take_the_places_of_those_left_out(self) -> None:
         self.settings.max_video_candidates = 2

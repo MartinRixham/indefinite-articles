@@ -53,6 +53,10 @@ class Sections:
         """Have each section look up missing details of its share of `articles`; returns how many got any."""
         return sum(section.look_up(config, database, group, stop) for section, group in self.split_articles(articles))
 
+    def ready(self, config: Config, article: Article) -> bool:
+        """Whether the section `article` belongs to lets it be scored yet."""
+        return self.section_of(article).ready(config, article)
+
     def split[Item](self, items: Iterable[Item], article_of: Callable[[Item], Article],
                     ) -> list[tuple[Section, list[Item]]]:
         """Every section, in digest order, with its items in their original order."""
