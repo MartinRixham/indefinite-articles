@@ -7,7 +7,7 @@ from indefinite_articles.fetching.entry import Entry
 from indefinite_articles.fetching.extract import ArticleContent
 from indefinite_articles.fetching.feeds import CacheValidators
 from indefinite_articles.ranking.ranker import ArticleScore, DigestPick
-from indefinite_articles.storage.database import Database, PendingFeedback, SourceStatistics
+from indefinite_articles.storage.database import FAILING_AFTER, Database, PendingFeedback, SourceStatistics
 
 DAY = 86400
 
@@ -308,12 +308,20 @@ class DatabaseTests(unittest.TestCase):
         self.assertEqual(statistics["digests"], 0)
 
     def test_count_failing_feeds_ignores_feeds_not_asked_about(self) -> None:
-        self.database.feed_failed("https://configured", "down", 60)
-        self.database.feed_failed("https://removed", "down", 60)
+        for _ in range(FAILING_AFTER):
+            self.database.feed_failed("https://configured", "down", 60)
+            self.database.feed_failed("https://removed", "down", 60)
         configured = {"https://configured", "https://never-fetched"}
         self.assertEqual(self.database.count_failing_feeds(configured), 1)
         self.database.feed_ok("https://configured", "", CacheValidators(None, None))
         self.assertEqual(self.database.count_failing_feeds(configured), 0)
+
+    def test_count_failing_feeds_ignores_brief_failures(self) -> None:
+        for _ in range(FAILING_AFTER - 1):
+            self.database.feed_failed("https://flaky", "down", 60)
+        self.assertEqual(self.database.count_failing_feeds({"https://flaky"}), 0)
+        self.database.feed_failed("https://flaky", "down", 60)
+        self.assertEqual(self.database.count_failing_feeds({"https://flaky"}), 1)
 
     def test_file_database_creates_directory(self):
         import tempfile

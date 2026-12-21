@@ -54,6 +54,7 @@ class HourlyVolume:
 
 
 KEEP_DAYS = 30  # how long articles that were neither sent nor rated are kept
+FAILING_AFTER = 5  # consecutive failed fetches before a feed counts as failing in status reports
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS articles (
@@ -378,9 +379,11 @@ class Database:
         return {row["url"]: row for row in self.connection.execute("SELECT * FROM feeds")}
 
     def count_failing_feeds(self, urls: set[str]) -> int:
-        """How many of the feeds at `urls` failed when last fetched. The table also keeps feeds
-        that are no longer configured, so the caller says which ones count."""
-        return sum(url in urls and state["failures"] > 0 for url, state in self.feed_states().items())
+        """How many of the feeds at `urls` failed on their last `FAILING_AFTER` fetches, so that
+        a brief outage (e.g. a site refusing a burst of requests) doesn't count. The table also
+        keeps feeds that are no longer configured, so the caller says which ones count."""
+        return sum(url in urls and state["failures"] >= FAILING_AFTER
+                   for url, state in self.feed_states().items())
 
     def feed_ok(self, url: str, title: str, validators: "CacheValidators") -> None:
         now = time.time()

@@ -271,8 +271,9 @@ and it learns from your replies which topics and sources to show you. A broad li
 gives it more to choose from.
 
 `sudo -u indefinite-articles indefinite-articles feeds --categories` counts feeds per category.
-`indefinite-articles feeds --broken` lists feeds that are failing; those are retried with
-exponential backoff, up to once a day.
+`indefinite-articles feeds --broken` lists feeds whose last fetch failed; those are retried with
+exponential backoff, up to once a day. `status` and the digest's diagnostics count a feed as
+failing only after five failed fetches in a row, so brief outages don't show up there.
 
 ## Replying
 
