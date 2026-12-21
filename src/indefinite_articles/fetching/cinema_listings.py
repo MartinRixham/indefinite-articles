@@ -2,8 +2,7 @@
 
 Clusterflick (https://clusterflick.com) collects the listings of London's cinemas several times
 a day and publishes them as one JSON file per venue, under CC BY 4.0: the digest must credit it.
-That licence doesn't cover the synopses in the files, which are The Movie Database's, so they
-aren't used. Its documentation asks clients to poll a small file at most once an hour, and to
+The synopses in the files are The Movie Database's. Its documentation asks clients to poll a small file at most once an hour, and to
 download the rest only when the release named there has changed.
 """
 
@@ -44,6 +43,7 @@ class Film:
     actors: list[str] = field(default_factory=list)
     genres: list[str] = field(default_factory=list)
     duration: float | None = None  # in seconds
+    synopsis: str = ""
     screenings: list[Screening] = field(default_factory=list)
 
     @property
@@ -66,6 +66,8 @@ class Film:
             parts.append(f"With {', '.join(self.actors[:MAX_ACTORS])}.")
         if self.genres:
             parts.append(f"{', '.join(self.genres)}.")
+        if self.synopsis:
+            parts.append(self.synopsis)
         return " ".join(parts)
 
     def entry(self, now: float) -> Entry:
@@ -106,6 +108,7 @@ def _add_showings(films: dict[int, Film], showings: list[dict], venue: str, now:
         film.actors = film.actors or overview["actors"]
         film.genres = film.genres or overview["categories"]
         film.duration = film.duration or overview.get("duration", 0) / 1000 or None
+        film.synopsis = film.synopsis or " ".join(str(match.get("summary") or "").split())
 
 
 def _fetch_films(stop: threading.Event | None) -> tuple[list[Film], bool]:
@@ -144,7 +147,7 @@ def _store(database: Database, films: Iterable[Film], section: str, complete: bo
     added = 0
     for film in films:
         added += database.add_article(film.entry(now), film.source, CATEGORY, section=section)
-        database.set_screenings(film.url, film.stored_screenings(), now)
+        database.set_screenings(film.url, film.stored_screenings(), film.summary, now)
     database.connection.commit()
     return added
 

@@ -59,12 +59,12 @@ class FilmSection:
         return True
 
     def prompt_line(self, article: Article) -> str:
-        # The film's page, which has the synopsis, doesn't name the director.
-        return (f"Format: film showing in London's cinemas. {article.summary} The reader would go out to see it; "
+        # The summary, which follows, has the credits and the synopsis.
+        return ("Format: film showing in London's cinemas. The reader would go out to see it; "
                 "judge it by the film itself")
 
     def has_page(self, article: Article) -> bool:
-        return True
+        return False  # its page adds only the screenings to the credits and synopsis in the summary
 
     def links(self, article: Article) -> list[Link]:
         by_venue: dict[str, Link] = {}  # the next showing at each cinema

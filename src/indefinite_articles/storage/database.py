@@ -432,10 +432,11 @@ class Database:
         self.connection.execute("UPDATE articles SET duration=COALESCE(?, duration), live_stream=? WHERE id=?",
                                 (details.duration, int(details.live_stream), article_id))
 
-    def set_screenings(self, url: str, screenings: str, now: float) -> None:
-        """Store a film's coming screenings (JSON). Being listed `now` also makes it as fresh as an
-        article published now, so it stays a candidate for as long as it is showing."""
-        self.connection.execute("UPDATE articles SET screenings=?, published=? WHERE url=?", (screenings, now, url))
+    def set_screenings(self, url: str, screenings: str, summary: str, now: float) -> None:
+        """Store a film's coming screenings (JSON) and its summary. Being listed `now` also makes it as
+        fresh as an article published now, so it stays a candidate for as long as it is showing."""
+        self.connection.execute("UPDATE articles SET screenings=?, summary=?, published=? WHERE url=?",
+                                (screenings, summary, now, url))
 
     def refresh_listing(self, entry: "Entry", section: str, screenings: str) -> None:
         """Bring a stored show or exhibition up to date with `entry`, recognised by its `title_key`."""

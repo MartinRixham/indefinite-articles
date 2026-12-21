@@ -73,7 +73,7 @@ class CinemaListingsTests(unittest.TestCase):
         film, = self._pool()
         self.assertEqual((film.url, film.title, film.source, film.section, film.length_label),
                          ("https://clusterflick.com/movies/1", "Film (1961)", "Ann Lee", "films", "1 h 30 min"))
-        self.assertEqual(film.summary, "Directed by Ann Lee. With Bo Ek. Drama.")
+        self.assertEqual(film.summary, "Directed by Ann Lee. With Bo Ek. Drama. TMDB's text")
         links = FilmSection().links(film)
         self.assertEqual([link.url for link in links], ["https://rex/1", "https://rio/1"])  # one per cinema, soonest first
         self.assertTrue(links[1].label.endswith(", Rio (35mm)"), links[1].label)
@@ -92,9 +92,12 @@ class CinemaListingsTests(unittest.TestCase):
         self.database.connection.execute("UPDATE articles SET published=0, fetched_at=0")
         self.assertEqual(self._pool(), [])
         self.release = "2"
-        self.venues = {"Rio": [showing(1, "Film", performance(2))]}
+        listing = showing(1, "Film", performance(2))
+        listing["themoviedb"]["summary"] = "New text"
+        self.venues = {"Rio": [listing]}
         self.assertEqual(self._update(), 0)
-        self.assertEqual([film.title for film in self._pool()], ["Film (1961)"])
+        film, = self._pool()
+        self.assertEqual((film.title, film.summary), ("Film (1961)", "Directed by Ann Lee. With Bo Ek. Drama. New text"))
         self.assertIsNone(self.database.connection.execute(
             "SELECT screenings FROM articles WHERE title LIKE 'Other%'").fetchone()[0])
 
