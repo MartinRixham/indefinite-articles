@@ -1,5 +1,5 @@
 Name:           indefinite-articles
-Version:        0.5.8
+Version:        0.5.9
 Release:        1%{?dist}
 Summary:        Daily article recommendations by email, trained on your replies with a local LLM
 
@@ -72,6 +72,12 @@ install -dm 0750 %{buildroot}%{_sharedstatedir}/indefinite-articles
 %dir %attr(0750,indefinite-articles,indefinite-articles) %{_sharedstatedir}/indefinite-articles
 
 %changelog
+* Tue Dec 22 2026 Martin Rixham <martin.rixham@gmail.com> - 0.5.9
+- Films are ranked by their synopsis as well as their credits
+- Don't score a video until it's known whether it's a live stream
+- Status: feeds count as failing only after five failed fetches in a row
+- Remove the Wisden Cricket Weekly podcast
+
 * Mon Dec 21 2026 Martin Rixham <martin.rixham@gmail.com> - 0.5.8
 - Films showing in London, from Clusterflick's listings
 - Theatre and exhibitions in London, from Data Thistle
