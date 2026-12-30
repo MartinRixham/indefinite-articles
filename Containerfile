@@ -26,7 +26,7 @@ LABEL org.opencontainers.image.title="indefinite-articles" \
 
 RUN --mount=type=bind,from=build,source=/src/build/rpmbuild/RPMS/noarch,target=/rpms \
     dnf -y install --setopt=install_weak_deps=False \
-        /rpms/indefinite-articles-*.noarch.rpm tzdata \
+        /rpms/indefinite-articles-*.noarch.rpm tzdata vim-minimal \
     && dnf clean all \
     && rm -rf /var/cache/* /var/log/dnf*
 
