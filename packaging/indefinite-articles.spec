@@ -1,5 +1,5 @@
 Name:           indefinite-articles
-Version:        0.5.9
+Version:        0.5.10
 Release:        1%{?dist}
 Summary:        Daily article recommendations by email, trained on your replies with a local LLM
 
@@ -72,6 +72,9 @@ install -dm 0750 %{buildroot}%{_sharedstatedir}/indefinite-articles
 %dir %attr(0750,indefinite-articles,indefinite-articles) %{_sharedstatedir}/indefinite-articles
 
 %changelog
+* Wed Dec 30 2026 Martin Rixham <martin.rixham@gmail.com> - 0.5.10
+- Container image: include vi, so that profile --edit works
+
 * Tue Dec 22 2026 Martin Rixham <martin.rixham@gmail.com> - 0.5.9
 - Films are ranked by their synopsis as well as their credits
 - Don't score a video until it's known whether it's a live stream
