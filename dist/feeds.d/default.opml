@@ -939,6 +939,9 @@
     <outline text="Guatemala" title="Guatemala">
       <outline type="rss" text="Guardian: Guatemala" title="Guardian: Guatemala" xmlUrl="https://www.theguardian.com/world/guatemala/rss"/>
     </outline>
+    <outline text="Guyana" title="Guyana">
+      <outline type="rss" text="Kaieteur News" title="Kaieteur News" xmlUrl="https://kaieteurnewsonline.com/feed/"/>
+    </outline>
     <outline text="Haiti" title="Haiti">
       <outline type="rss" text="HaitiLibre" title="HaitiLibre" xmlUrl="https://www.haitilibre.com/en/rss-flash-en.xml"/>
       <outline type="rss" text="The Haitian Times" title="The Haitian Times" xmlUrl="https://haitiantimes.com/feed/"/>
